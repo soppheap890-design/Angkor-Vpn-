@@ -61,6 +61,9 @@
     <string name="setting_launch_connect_desc">ចាប់ផ្តើម OpenVPN ភ្លាមៗពេលបើកកម្មវិធី</string>
     <string name="setting_notifications">ការជូនដំណឹងការតភ្ជាប់</string>
     <string name="setting_notifications_desc">បង្ហាញស្ថានភាព OpenVPN នៅរបារជូនដំណឹង</string>
+    <string name="setting_api_url_hint">URL API ម៉ាស៊ីនមេ</string>
+    <string name="hint_username">ឈ្មោះអ្នកប្រើ VPN</string>
+    <string name="hint_password">ពាក្យសម្ងាត់ VPN</string>
 
     <string name="section_appearance">រូបរាង និងភាសា</string>
     <string name="setting_dark_theme">រចនាប័ទ្មងងឹត</string>

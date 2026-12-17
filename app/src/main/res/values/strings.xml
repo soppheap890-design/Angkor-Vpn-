@@ -63,6 +63,9 @@
     <string name="setting_launch_connect_desc">Initiate OpenVPN connection immediately at startup</string>
     <string name="setting_notifications">Connection Notifications</string>
     <string name="setting_notifications_desc">Show live OpenVPN status notifications (Android 13+ permission)</string>
+    <string name="setting_api_url_hint">Backend API URL</string>
+    <string name="hint_username">VPN username</string>
+    <string name="hint_password">VPN password</string>
 
     <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
     <string name="setting_dark_theme">Dark Gaming Theme</string>
