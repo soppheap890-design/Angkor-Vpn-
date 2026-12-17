@@ -111,7 +111,7 @@
     <string name="msg_api_sync_failed">API sync failed: %s</string>
     <string name="msg_api_not_configured">Set a valid HTTPS Server Config API URL in Settings first.</string>
     <string name="about_text">Angkor VPN v%s\n\nReal OpenVPN client powered by Android VpnService and OpenVPN native tunnel core.\n\nPackage: com.angkor.beta</string>
-    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Zero traffic logging: your OpenVPN packets are encrypted directly between your device and your configured OpenVPN gateway.\n• Credentials and imported .ovpn profiles are encrypted locally on-device using Android Keystore.\n• Network state and notification permissions are used solely to maintain tunnel stability and foreground VPN status.</string>
+    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Zero traffic logging: your OpenVPN packets are encrypted directly between your device and your configured OpenVPN gateway.\n• Credentials and imported .ovpn profiles are stored locally in private app storage on your device.\n• Network state and notification permissions are used solely to maintain tunnel stability and foreground VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>
 
     <!-- Content Descriptions -->
