@@ -10,14 +10,14 @@
     <string name="status_reconnecting">កំពុងភ្ជាប់ឡើងវិញ</string>
     <string name="status_error">ការតភ្ជាប់បរាជ័យ</string>
     <string name="status_no_network">គ្មានអ៊ីនធឺណិត</string>
-    <string name="status_auth_failed">ការតភ្ជាប់បរាជ័យ</string>
+    <string name="status_auth_failed">ការផ្ទៀងផ្ទាត់បរាជ័យ</string>
 
     <string name="status_desc_disconnected">ចុច CONNECT VPN ដើម្បីភ្ជាប់សុវត្ថិភាពភ្លាមៗ</string>
     <string name="status_desc_connecting">កំពុងទាញយកការកំណត់ និងភ្ជាប់ OpenVPN</string>
     <string name="status_desc_authenticating">កំពុងផ្ទៀងផ្ទាត់ការតភ្ជាប់សុវត្ថិភាព</string>
     <string name="status_desc_connected">ទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីបតាមរយៈ OpenVPN</string>
     <string name="status_desc_reconnecting">កំពុងប្តូរទៅម៉ាស៊ីនមេល្អបំផុតដោយស្វ័យប្រវត្តិ</string>
-    <string name="status_desc_no_network">កំពុងរង់ចាំការតភ្ជាប់បណ្តាញអ៊ីនធឺណិត</string>
+    <string name="status_desc_no_network">គ្មានការតភ្ជាប់អ៊ីនធឺណិតទេ។ សូមពិនិត្យ Wi-Fi ឬទិន្នន័យចល័ត។</string>
 
     <!-- Home Dashboard -->
     <string name="action_connect">ភ្ជាប់ VPN</string>
@@ -90,4 +90,11 @@
     <string name="msg_vpn_permission_denied">ត្រូវការការអនុញ្ញាត VPN ដើម្បីចាប់ផ្តើមការតភ្ជាប់។</string>
     <string name="msg_notif_permission_denied">ការអនុញ្ញាតជូនដំណឹងត្រូវបានបដិសេធ។</string>
     <string name="msg_no_available_server">មិនមានម៉ាស៊ីនមេ VPN ដែលអាចភ្ជាប់បាននៅពេលនេះទេ។</string>
+    <string name="err_no_internet">គ្មានការតភ្ជាប់អ៊ីនធឺណិតទេ។ សូមពិនិត្យ Wi-Fi ឬទិន្នន័យចល័ត។</string>
+    <string name="err_server_unavailable">ម៉ាស៊ីនមេមិនអាចប្រើបានទេ។ មិនមានម៉ាស៊ីនមេ VPN ដែលអាចភ្ជាប់បាន។</string>
+    <string name="err_invalid_config">ការកំណត់ VPN មិនត្រឹមត្រូវទេ។</string>
+    <string name="err_auth_failed">ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណបរាជ័យ។</string>
+    <string name="err_vpn_permission_denied">ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ។</string>
+    <string name="err_connection_timeout">ការតភ្ជាប់អស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
+    <string name="err_service_init_failed">ការចាប់ផ្តើមសេវាកម្ម VPN បរាជ័យ។</string>
 </resources>

@@ -10,14 +10,14 @@
     <string name="status_reconnecting">RECONNECTING</string>
     <string name="status_error">CONNECTION FAILED</string>
     <string name="status_no_network">NO INTERNET</string>
-    <string name="status_auth_failed">CONNECTION FAILED</string>
+    <string name="status_auth_failed">AUTHENTICATION FAILED</string>
 
     <string name="status_desc_disconnected">Tap CONNECT VPN for instant one-tap encrypted protection</string>
     <string name="status_desc_connecting">Retrieving gateway profile and establishing OpenVPN tunnel</string>
     <string name="status_desc_authenticating">Verifying encrypted session credentials with gateway</string>
     <string name="status_desc_connected">Your traffic is secured through an encrypted OpenVPN tunnel</string>
     <string name="status_desc_reconnecting">Auto Reconnect is switching to the best available server</string>
-    <string name="status_desc_no_network">Waiting for active network connectivity</string>
+    <string name="status_desc_no_network">No internet connection. Check your Wi-Fi or mobile data.</string>
 
     <!-- Home Dashboard -->
     <string name="action_connect">CONNECT VPN</string>
@@ -92,9 +92,16 @@
     <!-- Dialogs & Messages -->
     <string name="btn_close">Close</string>
     <string name="action_cancel_dialog">Cancel</string>
-    <string name="msg_vpn_permission_denied">VPN permission is required to start the encrypted tunnel.</string>
+    <string name="msg_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
     <string name="msg_notif_permission_denied">Notification permission denied. Tunnel will run without status alerts.</string>
-    <string name="msg_no_available_server">No authorized VPN gateway is currently reachable. Check network or backend server configuration.</string>
+    <string name="msg_no_available_server">Server unavailable. No authorized VPN gateway is currently reachable.</string>
+    <string name="err_no_internet">No internet connection. Check your Wi-Fi or mobile data.</string>
+    <string name="err_server_unavailable">Server unavailable. No authorized VPN gateway is currently reachable.</string>
+    <string name="err_invalid_config">Invalid VPN configuration. Could not load a valid OpenVPN profile.</string>
+    <string name="err_auth_failed">Authentication failed. Gateway credentials were rejected or missing.</string>
+    <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
+    <string name="err_connection_timeout">Connection timeout. The VPN gateway did not respond in time.</string>
+    <string name="err_service_init_failed">VPN service initialization failed. Please try again.</string>
     <string name="about_text">Angkor VPN v%s\n\nOne-tap OpenVPN client powered by Android VpnService and OpenVPN native tunnel core.\n\nPackage: com.angkor.beta</string>
     <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Zero traffic logging: your OpenVPN packets are encrypted directly between your device and authorized Angkor VPN gateways.\n• Server profiles and session credentials are protected locally in private app storage.\n• Network state and notification permissions are used solely to maintain tunnel stability and foreground VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>

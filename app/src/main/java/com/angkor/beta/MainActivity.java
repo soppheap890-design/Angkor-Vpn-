@@ -62,7 +62,7 @@ public class MainActivity extends AppCompatActivity implements
                 if (result.getResultCode() == RESULT_OK) {
                     connectBestOrSelectedAutomatically();
                 } else {
-                    Toast.makeText(this, R.string.msg_vpn_permission_denied, Toast.LENGTH_LONG).show();
+                    openVpnManager.markConnectionFailed(getString(R.string.err_vpn_permission_denied));
                 }
             });
 
@@ -211,6 +211,10 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void startOneTapConnectFlow() {
+        if (!connectionMonitor.refreshNetworkAvailability()) {
+            openVpnManager.markNoInternet();
+            return;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && prefsManager.areNotificationsEnabled()
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -231,6 +235,10 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void connectBestOrSelectedAutomatically() {
+        if (!connectionMonitor.refreshNetworkAvailability()) {
+            openVpnManager.markNoInternet();
+            return;
+        }
         VpnServer current = serverManager.getSelectedServer();
         if (current != null && current.hasConfig() && current.isAvailable()) {
             openVpnManager.connect(current);
@@ -334,7 +342,7 @@ public class MainActivity extends AppCompatActivity implements
             case NO_NETWORK:
                 tvConnectionStatus.setText(R.string.status_no_network);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-                tvStatusDetail.setText(R.string.status_desc_no_network);
+                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_no_internet));
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
@@ -342,10 +350,19 @@ public class MainActivity extends AppCompatActivity implements
                 break;
 
             case AUTH_FAILED:
+                tvConnectionStatus.setText(R.string.status_auth_failed);
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_auth_failed));
+                tvConnectLabel.setText(R.string.action_connect);
+                btnConnectReactor.setSelected(false);
+                btnConnectReactor.setActivated(false);
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                break;
+
             case ERROR:
                 tvConnectionStatus.setText(R.string.status_error);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.status_error));
+                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_server_unavailable));
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);

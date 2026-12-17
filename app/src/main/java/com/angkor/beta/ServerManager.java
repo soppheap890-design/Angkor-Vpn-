@@ -260,15 +260,19 @@ public final class ServerManager {
             String apiUrl = resolveBackendApiUrl();
             String apiKey = BuildConfig.ANGKOR_API_KEY;
             String lastError = null;
+            boolean sawInvalidRemoteConfig = false;
 
-            if (!hasAnyConfiguredServer() && !TextUtils.isEmpty(apiUrl)) {
+            if ((!hasAnyConfiguredServer() || selectBestAvailableServer() == null) && !TextUtils.isEmpty(apiUrl)) {
                 try {
                     List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles =
                             apiClient.fetchServers(apiUrl, apiKey);
-                    applyRemoteProfiles(remoteProfiles, true);
+                    int applied = applyRemoteProfiles(remoteProfiles, true);
+                    if (applied == 0 && !remoteProfiles.isEmpty()) {
+                        sawInvalidRemoteConfig = true;
+                    }
                 } catch (Exception e) {
                     Log.w(TAG, "Backend server fetch failed: " + e.getMessage());
-                    lastError = e.getMessage();
+                    lastError = appContext.getString(R.string.err_server_unavailable);
                 }
             }
 
@@ -280,7 +284,12 @@ public final class ServerManager {
             }
 
             final VpnServer result = selected;
-            final String finalError = lastError;
+            final String finalError;
+            if (sawInvalidRemoteConfig && (result == null || !result.hasConfig())) {
+                finalError = appContext.getString(R.string.err_invalid_config);
+            } else {
+                finalError = lastError;
+            }
             if (callback != null) {
                 mainHandler.post(() -> {
                     if (result != null && result.hasConfig()) {
@@ -288,7 +297,7 @@ public final class ServerManager {
                     } else {
                         String reason = !TextUtils.isEmpty(finalError)
                                 ? finalError
-                                : appContext.getString(R.string.msg_no_available_server);
+                                : appContext.getString(R.string.err_server_unavailable);
                         callback.onUnavailable(reason);
                     }
                 });

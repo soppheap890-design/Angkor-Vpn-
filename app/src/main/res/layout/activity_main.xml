@@ -144,7 +144,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
-                        android:maxLines="2"
+                        android:maxLines="3"
                         android:text="@string/status_desc_disconnected"
                         android:textColor="@color/angkor_text_secondary"
                         android:textSize="12sp" />

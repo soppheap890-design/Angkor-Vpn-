@@ -94,6 +94,28 @@ public final class ConnectionMonitor {
         return networkAvailable;
     }
 
+    public boolean refreshNetworkAvailability() {
+        refreshInitialNetworkState();
+        return networkAvailable;
+    }
+
+    public boolean hasActiveVpnTransport() {
+        if (connectivityManager == null) {
+            return false;
+        }
+        try {
+            Network[] all = connectivityManager.getAllNetworks();
+            for (Network network : all) {
+                NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(network);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
     public synchronized void onSessionConnected() {
         if (sessionActive) {
             return;
@@ -172,14 +194,31 @@ public final class ConnectionMonitor {
             networkAvailable = true;
             return;
         }
-        Network active = connectivityManager.getActiveNetwork();
-        if (active == null) {
+        try {
+            Network active = connectivityManager.getActiveNetwork();
+            if (active != null) {
+                NetworkCapabilities activeCaps = connectivityManager.getNetworkCapabilities(active);
+                if (activeCaps != null
+                        && activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        && activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    networkAvailable = true;
+                    return;
+                }
+            }
+            Network[] allNetworks = connectivityManager.getAllNetworks();
+            for (Network network : allNetworks) {
+                NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(network);
+                if (caps != null
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    networkAvailable = true;
+                    return;
+                }
+            }
             networkAvailable = false;
-            return;
+        } catch (Exception e) {
+            networkAvailable = true;
         }
-        NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(active);
-        networkAvailable = caps != null
-                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private void registerNetworkCallback() {

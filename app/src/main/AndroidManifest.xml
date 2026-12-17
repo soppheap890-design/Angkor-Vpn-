@@ -36,6 +36,11 @@
             </intent-filter>
         </activity>
 
+        <activity-alias
+            android:name="com.angkor.beta.activities.MainActivity"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <activity
             android:name=".ServerActivity"
             android:exported="false"
