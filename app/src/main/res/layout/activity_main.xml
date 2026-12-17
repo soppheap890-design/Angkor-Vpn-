@@ -367,7 +367,7 @@
                         android:id="@+id/tv_current_server_meta"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/server_status_config_needed"
+                        android:text="@string/server_status_standby"
                         android:textColor="@color/angkor_neon_purple"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -437,7 +437,7 @@
                     app:trackTint="@color/angkor_primary_purple" />
             </LinearLayout>
 
-            <!-- Bottom Quick Actions: Import .ovpn & Telegram Support -->
+            <!-- Bottom Quick Actions: Server List & Telegram Support -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -445,18 +445,18 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_import_ovpn_home"
+                    android:id="@+id/btn_servers_home"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="50dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_outline"
-                    android:text="@string/label_import_ovpn"
+                    android:text="@string/nav_servers"
                     android:textColor="@color/angkor_text_primary"
                     android:textSize="12sp"
                     app:backgroundTint="@null"
-                    app:icon="@drawable/ic_upload_file"
+                    app:icon="@drawable/ic_server"
                     app:iconTint="@color/angkor_neon_purple"
                     app:strokeWidth="0dp" />
 

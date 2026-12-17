@@ -4,22 +4,23 @@
 
     <!-- Status -->
     <string name="status_disconnected">បានផ្តាច់</string>
-    <string name="status_connecting">កំពុងភ្ជាប់…</string>
-    <string name="status_authenticating">កំពុងផ្ទៀងផ្ទាត់…</string>
-    <string name="status_connected">បានការពារ</string>
-    <string name="status_reconnecting">កំពុងភ្ជាប់ឡើងវិញ…</string>
-    <string name="status_error">បញ្ហាការតភ្ជាប់</string>
+    <string name="status_connecting">កំពុងភ្ជាប់</string>
+    <string name="status_authenticating">កំពុងផ្ទៀងផ្ទាត់</string>
+    <string name="status_connected">បានភ្ជាប់</string>
+    <string name="status_reconnecting">កំពុងភ្ជាប់ឡើងវិញ</string>
+    <string name="status_error">ការតភ្ជាប់បរាជ័យ</string>
     <string name="status_no_network">គ្មានអ៊ីនធឺណិត</string>
-    <string name="status_auth_failed">ការផ្ទៀងផ្ទាត់បរាជ័យ</string>
+    <string name="status_auth_failed">ការតភ្ជាប់បរាជ័យ</string>
 
-    <string name="status_desc_disconnected">ចុចប៊ូតុងកណ្តាលដើម្បីភ្ជាប់ផ្លូវរូង OpenVPN សុវត្ថិភាព</string>
-    <string name="status_desc_connecting">កំពុងរៀបចំការតភ្ជាប់ TLS និង OpenVPN</string>
+    <string name="status_desc_disconnected">ចុច CONNECT VPN ដើម្បីភ្ជាប់សុវត្ថិភាពភ្លាមៗ</string>
+    <string name="status_desc_connecting">កំពុងទាញយកការកំណត់ និងភ្ជាប់ OpenVPN</string>
+    <string name="status_desc_authenticating">កំពុងផ្ទៀងផ្ទាត់ការតភ្ជាប់សុវត្ថិភាព</string>
     <string name="status_desc_connected">ទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីបតាមរយៈ OpenVPN</string>
-    <string name="status_desc_reconnecting">Auto Reconnect កំពុងភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ</string>
+    <string name="status_desc_reconnecting">កំពុងប្តូរទៅម៉ាស៊ីនមេល្អបំផុតដោយស្វ័យប្រវត្តិ</string>
     <string name="status_desc_no_network">កំពុងរង់ចាំការតភ្ជាប់បណ្តាញអ៊ីនធឺណិត</string>
 
     <!-- Home Dashboard -->
-    <string name="action_connect">ភ្ជាប់</string>
+    <string name="action_connect">ភ្ជាប់ VPN</string>
     <string name="action_disconnect">ផ្តាច់</string>
     <string name="action_cancel">បោះបង់</string>
     <string name="label_active_node">ម៉ាស៊ីនមេបច្ចុប្បន្ន</string>
@@ -28,29 +29,25 @@
     <string name="label_upload">បញ្ជូនឡើង</string>
     <string name="label_duration">រយៈពេលភ្ជាប់</string>
     <string name="label_auto_connect">ភ្ជាប់ស្វ័យប្រវត្តិ</string>
-    <string name="label_auto_connect_sub">ភ្ជាប់ដោយស្វ័យប្រវត្តិ និងភ្ជាប់ឡើងវិញពេលដាច់</string>
-    <string name="label_import_ovpn">នាំចូល .ovpn</string>
-    <string name="nav_servers">ម៉ាស៊ីនមេ</string>
+    <string name="label_auto_connect_sub">ជ្រើសម៉ាស៊ីនមេល្អបំផុត និងភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ</string>
+    <string name="nav_servers">ជ្រើសរើសម៉ាស៊ីនមេ</string>
     <string name="nav_settings">ការកំណត់</string>
     <string name="nav_profile">ប្រវត្តិរូប</string>
-    <string name="nav_telegram">Telegram</string>
+    <string name="nav_telegram">ជំនួយ Telegram</string>
     <string name="default_speed">0.0 KB/s</string>
     <string name="default_timer">00:00:00</string>
-    <string name="no_server_selected">ជ្រើសរើសម៉ាស៊ីនមេ</string>
+    <string name="no_server_selected">ម៉ាស៊ីនមេល្អបំផុត</string>
 
     <!-- Server Selection -->
     <string name="title_servers">ជ្រើសរើសម៉ាស៊ីនមេ</string>
-    <string name="subtitle_servers">ជ្រើសរើសម៉ាស៊ីនមេ OpenVPN ឬនាំចូលឯកសារ .ovpn របស់អ្នក</string>
+    <string name="subtitle_servers">ម៉ាស៊ីនមេ Angkor VPN ដែលបានកំណត់រួចជាស្រេចជាមួយការប្តូរស្វ័យប្រវត្តិ</string>
     <string name="btn_auto_best">ជ្រើសម៉ាស៊ីនមេល្អបំផុត</string>
-    <string name="btn_refresh_nodes">ពិនិត្យ Ping</string>
-    <string name="btn_import_profile">នាំចូលឯកសារ .ovpn</string>
-    <string name="btn_sync_api">ធ្វើសមកាលកម្ម API</string>
+    <string name="btn_refresh_nodes">ពិនិត្យម៉ាស៊ីនមេ</string>
     <string name="btn_select_server">ជ្រើសរើស</string>
     <string name="btn_selected_server">បានជ្រើស</string>
-    <string name="btn_load_ovpn">ផ្ទុក .ovpn</string>
     <string name="server_status_ready">អនឡាញ • រួចរាល់</string>
     <string name="server_status_active">បានភ្ជាប់</string>
-    <string name="server_status_config_needed">ត្រូវការឯកសារ .ovpn</string>
+    <string name="server_status_standby">រៀបចំដោយស្វ័យប្រវត្តិ</string>
     <string name="server_status_unreachable">មិនអាចភ្ជាប់បាន</string>
 
     <!-- Settings -->
@@ -59,7 +56,7 @@
     <string name="setting_auto_connect">ភ្ជាប់ស្វ័យប្រវត្តិ</string>
     <string name="setting_auto_connect_desc">ជ្រើសរើសម៉ាស៊ីនមេល្អបំផុតដោយស្វ័យប្រវត្តិ</string>
     <string name="setting_auto_reconnect">ភ្ជាប់ឡើងវិញស្វ័យប្រវត្តិ</string>
-    <string name="setting_auto_reconnect_desc">ភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិពេលដាច់បណ្តាញ</string>
+    <string name="setting_auto_reconnect_desc">ប្តូរម៉ាស៊ីនមេ និងភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិពេលដាច់</string>
     <string name="setting_launch_connect">ភ្ជាប់ VPN ពេលបើកកម្មវិធី</string>
     <string name="setting_launch_connect_desc">ចាប់ផ្តើម OpenVPN ភ្លាមៗពេលបើកកម្មវិធី</string>
     <string name="setting_notifications">ការជូនដំណឹងការតភ្ជាប់</string>
@@ -69,10 +66,6 @@
     <string name="setting_dark_theme">រចនាប័ទ្មងងឹត</string>
     <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ស្វាយភ្លឺ</string>
     <string name="setting_language">ភាសា</string>
-
-    <string name="section_config_api">API កំណត់រចនាសម្ព័ន្ធម៉ាស៊ីនមេ</string>
-    <string name="setting_api_url">តំណ API ម៉ាស៊ីនមេ</string>
-    <string name="setting_api_url_not_set">ចុចដើម្បីកំណត់តំណ API .ovpn</string>
 
     <string name="section_legal">ព័ត៌មាន</string>
     <string name="setting_about">អំពី Angkor VPN</string>
@@ -89,16 +82,9 @@
     <string name="btn_about_developer">អំពីអ្នកអភិវឌ្ឍន៍</string>
     <string name="developer_summary">បង្កើតឡើងសម្រាប់ការភ្ជាប់ OpenVPN លឿន និងសុវត្ថិភាពជាមួយរចនាប័ទ្មប្រាសាទអង្គរវត្ត។</string>
 
-    <string name="dialog_credentials_title">គណនី OpenVPN</string>
-    <string name="hint_username">ឈ្មោះអ្នកប្រើ (ស្រេចចិត្ត)</string>
-    <string name="hint_password">ពាក្យសម្ងាត់</string>
-    <string name="btn_save_connect">រក្សាទុក និងភ្ជាប់</string>
-    <string name="btn_save">រក្សាទុក</string>
     <string name="btn_close">បិទ</string>
+    <string name="action_cancel_dialog">បោះបង់</string>
     <string name="msg_vpn_permission_denied">ត្រូវការការអនុញ្ញាត VPN ដើម្បីចាប់ផ្តើមការតភ្ជាប់។</string>
     <string name="msg_notif_permission_denied">ការអនុញ្ញាតជូនដំណឹងត្រូវបានបដិសេធ។</string>
-    <string name="msg_config_missing">មិនទាន់មានឯកសារ .ovpn សម្រាប់ម៉ាស៊ីនមេនេះទេ។ សូមនាំចូលឯកសារ .ovpn ឬធ្វើសមកាលកម្មពី API។</string>
-    <string name="msg_ovpn_imported">បាននាំចូល .ovpn៖ %s</string>
-    <string name="msg_ovpn_invalid">ឯកសារ .ovpn មិនត្រឹមត្រូវទេ។</string>
-    <string name="msg_no_available_server">មិនមានម៉ាស៊ីនមេដែលបានកំណត់រចនាសម្ព័ន្ធទេ។</string>
+    <string name="msg_no_available_server">មិនមានម៉ាស៊ីនមេ VPN ដែលអាចភ្ជាប់បាននៅពេលនេះទេ។</string>
 </resources>

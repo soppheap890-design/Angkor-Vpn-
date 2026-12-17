@@ -138,18 +138,24 @@ public final class OpenVpnManager implements
         return activeServerId;
     }
 
-    /**
-     * Checks if Android VPN consent has already been granted.
-     * Returns null if granted, or an Intent to pass to ActivityResultLauncher if user consent is required.
-     */
     public Intent prepareVpnIntent(Context activityContext) {
         return VpnService.prepare(activityContext);
     }
 
+    public void markConnecting(String detail) {
+        manualDisconnectRequested = false;
+        updateInternalState(VpnState.CONNECTING, detail != null ? detail : "");
+    }
+
+    public void markConnectionFailed(String reason) {
+        String msg = !TextUtils.isEmpty(reason) ? reason : appContext.getString(R.string.msg_no_available_server);
+        updateInternalState(VpnState.ERROR, msg);
+        notifyError(msg);
+    }
+
     public boolean connect(VpnServer server) {
         if (server == null || !server.hasConfig()) {
-            notifyError(appContext.getString(R.string.msg_config_missing));
-            updateInternalState(VpnState.ERROR, appContext.getString(R.string.msg_config_missing));
+            markConnectionFailed(appContext.getString(R.string.msg_no_available_server));
             return false;
         }
         if (VpnService.prepare(appContext) != null) {
@@ -159,6 +165,7 @@ public final class OpenVpnManager implements
 
         manualDisconnectRequested = false;
         activeServerId = server.getId();
+        AutoConnectManager.getInstance(appContext).recordServerAttempt(server.getId());
         updateInternalState(VpnState.CONNECTING, server.getName());
 
         try {
@@ -176,16 +183,22 @@ public final class OpenVpnManager implements
             return true;
         } catch (RemoteException e) {
             Log.e(TAG, "Failed to start OpenVPN", e);
-            String msg = e.getMessage() != null ? e.getMessage() : "OpenVPN start failed";
-            updateInternalState(VpnState.ERROR, msg);
-            notifyError(msg);
+            String msg = e.getMessage() != null ? e.getMessage() : appContext.getString(R.string.status_error);
+            handleLaunchFailure(server.getId(), msg);
             return false;
         } catch (Exception e) {
             Log.e(TAG, "Unexpected error starting OpenVPN", e);
-            String msg = e.getMessage() != null ? e.getMessage() : "Unexpected OpenVPN error";
-            updateInternalState(VpnState.ERROR, msg);
-            notifyError(msg);
+            String msg = e.getMessage() != null ? e.getMessage() : appContext.getString(R.string.status_error);
+            handleLaunchFailure(server.getId(), msg);
             return false;
+        }
+    }
+
+    private void handleLaunchFailure(String failedServerId, String errorMsg) {
+        boolean switched = AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(failedServerId);
+        if (!switched) {
+            updateInternalState(VpnState.ERROR, errorMsg);
+            notifyError(errorMsg);
         }
     }
 
@@ -274,6 +287,10 @@ public final class OpenVpnManager implements
             case LEVEL_AUTH_FAILED:
                 mapped = VpnState.AUTH_FAILED;
                 connectionMonitor.onSessionEnded();
+                if (!manualDisconnectRequested
+                        && AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(activeServerId)) {
+                    return;
+                }
                 notifyError(appContext.getString(R.string.status_auth_failed));
                 break;
             case LEVEL_VPNPAUSED:
@@ -289,7 +306,7 @@ public final class OpenVpnManager implements
                 mapped = VpnState.DISCONNECTED;
                 connectionMonitor.onSessionEnded();
                 if (wasActive && !manualDisconnectRequested) {
-                    AutoConnectManager.getInstance(appContext).onUnexpectedDisconnect();
+                    AutoConnectManager.getInstance(appContext).onUnexpectedDisconnect(activeServerId);
                 }
                 break;
         }

@@ -5,9 +5,12 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Handles Auto Connect on app launch/toggle, Auto Reconnect on unexpected tunnel drops,
- * automatic best-server selection, and cancellation on manual disconnect.
+ * automatic best-server selection, automatic server failover switching, and manual disconnect cancellation.
  */
 public final class AutoConnectManager implements ConnectionMonitor.TelemetryListener {
 
@@ -23,6 +26,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
     private final OpenVpnManager openVpnManager;
     private final ConnectionMonitor connectionMonitor;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Set<String> triedServersInCycle = new HashSet<>();
 
     private boolean manualStop = false;
     private boolean autoReconnectPending = false;
@@ -40,6 +44,44 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         this.connectionMonitor.addListener(this);
     }
 
+    public static synchronized AutoConnectManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new AutoConnectManager(context);
+        }
+        return instance;
+    }
+
+    public synchronized void recordServerAttempt(String serverId) {
+        if (serverId != null) {
+            triedServersInCycle.add(serverId);
+        }
+    }
+
+    /**
+     * Automatically switches to the next available server if the current server fails or drops.
+     */
+    public synchronized boolean trySwitchToFailoverServer(String failedServerId) {
+        if (manualStop || openVpnManager.isManualDisconnectRequested()) {
+            return false;
+        }
+        if (failedServerId != null) {
+            triedServersInCycle.add(failedServerId);
+            serverManager.markServerUnavailable(failedServerId);
+        }
+        VpnServer next = serverManager.selectNextAvailableServer(triedServersInCycle);
+        if (next == null || !next.hasConfig() || openVpnManager.prepareVpnIntent(appContext) != null) {
+            return false;
+        }
+        Log.i(TAG, "Auto-switching to backup server: " + next.getName());
+        openVpnManager.markReconnecting(next.getName());
+        mainHandler.postDelayed(() -> {
+            if (!manualStop && !openVpnManager.isManualDisconnectRequested()) {
+                openVpnManager.connect(next);
+            }
+        }, 800L);
+        return true;
+    }
+
     private void attemptReconnect() {
         if (manualStop || !autoReconnectPending) {
             return;
@@ -55,7 +97,11 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
             autoReconnectPending = false;
             return;
         }
-        VpnServer server = serverManager.selectBestAvailableServer();
+        VpnServer server = serverManager.selectNextAvailableServer(triedServersInCycle);
+        if (server == null) {
+            triedServersInCycle.clear();
+            server = serverManager.selectBestAvailableServer();
+        }
         if (server == null || openVpnManager.prepareVpnIntent(appContext) != null) {
             autoReconnectPending = false;
             return;
@@ -68,17 +114,9 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         }
     }
 
-    public static synchronized AutoConnectManager getInstance(Context context) {
-        if (instance == null) {
-            instance = new AutoConnectManager(context);
-        }
-        return instance;
-    }
-
     /**
-     * Called when MainActivity opens. Connects automatically if Auto Connect or Connect-on-Launch
-     * is enabled, a valid server config exists, and Android VPN consent has already been granted.
-     * Returns true if an automatic connection was triggered, or false if user consent / config is needed.
+     * Called when MainActivity opens. Automatically fetches/selects the best server and connects
+     * if Auto Connect or Connect-on-Launch is enabled and Android VPN consent has already been granted.
      */
     public boolean triggerLaunchAutoConnectIfReady() {
         if (!prefsManager.isAutoConnectEnabled() && !prefsManager.isConnectOnLaunchEnabled()) {
@@ -90,46 +128,62 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         if (!connectionMonitor.isNetworkAvailable()) {
             return false;
         }
-        VpnServer server = serverManager.selectBestAvailableServer();
-        if (server == null || !server.hasConfig()) {
-            return false;
-        }
         if (openVpnManager.prepareVpnIntent(appContext) != null) {
             return false;
         }
         manualStop = false;
-        return openVpnManager.connect(server);
+        triedServersInCycle.clear();
+        serverManager.ensureConfigurationsReadyAsync(new ServerManager.ReadyCallback() {
+            @Override
+            public void onReady(VpnServer bestOrSelected) {
+                if (!manualStop && !openVpnManager.isConnectedOrConnecting()) {
+                    openVpnManager.connect(bestOrSelected);
+                }
+            }
+
+            @Override
+            public void onUnavailable(String reason) {
+                Log.w(TAG, "Launch auto-connect skipped: " + reason);
+            }
+        });
+        return true;
     }
 
-    public void onUnexpectedDisconnect() {
+    public void onUnexpectedDisconnect(String failedServerId) {
         if (manualStop || openVpnManager.isManualDisconnectRequested()) {
             return;
         }
         if (!prefsManager.isAutoReconnectEnabled() && !prefsManager.isAutoConnectEnabled()) {
             return;
         }
+        if (failedServerId != null) {
+            triedServersInCycle.add(failedServerId);
+        }
         autoReconnectPending = true;
         scheduleNextReconnect();
     }
 
-    public void onConnected() {
+    public synchronized void onConnected() {
         manualStop = false;
         autoReconnectPending = false;
         retryAttempt = 0;
+        triedServersInCycle.clear();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
-    public void onManualDisconnect() {
+    public synchronized void onManualDisconnect() {
         manualStop = true;
         autoReconnectPending = false;
         retryAttempt = 0;
+        triedServersInCycle.clear();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
-    public void resetManualStopForUserConnect() {
+    public synchronized void resetManualStopForUserConnect() {
         manualStop = false;
         autoReconnectPending = false;
         retryAttempt = 0;
+        triedServersInCycle.clear();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
@@ -150,7 +204,6 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
             long txBytesPerSec,
             long totalRxBytes,
             long totalTxBytes) {
-        // Handled by UI observers
     }
 
     @Override

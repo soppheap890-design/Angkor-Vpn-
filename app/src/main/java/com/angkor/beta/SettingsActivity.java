@@ -4,8 +4,6 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,11 +19,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.textfield.TextInputEditText;
 
 /**
  * Settings screen covering Auto Connect, Auto Reconnect, Launch VPN, Notifications,
- * Dark Theme, English/Khmer language, Server Config API endpoint, About, and Privacy Policy.
+ * Dark Theme, English/Khmer language, About, and Privacy Policy.
  */
 public class SettingsActivity extends AppCompatActivity {
 
@@ -37,7 +34,6 @@ public class SettingsActivity extends AppCompatActivity {
     private MaterialSwitch switchNotifications;
     private MaterialSwitch switchDarkTheme;
     private TextView tvCurrentLanguage;
-    private TextView tvApiUrlValue;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -83,7 +79,6 @@ public class SettingsActivity extends AppCompatActivity {
         switchNotifications = findViewById(R.id.switch_setting_notifications);
         switchDarkTheme = findViewById(R.id.switch_setting_dark_theme);
         tvCurrentLanguage = findViewById(R.id.tv_current_language);
-        tvApiUrlValue = findViewById(R.id.tv_api_url_value);
     }
 
     private void populateState() {
@@ -95,11 +90,6 @@ public class SettingsActivity extends AppCompatActivity {
 
         boolean isKhmer = "km".equalsIgnoreCase(prefsManager.getLanguageCode());
         tvCurrentLanguage.setText(isKhmer ? R.string.lang_khmer : R.string.lang_english);
-
-        String apiUrl = prefsManager.getServerApiUrl();
-        tvApiUrlValue.setText(TextUtils.isEmpty(apiUrl)
-                ? getString(R.string.setting_api_url_not_set)
-                : apiUrl);
     }
 
     private void setupListeners() {
@@ -145,7 +135,6 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
-        findViewById(R.id.row_api_url).setOnClickListener(v -> showApiUrlDialog());
         findViewById(R.id.row_about).setOnClickListener(v -> showAboutDialog());
         findViewById(R.id.row_privacy).setOnClickListener(v -> showPrivacyDialog());
     }
@@ -165,24 +154,7 @@ public class SettingsActivity extends AppCompatActivity {
                     AngkorVpnApplication.applyLanguage(langCode);
                     dialog.dismiss();
                 })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
-    private void showApiUrlDialog() {
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_api_url, null);
-        TextInputEditText etUrl = view.findViewById(R.id.et_api_url);
-        etUrl.setText(prefsManager.getServerApiUrl());
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.setting_api_url)
-                .setView(view)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.btn_save, (d, w) -> {
-                    String url = etUrl.getText() != null ? etUrl.getText().toString().trim() : "";
-                    prefsManager.setServerApiUrl(url);
-                    populateState();
-                })
+                .setNegativeButton(R.string.action_cancel_dialog, null)
                 .show();
     }
 

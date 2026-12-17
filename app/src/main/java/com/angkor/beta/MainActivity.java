@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageButton;
@@ -18,7 +17,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -26,13 +24,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.textfield.TextInputEditText;
 
 /**
- * Primary gaming VPN dashboard displaying live OpenVPN status, animated neon reactor,
- * upload/download speed telemetry, session timer, server card, and auto-connect control.
+ * Primary gaming VPN dashboard providing one-tap CONNECT VPN functionality:
+ * OPEN APP -> TAP CONNECT -> VPN CONNECTED (no .ovpn files or manual setup).
  */
 public class MainActivity extends AppCompatActivity implements
         OpenVpnManager.StateObserver,
@@ -59,21 +55,13 @@ public class MainActivity extends AppCompatActivity implements
     private TextView tvCurrentServerMeta;
     private MaterialSwitch switchAutoConnect;
 
-    private VpnServer pendingServerForVpnConsent;
     private boolean launchAutoConnectAttempted = false;
 
     private final ActivityResultLauncher<Intent> vpnConsentLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    VpnServer target = pendingServerForVpnConsent != null
-                            ? pendingServerForVpnConsent
-                            : serverManager.getSelectedServer();
-                    pendingServerForVpnConsent = null;
-                    if (target != null) {
-                        initiateConnectionAfterPermission(target);
-                    }
+                    connectBestOrSelectedAutomatically();
                 } else {
-                    pendingServerForVpnConsent = null;
                     Toast.makeText(this, R.string.msg_vpn_permission_denied, Toast.LENGTH_LONG).show();
                 }
             });
@@ -83,14 +71,7 @@ public class MainActivity extends AppCompatActivity implements
                 if (!granted) {
                     Toast.makeText(this, R.string.msg_notif_permission_denied, Toast.LENGTH_SHORT).show();
                 }
-                proceedWithVpnStart();
-            });
-
-    private final ActivityResultLauncher<String[]> ovpnPickerLauncher =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) {
-                    importOvpnUri(uri);
-                }
+                requestVpnPermissionAndConnect();
             });
 
     @Override
@@ -117,7 +98,7 @@ public class MainActivity extends AppCompatActivity implements
         connectionMonitor.addListener(this);
         refreshServerSummary();
         refreshAutoConnectSwitch();
-        serverManager.measureLatenciesAsync(servers -> {
+        serverManager.refreshServersAndPingsAsync(servers -> {
             refreshServerSummary();
             if (!launchAutoConnectAttempted) {
                 launchAutoConnectAttempted = true;
@@ -177,6 +158,9 @@ public class MainActivity extends AppCompatActivity implements
         findViewById(R.id.card_server_selector).setOnClickListener(v ->
                 startActivity(new Intent(this, ServerActivity.class)));
 
+        findViewById(R.id.btn_servers_home).setOnClickListener(v ->
+                startActivity(new Intent(this, ServerActivity.class)));
+
         ImageButton btnSettings = findViewById(R.id.btn_settings_top);
         btnSettings.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -191,22 +175,14 @@ public class MainActivity extends AppCompatActivity implements
         MaterialButton btnTelegramHome = findViewById(R.id.btn_telegram_home);
         btnTelegramHome.setOnClickListener(v -> openTelegramSupport());
 
-        MaterialButton btnImportHome = findViewById(R.id.btn_import_ovpn_home);
-        btnImportHome.setOnClickListener(v ->
-                ovpnPickerLauncher.launch(new String[]{"*/*"}));
-
         switchAutoConnect.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (!buttonView.isPressed()) {
                 return;
             }
             prefsManager.setAutoConnectEnabled(isChecked);
             if (isChecked && !openVpnManager.isConnectedOrConnecting()) {
-                VpnServer best = serverManager.selectBestAvailableServer();
-                if (best != null && best.hasConfig()) {
-                    startVpnWithPermissions(best);
-                } else {
-                    Toast.makeText(this, R.string.msg_no_available_server, Toast.LENGTH_SHORT).show();
-                }
+                autoConnectManager.resetManualStopForUserConnect();
+                startOneTapConnectFlow();
             }
         });
     }
@@ -230,24 +206,11 @@ public class MainActivity extends AppCompatActivity implements
             openVpnManager.disconnect(true);
             return;
         }
-        VpnServer server = serverManager.getSelectedServer();
-        if (server == null || !server.hasConfig()) {
-            VpnServer best = serverManager.selectBestAvailableServer();
-            if (best != null && best.hasConfig()) {
-                server = best;
-                refreshServerSummary();
-            }
-        }
-        if (server == null || !server.hasConfig()) {
-            showConfigRequiredDialog();
-            return;
-        }
         autoConnectManager.resetManualStopForUserConnect();
-        startVpnWithPermissions(server);
+        startOneTapConnectFlow();
     }
 
-    private void startVpnWithPermissions(VpnServer server) {
-        pendingServerForVpnConsent = server;
+    private void startOneTapConnectFlow() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && prefsManager.areNotificationsEnabled()
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -255,83 +218,40 @@ public class MainActivity extends AppCompatActivity implements
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             return;
         }
-        proceedWithVpnStart();
+        requestVpnPermissionAndConnect();
     }
 
-    private void proceedWithVpnStart() {
-        VpnServer target = pendingServerForVpnConsent != null
-                ? pendingServerForVpnConsent
-                : serverManager.getSelectedServer();
-        if (target == null || !target.hasConfig()) {
-            showConfigRequiredDialog();
-            return;
-        }
+    private void requestVpnPermissionAndConnect() {
         Intent consentIntent = openVpnManager.prepareVpnIntent(this);
         if (consentIntent != null) {
             vpnConsentLauncher.launch(consentIntent);
         } else {
-            pendingServerForVpnConsent = null;
-            initiateConnectionAfterPermission(target);
+            connectBestOrSelectedAutomatically();
         }
     }
 
-    private void initiateConnectionAfterPermission(VpnServer server) {
-        if (server.isRequiresAuth() && !server.hasCredentials()) {
-            showCredentialsDialog(server);
+    private void connectBestOrSelectedAutomatically() {
+        VpnServer current = serverManager.getSelectedServer();
+        if (current != null && current.hasConfig() && current.isAvailable()) {
+            openVpnManager.connect(current);
             return;
         }
-        openVpnManager.connect(server);
-    }
+        openVpnManager.markConnecting(getString(R.string.status_desc_connecting));
+        serverManager.ensureConfigurationsReadyAsync(new ServerManager.ReadyCallback() {
+            @Override
+            public void onReady(VpnServer bestOrSelected) {
+                refreshServerSummary();
+                if (!openVpnManager.isManualDisconnectRequested()) {
+                    openVpnManager.connect(bestOrSelected);
+                }
+            }
 
-    private void showCredentialsDialog(VpnServer server) {
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_credentials, null);
-        TextInputEditText etUsername = dialogView.findViewById(R.id.et_vpn_username);
-        TextInputEditText etPassword = dialogView.findViewById(R.id.et_vpn_password);
-        if (!TextUtils.isEmpty(server.getUsername())) {
-            etUsername.setText(server.getUsername());
-        }
-        if (!TextUtils.isEmpty(server.getPassword())) {
-            etPassword.setText(server.getPassword());
-        }
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_credentials_title)
-                .setView(dialogView)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.btn_save_connect, (d, which) -> {
-                    String user = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
-                    String pass = etPassword.getText() != null ? etPassword.getText().toString() : "";
-                    serverManager.saveCredentials(server.getId(), user, pass);
-                    openVpnManager.connect(server);
-                })
-                .show();
-    }
-
-    private void showConfigRequiredDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.app_name)
-                .setMessage(R.string.msg_config_missing)
-                .setPositiveButton(R.string.label_import_ovpn, (d, w) ->
-                        ovpnPickerLauncher.launch(new String[]{"*/*"}))
-                .setNeutralButton(R.string.nav_servers, (d, w) ->
-                        startActivity(new Intent(this, ServerActivity.class)))
-                .setNegativeButton(R.string.btn_close, null)
-                .show();
-    }
-
-    private void importOvpnUri(Uri uri) {
-        try {
-            VpnServer selected = serverManager.getSelectedServer();
-            String targetSlot = (selected != null && !selected.hasConfig() && !selected.isCustomImported())
-                    ? selected.getId()
-                    : null;
-            VpnServer imported = serverManager.importOvpnFromUri(uri, targetSlot);
-            Toast.makeText(this, getString(R.string.msg_ovpn_imported, imported.getName()), Toast.LENGTH_SHORT).show();
-            serverManager.measureLatenciesAsync(servers -> refreshServerSummary());
-            refreshServerSummary();
-        } catch (Exception e) {
-            Toast.makeText(this, R.string.msg_ovpn_invalid, Toast.LENGTH_LONG).show();
-        }
+            @Override
+            public void onUnavailable(String reason) {
+                refreshServerSummary();
+                openVpnManager.markConnectionFailed(reason);
+            }
+        });
     }
 
     private void refreshServerSummary() {
@@ -343,10 +263,7 @@ public class MainActivity extends AppCompatActivity implements
         }
         ivSelectedFlag.setImageResource(server.getFlagDrawableRes());
         tvCurrentServerName.setText(server.getName());
-        if (!server.hasConfig()) {
-            tvCurrentServerMeta.setText(R.string.server_status_config_needed);
-            tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-        } else if (server.getLatencyMs() > 0) {
+        if (server.getLatencyMs() > 0) {
             tvCurrentServerMeta.setText(server.getRegion() + " • " + getString(R.string.latency_format, server.getLatencyMs()));
             tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
         } else {
@@ -380,6 +297,7 @@ public class MainActivity extends AppCompatActivity implements
                 btnConnectReactor.setSelected(true);
                 btnConnectReactor.setActivated(false);
                 viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_connected));
+                refreshServerSummary();
                 break;
 
             case CONNECTING:
@@ -395,7 +313,7 @@ public class MainActivity extends AppCompatActivity implements
             case AUTHENTICATING:
                 tvConnectionStatus.setText(R.string.status_authenticating);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
-                tvStatusDetail.setText(R.string.status_desc_connecting);
+                tvStatusDetail.setText(R.string.status_desc_authenticating);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
@@ -410,6 +328,7 @@ public class MainActivity extends AppCompatActivity implements
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
                 viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                refreshServerSummary();
                 break;
 
             case NO_NETWORK:
@@ -423,15 +342,6 @@ public class MainActivity extends AppCompatActivity implements
                 break;
 
             case AUTH_FAILED:
-                tvConnectionStatus.setText(R.string.status_auth_failed);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.status_auth_failed));
-                tvConnectLabel.setText(R.string.action_connect);
-                btnConnectReactor.setSelected(false);
-                btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                break;
-
             case ERROR:
                 tvConnectionStatus.setText(R.string.status_error);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));

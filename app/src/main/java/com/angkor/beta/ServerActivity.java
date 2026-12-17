@@ -1,15 +1,10 @@
 package com.angkor.beta;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,26 +13,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 /**
- * Server selection screen displaying built-in Angkor nodes, availability, latency (ms),
- * automatic best server selection, .ovpn import, and HTTPS API sync.
+ * Server selection screen displaying preconfigured Angkor nodes, availability,
+ * measured latency (ms), and automatic best server selection.
  */
 public class ServerActivity extends AppCompatActivity implements ServerAdapter.OnServerActionListener {
 
-    private PreferencesManager prefsManager;
     private ServerManager serverManager;
     private OpenVpnManager openVpnManager;
     private ServerAdapter adapter;
-
-    private String pendingImportTargetId = null;
-
-    private final ActivityResultLauncher<String[]> ovpnPickerLauncher =
-            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri != null) {
-                    handleOvpnImport(uri);
-                } else {
-                    pendingImportTargetId = null;
-                }
-            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,7 +28,6 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_server);
 
-        prefsManager = PreferencesManager.getInstance(this);
         serverManager = ServerManager.getInstance(this);
         openVpnManager = OpenVpnManager.getInstance(this);
 
@@ -58,7 +40,7 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
     protected void onResume() {
         super.onResume();
         refreshList();
-        serverManager.measureLatenciesAsync(servers -> refreshList());
+        serverManager.refreshServersAndPingsAsync(servers -> refreshList());
     }
 
     private void applyInsets() {
@@ -85,10 +67,12 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
     private void setupActions() {
         findViewById(R.id.btn_back_server).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btn_refresh_pings).setOnClickListener(v -> {
+        View.OnClickListener refreshClick = v -> {
             Toast.makeText(this, R.string.btn_refresh_nodes, Toast.LENGTH_SHORT).show();
-            serverManager.measureLatenciesAsync(servers -> refreshList());
-        });
+            serverManager.refreshServersAndPingsAsync(servers -> refreshList());
+        };
+        findViewById(R.id.btn_refresh_pings).setOnClickListener(refreshClick);
+        findViewById(R.id.btn_refresh_nodes_action).setOnClickListener(refreshClick);
 
         findViewById(R.id.btn_auto_best_server).setOnClickListener(v -> {
             VpnServer best = serverManager.selectBestAvailableServer();
@@ -99,56 +83,6 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
             refreshList();
             switchOrSelectServer(best);
         });
-
-        findViewById(R.id.btn_import_ovpn_server).setOnClickListener(v -> {
-            pendingImportTargetId = null;
-            ovpnPickerLauncher.launch(new String[]{"*/*"});
-        });
-
-        findViewById(R.id.btn_sync_api_server).setOnClickListener(v -> syncFromApi());
-    }
-
-    private void syncFromApi() {
-        String apiUrl = prefsManager.getServerApiUrl();
-        if (TextUtils.isEmpty(apiUrl)) {
-            Toast.makeText(this, R.string.msg_api_not_configured, Toast.LENGTH_LONG).show();
-            startActivity(new Intent(this, SettingsActivity.class));
-            return;
-        }
-        serverManager.syncFromApiAsync(apiUrl, new ServerManager.SyncCallback() {
-            @Override
-            public void onSuccess(int importedCount) {
-                Toast.makeText(
-                        ServerActivity.this,
-                        getString(R.string.msg_api_sync_success, importedCount),
-                        Toast.LENGTH_SHORT
-                ).show();
-                refreshList();
-                serverManager.measureLatenciesAsync(servers -> refreshList());
-            }
-
-            @Override
-            public void onError(String message) {
-                Toast.makeText(
-                        ServerActivity.this,
-                        getString(R.string.msg_api_sync_failed, message),
-                        Toast.LENGTH_LONG
-                ).show();
-            }
-        });
-    }
-
-    private void handleOvpnImport(Uri uri) {
-        try {
-            VpnServer imported = serverManager.importOvpnFromUri(uri, pendingImportTargetId);
-            pendingImportTargetId = null;
-            Toast.makeText(this, getString(R.string.msg_ovpn_imported, imported.getName()), Toast.LENGTH_SHORT).show();
-            refreshList();
-            serverManager.measureLatenciesAsync(servers -> refreshList());
-        } catch (Exception e) {
-            pendingImportTargetId = null;
-            Toast.makeText(this, R.string.msg_ovpn_invalid, Toast.LENGTH_LONG).show();
-        }
     }
 
     private void refreshList() {
@@ -168,15 +102,10 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
         switchOrSelectServer(server);
     }
 
-    @Override
-    public void onLoadConfigRequested(VpnServer server) {
-        pendingImportTargetId = server.getId();
-        ovpnPickerLauncher.launch(new String[]{"*/*"});
-    }
-
     private void switchOrSelectServer(VpnServer server) {
         serverManager.selectServer(server.getId());
-        if (openVpnManager.isConnectedOrConnecting()
+        if (server.hasConfig()
+                && openVpnManager.isConnectedOrConnecting()
                 && !server.getId().equals(openVpnManager.getActiveServerId())
                 && openVpnManager.prepareVpnIntent(this) == null) {
             openVpnManager.disconnect(false);

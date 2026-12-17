@@ -14,6 +14,9 @@ android {
     versionCode = 1
     versionName = "1.0.0"
 
+    buildConfigField("String", "ANGKOR_SERVER_API_URL", "\"\"")
+    buildConfigField("String", "ANGKOR_API_KEY", "\"\"")
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 

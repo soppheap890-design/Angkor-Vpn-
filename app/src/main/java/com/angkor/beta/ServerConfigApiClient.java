@@ -16,7 +16,7 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * Fetches authorized OpenVPN server profiles securely over HTTPS from a configured Server Config API.
+ * Fetches authorized OpenVPN server profiles securely over HTTPS from the backend API.
  */
 public final class ServerConfigApiClient {
 
@@ -56,18 +56,21 @@ public final class ServerConfigApiClient {
                 .build();
     }
 
-    public List<RemoteServerProfile> fetchServers(String apiUrl) throws Exception {
+    public List<RemoteServerProfile> fetchServers(String apiUrl, String apiKey) throws Exception {
         if (TextUtils.isEmpty(apiUrl) || !apiUrl.startsWith("https://")) {
-            throw new IllegalArgumentException("HTTPS Server Config API URL is required.");
+            throw new IllegalArgumentException("HTTPS backend configuration endpoint is not configured.");
         }
 
-        Request request = new Request.Builder()
+        Request.Builder requestBuilder = new Request.Builder()
                 .url(apiUrl)
                 .header("Accept", "application/json")
-                .get()
-                .build();
+                .get();
 
-        try (Response response = client.newCall(request).execute()) {
+        if (!TextUtils.isEmpty(apiKey)) {
+            requestBuilder.header("Authorization", "Bearer " + apiKey.trim());
+        }
+
+        try (Response response = client.newCall(requestBuilder.build()).execute()) {
             if (!response.isSuccessful()) {
                 throw new IOException("HTTP " + response.code());
             }
@@ -75,12 +78,11 @@ public final class ServerConfigApiClient {
             if (body == null) {
                 throw new IOException("Empty server API response");
             }
-            String json = body.string();
-            return parseJson(json);
+            return parseJson(body.string());
         }
     }
 
-    private List<RemoteServerProfile> parseJson(String rawJson) throws Exception {
+    public List<RemoteServerProfile> parseJson(String rawJson) throws Exception {
         JSONArray array;
         String trimmed = rawJson.trim();
         if (trimmed.startsWith("{")) {

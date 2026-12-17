@@ -1,11 +1,8 @@
 package com.angkor.beta;
 
 import android.content.Context;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.OpenableColumns;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -22,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -30,8 +27,8 @@ import de.blinkt.openvpn.VpnProfile;
 import de.blinkt.openvpn.core.ConfigParser;
 
 /**
- * Manages built-in Angkor VPN server profiles, bundled/API/imported .ovpn configs,
- * real TCP reachability latency checks, and automatic best-server selection.
+ * Manages built-in Angkor VPN server profiles, bundled/backend API server configurations,
+ * real TCP reachability latency checks, best-server selection, and automatic failover switching.
  */
 public final class ServerManager {
 
@@ -45,15 +42,15 @@ public final class ServerManager {
     private static final String STORE_KEY_CONFIG_PREFIX = "ovpn_cfg_";
     private static final String STORE_KEY_USER_PREFIX = "ovpn_user_";
     private static final String STORE_KEY_PASS_PREFIX = "ovpn_pass_";
-    private static final String STORE_KEY_CUSTOM_INDEX = "custom_server_index";
+    private static final String STORE_KEY_CUSTOM_INDEX = "backend_server_index";
 
     public interface PingCallback {
         void onPingUpdated(List<VpnServer> servers);
     }
 
-    public interface SyncCallback {
-        void onSuccess(int importedCount);
-        void onError(String message);
+    public interface ReadyCallback {
+        void onReady(VpnServer bestOrSelected);
+        void onUnavailable(String reason);
     }
 
     private static ServerManager instance;
@@ -89,7 +86,8 @@ public final class ServerManager {
         servers.add(createBuiltInServer(SERVER_SG_01, "ANGKOR SINGAPORE 01", "SG", "Singapore • Low Ping"));
         servers.add(createBuiltInServer(SERVER_JP_01, "ANGKOR JAPAN 01", "JP", "Tokyo • Gaming Route"));
 
-        loadCustomImportedServers();
+        loadBundledJsonManifest();
+        loadCachedBackendServers();
     }
 
     private VpnServer createBuiltInServer(String id, String name, String countryCode, String region) {
@@ -122,7 +120,21 @@ public final class ServerManager {
         }
     }
 
-    private void loadCustomImportedServers() {
+    private void loadBundledJsonManifest() {
+        try (InputStream is = appContext.getAssets().open("ovpn/servers.json");
+             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            List<ServerConfigApiClient.RemoteServerProfile> bundled = apiClient.parseJson(sb.toString());
+            applyRemoteProfiles(bundled, false);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void loadCachedBackendServers() {
         String indexJson = secureStore.getDecrypted(STORE_KEY_CUSTOM_INDEX);
         if (TextUtils.isEmpty(indexJson)) {
             return;
@@ -134,24 +146,27 @@ public final class ServerManager {
                 String id = obj.getString("id");
                 String name = obj.getString("name");
                 String countryCode = obj.optString("countryCode", "CUSTOM");
-                String region = obj.optString("region", "Imported .ovpn");
-                VpnServer custom = new VpnServer(id, name, countryCode, region);
-                custom.setCustomImported(true);
+                String region = obj.optString("region", "OpenVPN Gateway");
+                VpnServer existing = findExactById(id);
+                if (existing == null) {
+                    existing = new VpnServer(id, name, countryCode, region);
+                    existing.setCustomImported(true);
+                    servers.add(existing);
+                }
                 String cfg = secureStore.getDecrypted(STORE_KEY_CONFIG_PREFIX + id);
                 if (!TextUtils.isEmpty(cfg)) {
-                    custom.setOvpnConfig(cfg);
-                    custom.setAvailable(true);
+                    existing.setOvpnConfig(cfg);
+                    existing.setAvailable(true);
                 }
-                custom.setUsername(secureStore.getDecrypted(STORE_KEY_USER_PREFIX + id));
-                custom.setPassword(secureStore.getDecrypted(STORE_KEY_PASS_PREFIX + id));
-                servers.add(custom);
+                existing.setUsername(secureStore.getDecrypted(STORE_KEY_USER_PREFIX + id));
+                existing.setPassword(secureStore.getDecrypted(STORE_KEY_PASS_PREFIX + id));
             }
         } catch (Exception e) {
-            Log.e(TAG, "Failed to parse custom servers index", e);
+            Log.e(TAG, "Failed to parse cached backend server index", e);
         }
     }
 
-    private void saveCustomImportedIndex() {
+    private void saveBackendServerIndex() {
         JSONArray array = new JSONArray();
         for (VpnServer server : servers) {
             if (server.isCustomImported()) {
@@ -169,15 +184,23 @@ public final class ServerManager {
         secureStore.putEncrypted(STORE_KEY_CUSTOM_INDEX, array.toString());
     }
 
+    private synchronized VpnServer findExactById(String id) {
+        for (VpnServer server : servers) {
+            if (server.getId().equals(id)) {
+                return server;
+            }
+        }
+        return null;
+    }
+
     public synchronized List<VpnServer> getAllServers() {
         return Collections.unmodifiableList(new ArrayList<>(servers));
     }
 
     public synchronized VpnServer getServerById(String id) {
-        for (VpnServer server : servers) {
-            if (server.getId().equals(id)) {
-                return server;
-            }
+        VpnServer exact = findExactById(id);
+        if (exact != null) {
+            return exact;
         }
         return servers.isEmpty() ? null : servers.get(0);
     }
@@ -196,59 +219,21 @@ public final class ServerManager {
         prefsManager.setSelectedServerId(serverId);
     }
 
-    public synchronized void saveCredentials(String serverId, String username, String password) {
-        VpnServer server = getServerById(serverId);
+    public synchronized void markServerUnavailable(String serverId) {
+        VpnServer server = findExactById(serverId);
         if (server != null) {
-            server.setUsername(username);
-            server.setPassword(password);
+            server.setAvailable(false);
+            server.setLatencyMs(-1);
         }
-        secureStore.putEncrypted(STORE_KEY_USER_PREFIX + serverId, username);
-        secureStore.putEncrypted(STORE_KEY_PASS_PREFIX + serverId, password);
     }
 
-    /**
-     * Imports a real .ovpn configuration file using Android's Storage Access Framework URI.
-     * Validates configuration directives with OpenVPN's ConfigParser before persisting.
-     */
-    public synchronized VpnServer importOvpnFromUri(Uri uri, String targetServerId) throws Exception {
-        StringBuilder sb = new StringBuilder();
-        try (InputStream is = appContext.getContentResolver().openInputStream(uri)) {
-            if (is == null) {
-                throw new IllegalArgumentException("Unable to open selected .ovpn file");
-            }
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line).append('\n');
-                }
+    public synchronized boolean hasAnyConfiguredServer() {
+        for (VpnServer server : servers) {
+            if (server.hasConfig()) {
+                return true;
             }
         }
-        String content = sb.toString().trim();
-        if (!isValidOvpnConfig(content)) {
-            throw new IllegalArgumentException("Invalid OpenVPN configuration");
-        }
-
-        VpnServer target = !TextUtils.isEmpty(targetServerId) ? getServerById(targetServerId) : null;
-        if (target == null) {
-            String rawName = resolveDisplayName(uri);
-            String cleanName = rawName.replace(".ovpn", "").replace('_', ' ').trim();
-            if (cleanName.isEmpty()) {
-                cleanName = "CUSTOM OVPN";
-            }
-            String id = "custom_" + System.currentTimeMillis();
-            target = new VpnServer(id, cleanName.toUpperCase(Locale.US), detectCountryCode(cleanName), "Imported .ovpn");
-            target.setCustomImported(true);
-            servers.add(target);
-        }
-
-        target.setOvpnConfig(content);
-        target.setAvailable(true);
-        secureStore.putEncrypted(STORE_KEY_CONFIG_PREFIX + target.getId(), content);
-        if (target.isCustomImported()) {
-            saveCustomImportedIndex();
-        }
-        prefsManager.setSelectedServerId(target.getId());
-        return target;
+        return false;
     }
 
     public boolean isValidOvpnConfig(String ovpnContent) {
@@ -267,31 +252,139 @@ public final class ServerManager {
     }
 
     /**
-     * Measures real TCP reachability and latency to each configured server's OpenVPN remote host.
+     * Automatically ensures valid server configurations are available (from bundled assets
+     * or the secure backend API), measures latencies, and returns the selected or best server.
      */
-    public void measureLatenciesAsync(PingCallback callback) {
-        List<VpnServer> snapshot = getAllServers();
+    public void ensureConfigurationsReadyAsync(ReadyCallback callback) {
         executor.execute(() -> {
-            for (VpnServer server : snapshot) {
-                if (!server.hasConfig()) {
-                    server.setAvailable(false);
-                    server.setLatencyMs(-1);
-                    continue;
-                }
-                int rtt = measureTcpPing(server.getRemoteHost(), server.getRemotePort());
-                if (rtt >= 0) {
-                    server.setLatencyMs(rtt);
-                    server.setAvailable(true);
-                } else {
-                    // Server config is present, though TCP probe timed out (UDP-only servers do not reply to TCP SYN).
-                    server.setLatencyMs(-1);
-                    server.setAvailable(true);
+            String apiUrl = resolveBackendApiUrl();
+            String apiKey = BuildConfig.ANGKOR_API_KEY;
+            String lastError = null;
+
+            if (!hasAnyConfiguredServer() && !TextUtils.isEmpty(apiUrl)) {
+                try {
+                    List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles =
+                            apiClient.fetchServers(apiUrl, apiKey);
+                    applyRemoteProfiles(remoteProfiles, true);
+                } catch (Exception e) {
+                    Log.w(TAG, "Backend server fetch failed: " + e.getMessage());
+                    lastError = e.getMessage();
                 }
             }
+
+            probeAllServersSync();
+
+            VpnServer selected = getSelectedServer();
+            if (selected == null || !selected.hasConfig() || !selected.isAvailable()) {
+                selected = selectBestAvailableServer();
+            }
+
+            final VpnServer result = selected;
+            final String finalError = lastError;
+            if (callback != null) {
+                mainHandler.post(() -> {
+                    if (result != null && result.hasConfig()) {
+                        callback.onReady(result);
+                    } else {
+                        String reason = !TextUtils.isEmpty(finalError)
+                                ? finalError
+                                : appContext.getString(R.string.msg_no_available_server);
+                        callback.onUnavailable(reason);
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * Refreshes server configurations from the backend API (if configured) and measures live latencies.
+     */
+    public void refreshServersAndPingsAsync(PingCallback callback) {
+        executor.execute(() -> {
+            String apiUrl = resolveBackendApiUrl();
+            if (!TextUtils.isEmpty(apiUrl)) {
+                try {
+                    List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles =
+                            apiClient.fetchServers(apiUrl, BuildConfig.ANGKOR_API_KEY);
+                    applyRemoteProfiles(remoteProfiles, true);
+                } catch (Exception e) {
+                    Log.w(TAG, "Background API sync skipped: " + e.getMessage());
+                }
+            }
+            probeAllServersSync();
             if (callback != null) {
                 mainHandler.post(() -> callback.onPingUpdated(getAllServers()));
             }
         });
+    }
+
+    private String resolveBackendApiUrl() {
+        if (!TextUtils.isEmpty(BuildConfig.ANGKOR_SERVER_API_URL)) {
+            return BuildConfig.ANGKOR_SERVER_API_URL.trim();
+        }
+        return prefsManager.getServerApiUrl();
+    }
+
+    private synchronized int applyRemoteProfiles(
+            List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles,
+            boolean persistEncrypted) {
+        int count = 0;
+        for (ServerConfigApiClient.RemoteServerProfile remote : remoteProfiles) {
+            if (!isValidOvpnConfig(remote.ovpnConfig)) {
+                continue;
+            }
+            VpnServer existing = findExactById(remote.id);
+            if (existing == null) {
+                existing = new VpnServer(remote.id, remote.name, remote.countryCode, remote.region);
+                existing.setCustomImported(true);
+                servers.add(existing);
+            } else {
+                existing.setName(remote.name);
+                existing.setCountryCode(remote.countryCode);
+                existing.setRegion(remote.region);
+            }
+            existing.setOvpnConfig(remote.ovpnConfig);
+            existing.setAvailable(true);
+            if (!TextUtils.isEmpty(remote.username)) {
+                existing.setUsername(remote.username);
+            }
+            if (!TextUtils.isEmpty(remote.password)) {
+                existing.setPassword(remote.password);
+            }
+            if (persistEncrypted) {
+                secureStore.putEncrypted(STORE_KEY_CONFIG_PREFIX + existing.getId(), remote.ovpnConfig);
+                if (!TextUtils.isEmpty(remote.username)) {
+                    secureStore.putEncrypted(STORE_KEY_USER_PREFIX + existing.getId(), remote.username);
+                }
+                if (!TextUtils.isEmpty(remote.password)) {
+                    secureStore.putEncrypted(STORE_KEY_PASS_PREFIX + existing.getId(), remote.password);
+                }
+            }
+            count++;
+        }
+        if (persistEncrypted && count > 0) {
+            saveBackendServerIndex();
+        }
+        return count;
+    }
+
+    private void probeAllServersSync() {
+        List<VpnServer> snapshot = getAllServers();
+        for (VpnServer server : snapshot) {
+            if (!server.hasConfig()) {
+                server.setAvailable(false);
+                server.setLatencyMs(-1);
+                continue;
+            }
+            int rtt = measureTcpPing(server.getRemoteHost(), server.getRemotePort());
+            if (rtt >= 0) {
+                server.setLatencyMs(rtt);
+                server.setAvailable(true);
+            } else {
+                server.setLatencyMs(-1);
+                server.setAvailable(true);
+            }
+        }
     }
 
     private int measureTcpPing(String host, int port) {
@@ -308,13 +401,22 @@ public final class ServerManager {
     }
 
     /**
-     * Automatically selects the best available server with a valid .ovpn profile and lowest latency.
+     * Automatically selects the best available server with a valid configuration and lowest latency.
      */
     public synchronized VpnServer selectBestAvailableServer() {
-        VpnServer current = getSelectedServer();
+        return selectNextAvailableServer(Collections.emptySet());
+    }
+
+    /**
+     * Selects the best available server not present in excludedIds for automatic failover switching.
+     */
+    public synchronized VpnServer selectNextAvailableServer(Set<String> excludedIds) {
         VpnServer best = null;
         for (VpnServer candidate : servers) {
             if (!candidate.hasConfig() || !candidate.isAvailable()) {
+                continue;
+            }
+            if (excludedIds != null && excludedIds.contains(candidate.getId())) {
                 continue;
             }
             if (best == null) {
@@ -331,81 +433,6 @@ public final class ServerManager {
             prefsManager.setSelectedServerId(best.getId());
             return best;
         }
-        return (current != null && current.hasConfig()) ? current : null;
-    }
-
-    public void syncFromApiAsync(String apiUrl, SyncCallback callback) {
-        executor.execute(() -> {
-            try {
-                List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles = apiClient.fetchServers(apiUrl);
-                int count = 0;
-                synchronized (ServerManager.this) {
-                    for (ServerConfigApiClient.RemoteServerProfile remote : remoteProfiles) {
-                        if (!isValidOvpnConfig(remote.ovpnConfig)) {
-                            continue;
-                        }
-                        VpnServer existing = getServerById(remote.id);
-                        if (existing == null || !existing.getId().equals(remote.id)) {
-                            existing = new VpnServer(remote.id, remote.name, remote.countryCode, remote.region);
-                            existing.setCustomImported(true);
-                            servers.add(existing);
-                        } else {
-                            existing.setName(remote.name);
-                            existing.setCountryCode(remote.countryCode);
-                            existing.setRegion(remote.region);
-                        }
-                        existing.setOvpnConfig(remote.ovpnConfig);
-                        existing.setAvailable(true);
-                        secureStore.putEncrypted(STORE_KEY_CONFIG_PREFIX + existing.getId(), remote.ovpnConfig);
-                        if (!TextUtils.isEmpty(remote.username)) {
-                            existing.setUsername(remote.username);
-                            secureStore.putEncrypted(STORE_KEY_USER_PREFIX + existing.getId(), remote.username);
-                        }
-                        if (!TextUtils.isEmpty(remote.password)) {
-                            existing.setPassword(remote.password);
-                            secureStore.putEncrypted(STORE_KEY_PASS_PREFIX + existing.getId(), remote.password);
-                        }
-                        count++;
-                    }
-                    saveCustomImportedIndex();
-                }
-                final int finalCount = count;
-                if (callback != null) {
-                    mainHandler.post(() -> callback.onSuccess(finalCount));
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "API sync failed", e);
-                if (callback != null) {
-                    String msg = e.getMessage() != null ? e.getMessage() : "Unknown error";
-                    mainHandler.post(() -> callback.onError(msg));
-                }
-            }
-        });
-    }
-
-    private String resolveDisplayName(Uri uri) {
-        try (Cursor cursor = appContext.getContentResolver().query(uri, null, null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                if (idx >= 0) {
-                    return cursor.getString(idx);
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        String last = uri.getLastPathSegment();
-        return last != null ? last : "custom.ovpn";
-    }
-
-    private String detectCountryCode(String name) {
-        String upper = name.toUpperCase(Locale.US);
-        if (upper.contains("KHMER") || upper.contains("CAMBODIA") || upper.contains("KH")) {
-            return "KH";
-        } else if (upper.contains("SINGAPORE") || upper.contains("SG")) {
-            return "SG";
-        } else if (upper.contains("JAPAN") || upper.contains("TOKYO") || upper.contains("JP")) {
-            return "JP";
-        }
-        return "CUSTOM";
+        return null;
     }
 }

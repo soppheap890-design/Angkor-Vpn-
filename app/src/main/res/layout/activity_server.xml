@@ -91,36 +91,21 @@
                 app:iconTint="@color/white" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_import_ovpn_server"
+                android:id="@+id/btn_refresh_nodes_action"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_pill_outline"
-                android:text="@string/btn_import_profile"
+                android:text="@string/btn_refresh_nodes"
                 android:textColor="@color/angkor_text_primary"
                 android:textSize="12sp"
                 app:backgroundTint="@null"
-                app:icon="@drawable/ic_upload_file"
+                app:icon="@drawable/ic_refresh"
                 app:iconTint="@color/angkor_neon_purple"
                 app:strokeWidth="0dp" />
         </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_sync_api_server"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_pill_outline"
-            android:text="@string/btn_sync_api"
-            android:textColor="@color/angkor_neon_purple"
-            android:textSize="12sp"
-            app:backgroundTint="@null"
-            app:icon="@drawable/ic_server"
-            app:iconTint="@color/angkor_neon_purple"
-            app:strokeWidth="0dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_servers"

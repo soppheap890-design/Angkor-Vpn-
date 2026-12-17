@@ -17,13 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * RecyclerView adapter displaying built-in and imported Angkor VPN server nodes.
+ * RecyclerView adapter displaying preconfigured Angkor VPN server nodes with latency and availability.
  */
 public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerViewHolder> {
 
     public interface OnServerActionListener {
         void onServerSelected(VpnServer server);
-        void onLoadConfigRequested(VpnServer server);
     }
 
     private final List<VpnServer> items = new ArrayList<>();
@@ -71,7 +70,6 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
         holder.tvName.setText(server.getName());
         holder.tvRegion.setText(server.getRegion());
 
-        // Availability & connection status
         if (isActive) {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
             holder.tvStatus.setText(R.string.server_status_active);
@@ -81,16 +79,15 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
             holder.tvStatus.setText(R.string.server_status_ready);
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_purple));
         } else if (!server.hasConfig()) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_warning));
-            holder.tvStatus.setText(R.string.server_status_config_needed);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_warning));
+            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_purple));
+            holder.tvStatus.setText(R.string.server_status_standby);
+            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_text_secondary));
         } else {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
             holder.tvStatus.setText(R.string.server_status_unreachable);
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
         }
 
-        // Latency display
         if (server.getLatencyMs() > 0) {
             holder.tvLatency.setText(ctx.getString(R.string.latency_format, server.getLatencyMs()));
         } else {
@@ -101,24 +98,9 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
                 isSelected ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card
         );
 
-        if (!server.hasConfig()) {
-            holder.btnSelect.setText(R.string.btn_load_ovpn);
-            holder.btnSelect.setOnClickListener(v -> listener.onLoadConfigRequested(server));
-        } else if (isSelected) {
-            holder.btnSelect.setText(R.string.btn_selected_server);
-            holder.btnSelect.setOnClickListener(v -> listener.onServerSelected(server));
-        } else {
-            holder.btnSelect.setText(R.string.btn_select_server);
-            holder.btnSelect.setOnClickListener(v -> listener.onServerSelected(server));
-        }
-
-        holder.cardContainer.setOnClickListener(v -> {
-            if (!server.hasConfig()) {
-                listener.onLoadConfigRequested(server);
-            } else {
-                listener.onServerSelected(server);
-            }
-        });
+        holder.btnSelect.setText(isSelected ? R.string.btn_selected_server : R.string.btn_select_server);
+        holder.btnSelect.setOnClickListener(v -> listener.onServerSelected(server));
+        holder.cardContainer.setOnClickListener(v -> listener.onServerSelected(server));
     }
 
     @Override
