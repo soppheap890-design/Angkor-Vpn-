@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <path android:fillColor="#EF3340" android:pathData="M0,0h36v12h-36z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M0,12h36v12h-36z" />
+    <!-- Crescent -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.5,2.5a3.8,3.8 0 1,0 0,7.6a3,3 0 1,1 0,-7.6z" />
+    <!-- Stars -->
+    <path android:fillColor="#FFFFFF" android:pathData="M12.2,4.2l0.6,1.2h-1.2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M10.4,5.8l0.6,1.2h-1.2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M14,5.8l0.6,1.2h-1.2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M11.1,7.8l0.6,1.2h-1.2z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M13.3,7.8l0.6,1.2h-1.2z" />
+</vector>

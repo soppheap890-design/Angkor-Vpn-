@@ -1,0 +1,133 @@
+package com.angkor.beta;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/**
+ * Manages application settings, server selection, and persisted connection telemetry.
+ */
+public final class PreferencesManager {
+
+    private static final String PREFS_NAME = "angkor_vpn_prefs";
+
+    private static final String KEY_AUTO_CONNECT = "auto_connect";
+    private static final String KEY_AUTO_RECONNECT = "auto_reconnect";
+    private static final String KEY_CONNECT_ON_LAUNCH = "connect_on_launch";
+    private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
+    private static final String KEY_DARK_THEME = "dark_theme";
+    private static final String KEY_LANGUAGE = "language_code";
+    private static final String KEY_SELECTED_SERVER_ID = "selected_server_id";
+    private static final String KEY_SERVER_API_URL = "server_api_url";
+
+    private static final String KEY_TOTAL_SECONDS = "total_connected_seconds";
+    private static final String KEY_TOTAL_SESSIONS = "total_sessions";
+    private static final String KEY_TOTAL_RX_BYTES = "total_rx_bytes";
+    private static final String KEY_TOTAL_TX_BYTES = "total_tx_bytes";
+
+    private static PreferencesManager instance;
+    private final SharedPreferences prefs;
+
+    private PreferencesManager(Context context) {
+        this.prefs = context.getApplicationContext()
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static synchronized PreferencesManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new PreferencesManager(context);
+        }
+        return instance;
+    }
+
+    public boolean isAutoConnectEnabled() {
+        return prefs.getBoolean(KEY_AUTO_CONNECT, false);
+    }
+
+    public void setAutoConnectEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_AUTO_CONNECT, enabled).apply();
+    }
+
+    public boolean isAutoReconnectEnabled() {
+        return prefs.getBoolean(KEY_AUTO_RECONNECT, true);
+    }
+
+    public void setAutoReconnectEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_AUTO_RECONNECT, enabled).apply();
+    }
+
+    public boolean isConnectOnLaunchEnabled() {
+        return prefs.getBoolean(KEY_CONNECT_ON_LAUNCH, false);
+    }
+
+    public void setConnectOnLaunchEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_CONNECT_ON_LAUNCH, enabled).apply();
+    }
+
+    public boolean areNotificationsEnabled() {
+        return prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true);
+    }
+
+    public void setNotificationsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply();
+    }
+
+    public boolean isDarkThemeEnabled() {
+        return prefs.getBoolean(KEY_DARK_THEME, true);
+    }
+
+    public void setDarkThemeEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_DARK_THEME, enabled).apply();
+    }
+
+    public String getLanguageCode() {
+        return prefs.getString(KEY_LANGUAGE, "en");
+    }
+
+    public void setLanguageCode(String code) {
+        prefs.edit().putString(KEY_LANGUAGE, code).apply();
+    }
+
+    public String getSelectedServerId() {
+        return prefs.getString(KEY_SELECTED_SERVER_ID, ServerManager.SERVER_KH_01);
+    }
+
+    public void setSelectedServerId(String serverId) {
+        prefs.edit().putString(KEY_SELECTED_SERVER_ID, serverId).apply();
+    }
+
+    public String getServerApiUrl() {
+        return prefs.getString(KEY_SERVER_API_URL, "");
+    }
+
+    public void setServerApiUrl(String url) {
+        prefs.edit().putString(KEY_SERVER_API_URL, url == null ? "" : url.trim()).apply();
+    }
+
+    public long getTotalConnectedSeconds() {
+        return prefs.getLong(KEY_TOTAL_SECONDS, 0L);
+    }
+
+    public int getTotalSessions() {
+        return prefs.getInt(KEY_TOTAL_SESSIONS, 0);
+    }
+
+    public long getTotalDownloadBytes() {
+        return prefs.getLong(KEY_TOTAL_RX_BYTES, 0L);
+    }
+
+    public long getTotalUploadBytes() {
+        return prefs.getLong(KEY_TOTAL_TX_BYTES, 0L);
+    }
+
+    public void recordSessionStats(long sessionSeconds, long rxBytes, long txBytes) {
+        if (sessionSeconds <= 0 && rxBytes <= 0 && txBytes <= 0) {
+            return;
+        }
+        prefs.edit()
+                .putLong(KEY_TOTAL_SECONDS, getTotalConnectedSeconds() + Math.max(0L, sessionSeconds))
+                .putInt(KEY_TOTAL_SESSIONS, getTotalSessions() + 1)
+                .putLong(KEY_TOTAL_RX_BYTES, getTotalDownloadBytes() + Math.max(0L, rxBytes))
+                .putLong(KEY_TOTAL_TX_BYTES, getTotalUploadBytes() + Math.max(0L, txBytes))
+                .apply();
+    }
+}

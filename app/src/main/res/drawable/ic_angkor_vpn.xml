@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Outer Cyber Shield -->
+    <path
+        android:fillColor="#FF171025"
+        android:pathData="M32,4 L54,13 L54,31 C54,45.5 44.5,56.5 32,60 C19.5,56.5 10,45.5 10,31 L10,13 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFC084FC" />
+    <!-- Inner Neon Rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32,8.5 L49.5,15.8 L49.5,31 C49.5,42.8 41.8,52 32,55.2 C22.2,52 14.5,42.8 14.5,31 L14.5,15.8 Z"
+        android:strokeWidth="1"
+        android:strokeColor="#88A855F7" />
+    <!-- Angkor Wat Three Spires Silhouette -->
+    <path
+        android:fillColor="#FFA855F7"
+        android:pathData="M17,41 L47,41 L47,44 L17,44 Z" />
+    <path
+        android:fillColor="#FFC084FC"
+        android:pathData="M21,41 L21,31 L22.5,27 L24,23 L25.5,27 L27,31 L27,41 Z" />
+    <path
+        android:fillColor="#FFE9D5FF"
+        android:pathData="M28.5,41 L28.5,26 L30.2,20.5 L32,15 L33.8,20.5 L35.5,26 L35.5,41 Z" />
+    <path
+        android:fillColor="#FFC084FC"
+        android:pathData="M37,41 L37,31 L38.5,27 L40,23 L41.5,27 L43,31 L43,41 Z" />
+    <path
+        android:fillColor="#FFA855F7"
+        android:pathData="M26,33 L38,33 L38,41 L26,41 Z" />
+    <path
+        android:fillColor="#FF171025"
+        android:pathData="M30.3,35 L33.7,35 L33.7,41 L30.3,41 Z" />
+</vector>

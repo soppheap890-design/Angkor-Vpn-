@@ -1,0 +1,6 @@
+{
+  "name": "Angkor VPN",
+  "description": "Ultra-premium gaming OpenVPN client with 3D Angkor Wat theme, auto-connect, server selector, and live speed telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

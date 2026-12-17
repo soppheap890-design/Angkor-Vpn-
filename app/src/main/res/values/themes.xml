@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AngkorVPN" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/angkor_primary_purple</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/angkor_secondary_purple</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorSecondary">@color/angkor_neon_purple</item>
+        <item name="colorOnSecondary">@color/angkor_bg</item>
+        <item name="colorSurface">@color/angkor_card</item>
+        <item name="colorOnSurface">@color/angkor_text_primary</item>
+        <item name="android:colorBackground">@color/angkor_bg</item>
+        <item name="android:windowBackground">@color/angkor_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.AngkorVPN.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/angkor_secondary_purple</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/angkor_primary_purple</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

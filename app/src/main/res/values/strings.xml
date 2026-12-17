@@ -1,0 +1,125 @@
+<resources>
+    <string name="app_name">Angkor VPN</string>
+    <string name="brand_subtitle">CYBER TEMPLE TUNNEL</string>
+
+    <!-- Status -->
+    <string name="status_disconnected">DISCONNECTED</string>
+    <string name="status_connecting">CONNECTING…</string>
+    <string name="status_authenticating">AUTHENTICATING…</string>
+    <string name="status_connected">PROTECTED</string>
+    <string name="status_reconnecting">RECONNECTING…</string>
+    <string name="status_error">CONNECTION ERROR</string>
+    <string name="status_no_network">NO INTERNET</string>
+    <string name="status_auth_failed">AUTH FAILED</string>
+
+    <string name="status_desc_disconnected">Tap the core reactor to establish an encrypted OpenVPN tunnel</string>
+    <string name="status_desc_connecting">Negotiating TLS handshake and OpenVPN tunnel parameters</string>
+    <string name="status_desc_connected">Your traffic is routed through an encrypted OpenVPN tunnel</string>
+    <string name="status_desc_reconnecting">Auto Reconnect is restoring your secure OpenVPN session</string>
+    <string name="status_desc_no_network">Waiting for active network connectivity</string>
+
+    <!-- Home Dashboard -->
+    <string name="action_connect">CONNECT</string>
+    <string name="action_disconnect">DISCONNECT</string>
+    <string name="action_cancel">CANCEL</string>
+    <string name="label_active_node">ACTIVE NODE</string>
+    <string name="label_change_server">CHANGE</string>
+    <string name="label_download">DOWNLOAD</string>
+    <string name="label_upload">UPLOAD</string>
+    <string name="label_duration">SESSION TIME</string>
+    <string name="label_auto_connect">Auto Connect</string>
+    <string name="label_auto_connect_sub">Connect automatically &amp; recover dropped tunnels</string>
+    <string name="label_import_ovpn">Import .ovpn</string>
+    <string name="nav_servers">Servers</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_telegram">Telegram</string>
+    <string name="default_speed">0.0 KB/s</string>
+    <string name="default_timer">00:00:00</string>
+    <string name="no_server_selected">Select a server</string>
+
+    <!-- Server Selection -->
+    <string name="title_servers">Select Node</string>
+    <string name="subtitle_servers">Choose an authorized OpenVPN gateway or import your .ovpn profile</string>
+    <string name="btn_auto_best">Auto Best Server</string>
+    <string name="btn_refresh_nodes">Refresh Ping</string>
+    <string name="btn_import_profile">Import .ovpn File</string>
+    <string name="btn_sync_api">Sync Server API</string>
+    <string name="btn_select_server">Select</string>
+    <string name="btn_selected_server">Selected</string>
+    <string name="btn_load_ovpn">Load .ovpn</string>
+    <string name="server_status_ready">Online • Ready</string>
+    <string name="server_status_active">Connected</string>
+    <string name="server_status_config_needed">Config Required (.ovpn)</string>
+    <string name="server_status_unreachable">Unreachable</string>
+    <string name="latency_format">%d ms</string>
+    <string name="latency_na">-- ms</string>
+
+    <!-- Settings -->
+    <string name="title_settings">Settings</string>
+    <string name="section_connection">TUNNEL &amp; AUTOMATION</string>
+    <string name="setting_auto_connect">Auto Connect</string>
+    <string name="setting_auto_connect_desc">Automatically select best server and connect when ready</string>
+    <string name="setting_auto_reconnect">Auto Reconnect</string>
+    <string name="setting_auto_reconnect_desc">Recover tunnel automatically after unexpected drops</string>
+    <string name="setting_launch_connect">Start VPN on App Launch</string>
+    <string name="setting_launch_connect_desc">Initiate OpenVPN connection immediately at startup</string>
+    <string name="setting_notifications">Connection Notifications</string>
+    <string name="setting_notifications_desc">Show live OpenVPN status notifications (Android 13+ permission)</string>
+
+    <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
+    <string name="setting_dark_theme">Dark Gaming Theme</string>
+    <string name="setting_dark_theme_desc">Black obsidian &amp; neon purple Angkor Wat aesthetic</string>
+    <string name="setting_language">Language</string>
+    <string name="lang_english">English</string>
+    <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
+
+    <string name="section_config_api">SERVER CONFIGURATION API</string>
+    <string name="setting_api_url">Server Config API Endpoint</string>
+    <string name="setting_api_url_hint">https://your-api.example.com/servers.json</string>
+    <string name="setting_api_url_not_set">Tap to configure authorized .ovpn API URL</string>
+
+    <string name="section_legal">INFORMATION</string>
+    <string name="setting_about">About Angkor VPN</string>
+    <string name="setting_privacy">Privacy Policy</string>
+
+    <!-- Profile -->
+    <string name="title_profile">Operator Profile</string>
+    <string name="label_version">Version %s</string>
+    <string name="label_total_time">Total Protected Time</string>
+    <string name="label_total_sessions">Total Sessions</string>
+    <string name="label_total_download">Total Downloaded</string>
+    <string name="label_total_upload">Total Uploaded</string>
+    <string name="btn_official_telegram">Official Telegram Support</string>
+    <string name="btn_about_developer">About Developer</string>
+    <string name="developer_summary">Built for fast, encrypted OpenVPN tunneling with Angkor Wat cyber-temple design.</string>
+
+    <!-- Dialogs & Messages -->
+    <string name="dialog_credentials_title">OpenVPN Credentials</string>
+    <string name="hint_username">Username (optional if cert-only)</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_save_connect">Save &amp; Connect</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_close">Close</string>
+    <string name="msg_vpn_permission_denied">VPN permission is required to start the encrypted tunnel.</string>
+    <string name="msg_notif_permission_denied">Notification permission denied. Tunnel will run without status alerts.</string>
+    <string name="msg_config_missing">No .ovpn configuration loaded for this node. Please import an authorized .ovpn file or sync from your Server Config API.</string>
+    <string name="msg_ovpn_imported">Imported .ovpn profile: %s</string>
+    <string name="msg_ovpn_invalid">Invalid .ovpn configuration file.</string>
+    <string name="msg_no_available_server">No configured server available. Import a .ovpn profile first.</string>
+    <string name="msg_api_sync_success">Synced %d server profiles from API.</string>
+    <string name="msg_api_sync_failed">API sync failed: %s</string>
+    <string name="msg_api_not_configured">Set a valid HTTPS Server Config API URL in Settings first.</string>
+    <string name="about_text">Angkor VPN v%s\n\nReal OpenVPN client powered by Android VpnService and OpenVPN native tunnel core.\n\nPackage: com.angkor.beta</string>
+    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Zero traffic logging: your OpenVPN packets are encrypted directly between your device and your configured OpenVPN gateway.\n• Credentials and imported .ovpn profiles are encrypted locally on-device using Android Keystore.\n• Network state and notification permissions are used solely to maintain tunnel stability and foreground VPN status.</string>
+    <string name="telegram_url">https://t.me/angkorvpn_support</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_angkor_logo">Angkor VPN logo</string>
+    <string name="cd_connect_button">Connect or disconnect VPN</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_profile">Open profile</string>
+    <string name="cd_telegram">Open Telegram support</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_server_flag">Server country flag</string>
+</resources>
