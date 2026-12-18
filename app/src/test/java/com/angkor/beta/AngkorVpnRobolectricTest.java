@@ -1,0 +1,206 @@
+package com.angkor.beta;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
+import android.os.Looper;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowConnectivityManager;
+import org.robolectric.shadows.ShadowNetwork;
+import org.robolectric.shadows.ShadowNetworkCapabilities;
+import org.robolectric.shadows.ShadowNetworkInfo;
+import org.robolectric.shadows.ShadowVpnService;
+
+import de.blinkt.openvpn.core.ConnectionStatus;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Robolectric stability tests covering network switching (Wi-Fi <-> Mobile Data),
+ * offline transitions, invalid configs, VPN permission denial, repeated connect/disconnect, and long-session stats.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {36})
+public class AngkorVpnRobolectricTest {
+
+    private Context context;
+    private ConnectivityManager connectivityManager;
+    private ShadowConnectivityManager shadowCm;
+
+    @Before
+    public void setUp() {
+        context = ApplicationProvider.getApplicationContext();
+        connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        shadowCm = Shadows.shadowOf(connectivityManager);
+        ShadowVpnService.setPrepareResult(null);
+        setActiveTransport(ConnectivityManager.TYPE_WIFI, NetworkCapabilities.TRANSPORT_WIFI);
+    }
+
+    @After
+    public void tearDown() {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void setActiveTransport(int legacyType, int transportCapability) {
+        shadowCm.clearAllNetworks();
+
+        NetworkInfo networkInfo = ShadowNetworkInfo.newInstance(
+                NetworkInfo.DetailedState.CONNECTED,
+                legacyType,
+                0,
+                true,
+                true
+        );
+        Network network = ShadowNetwork.newInstance(legacyType + 100);
+        shadowCm.addNetwork(network, networkInfo);
+        shadowCm.setActiveNetworkInfo(networkInfo);
+
+        NetworkCapabilities caps = ShadowNetworkCapabilities.newInstance();
+        ShadowNetworkCapabilities shadowCaps = Shadows.shadowOf(caps);
+        shadowCaps.addTransportType(transportCapability);
+        shadowCaps.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        shadowCaps.addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN);
+        shadowCm.setNetworkCapabilities(network, caps);
+        shadowCm.setDefaultNetworkActive(true);
+    }
+
+    @Test
+    public void testNoInternetFailsCleanlyWithoutFakeConnection() {
+        shadowCm.clearAllNetworks();
+        ConnectionMonitor monitor = ConnectionMonitor.getInstance(context);
+        assertFalse(monitor.refreshNetworkAvailability());
+
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        vpnManager.disconnect(true);
+        boolean started = vpnManager.startOneTapConnection(false, null);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertFalse(started);
+        assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.NO_INTERNET, vpnManager.getLastErrorCategory());
+    }
+
+    @Test
+    public void testInvalidConfigAndDnsAreRejected() {
+        ConnectionMonitor monitor = ConnectionMonitor.getInstance(context);
+        assertTrue(monitor.refreshNetworkAvailability());
+
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        vpnManager.disconnect(true);
+
+        VpnServer invalid = new VpnServer("bad_1", "Broken Relay", "JP", "Japan");
+        invalid.setOvpnConfig("client\ndev tun\nremote 203.0.113.5 1194\ndhcp-option DNS invalid_ip\n");
+
+        boolean started = vpnManager.connect(invalid);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertFalse(started);
+        assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.INVALID_CONFIG, vpnManager.getLastErrorCategory());
+    }
+
+    @Test
+    public void testRepeatedConnectDisconnectAndNetworkTransportSwitch() {
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        AutoConnectManager autoConnect = AutoConnectManager.getInstance(context);
+        autoConnect.resetManualStopForUserConnect();
+
+        VpnServer sampleServer = new VpnServer("vg_sample", "Japan • relay-1", "JP", "Japan");
+        sampleServer.setOvpnConfig(
+                "client\ndev tun\nproto tcp\nremote 203.0.113.55 443\n"
+                        + "resolv-retry infinite\nnobind\npersist-key\npersist-tun\n"
+                        + "auth-user-pass\n"
+                        + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n"
+        );
+        sampleServer.setUsername("vpn");
+        sampleServer.setPassword("vpn");
+        boolean started = vpnManager.connect(sampleServer);
+        assertTrue("Expected connect() to start, category=" + vpnManager.getLastErrorCategory(), started);
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, vpnManager.getCurrentState());
+        assertTrue(vpnManager.isConnectedOrConnecting());
+
+        // Duplicate one-tap trigger while already connecting must be ignored
+        assertFalse(vpnManager.startOneTapConnection(false, null));
+
+        // Authenticate and reach CONNECTED only when LEVEL_CONNECTED fires
+        vpnManager.updateState("AUTH", "Server replied", 0, ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.AUTHENTICATING, vpnManager.getCurrentState());
+
+        vpnManager.updateState("CONNECTED", "SUCCESS", 0, ConnectionStatus.LEVEL_CONNECTED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
+
+        // Simulate Wi-Fi -> Mobile Data transport switch while CONNECTED
+        setActiveTransport(ConnectivityManager.TYPE_MOBILE, NetworkCapabilities.TRANSPORT_CELLULAR);
+        vpnManager.onNetworkTransportChanged(
+                ConnectionMonitor.NetworkTransport.WIFI,
+                ConnectionMonitor.NetworkTransport.CELLULAR
+        );
+        assertEquals(OpenVpnManager.VpnState.RECONNECTING, vpnManager.getCurrentState());
+
+        // Manual disconnect resets auto-reconnect and cancels tasks
+        vpnManager.disconnect(true);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(OpenVpnManager.VpnState.DISCONNECTED, vpnManager.getCurrentState());
+        assertTrue(vpnManager.isManualDisconnectRequested());
+        assertFalse(autoConnect.isAutoReconnectPending());
+    }
+
+    @Test
+    public void testLongRunningSessionTelemetryAndStatsPersistence() {
+        PreferencesManager prefs = PreferencesManager.getInstance(context);
+        int sessionsBefore = prefs.getTotalSessions();
+        long rxBefore = prefs.getTotalDownloadBytes();
+        long txBefore = prefs.getTotalUploadBytes();
+
+        ConnectionMonitor monitor = ConnectionMonitor.getInstance(context);
+        monitor.onSessionConnected();
+        monitor.onByteCountUpdate(512_000L, 128_000L, 512_000L, 128_000L);
+        monitor.onSessionEnded();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(sessionsBefore + 1, prefs.getTotalSessions());
+        assertEquals(rxBefore + 512_000L, prefs.getTotalDownloadBytes());
+        assertEquals(txBefore + 128_000L, prefs.getTotalUploadBytes());
+    }
+
+    @Test
+    public void testServerCooldownAvoidsFailedRelayAndRemembersLastSuccess() {
+        FreeServerManager serverManager = FreeServerManager.getInstance(context);
+        String id = "vg_test_relay_jp";
+        serverManager.recordServerFailure(id);
+        assertTrue(serverManager.isInCooldown(id));
+
+        serverManager.recordServerSuccess(id);
+        assertFalse(serverManager.isInCooldown(id));
+        assertEquals(id, PreferencesManager.getInstance(context).getLastSuccessfulServerId(60_000L));
+    }
+
+    @Test
+    public void testVpnPermissionDeniedFailsCleanly() {
+        ShadowVpnService.setPrepareResult(new Intent("android.net.VpnService.CONFIRM"));
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        vpnManager.disconnect(true);
+
+        boolean started = vpnManager.startOneTapConnection(false, null);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertFalse(started);
+        assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.VPN_PERMISSION_DENIED, vpnManager.getLastErrorCategory());
+    }
+}

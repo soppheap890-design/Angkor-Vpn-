@@ -1,12 +1,16 @@
 package com.angkor.beta;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Represents an OpenVPN server profile (including VPN Gate public relays)
- * and its live measured latency, reported bandwidth speed, and availability.
+ * with transport protocol, DNS/TLS directive validation, live latency, and speed metadata.
  */
 public class VpnServer {
+
+    private static final Pattern IPV4_PATTERN = Pattern.compile(
+            "^((25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$");
 
     private final String id;
     private String name;
@@ -19,6 +23,7 @@ public class VpnServer {
     private String password;
     private String remoteHost;
     private int remotePort = 1194;
+    private String protocol = "UDP";
     private int latencyMs = -1;
     private long reportedSpeedBps = 0L;
     private int numVpnSessions = 0;
@@ -30,6 +35,8 @@ public class VpnServer {
     private boolean customImported = false;
     private boolean publicRelay = false;
     private boolean requiresAuth = false;
+    private boolean validDnsDirectives = true;
+    private boolean hasTlsDirectives = false;
 
     public VpnServer(String id, String name, String countryCode, String region) {
         this.id = id;
@@ -113,6 +120,14 @@ public class VpnServer {
 
     public int getRemotePort() {
         return remotePort;
+    }
+
+    public String getProtocol() {
+        return protocol;
+    }
+
+    public boolean isTcpTransport() {
+        return "TCP".equalsIgnoreCase(protocol);
     }
 
     public int getLatencyMs() {
@@ -199,8 +214,20 @@ public class VpnServer {
         return requiresAuth;
     }
 
+    public boolean hasValidDnsDirectives() {
+        return validDnsDirectives;
+    }
+
+    public boolean hasTlsDirectives() {
+        return hasTlsDirectives;
+    }
+
     public boolean hasConfig() {
-        return !isEmpty(ovpnConfig) && !isEmpty(remoteHost);
+        return !isEmpty(ovpnConfig)
+                && !isEmpty(remoteHost)
+                && remotePort > 0
+                && remotePort <= 65535
+                && validDnsDirectives;
     }
 
     public boolean hasCredentials() {
@@ -222,13 +249,8 @@ public class VpnServer {
     }
 
     public String getDisplayHostname() {
-        if (!isEmpty(hostname)) {
-            return hostname;
-        }
-        if (!isEmpty(remoteHost)) {
-            return remoteHost;
-        }
-        return name;
+        String base = !isEmpty(hostname) ? hostname : (!isEmpty(remoteHost) ? remoteHost : name);
+        return base + " • " + protocol;
     }
 
     public static String formatSpeedMbps(long bps) {
@@ -267,10 +289,17 @@ public class VpnServer {
     private void parseConfigMetadata(String config) {
         this.remoteHost = null;
         this.remotePort = 1194;
+        this.protocol = "UDP";
         this.requiresAuth = false;
+        this.validDnsDirectives = true;
+        this.hasTlsDirectives = false;
+
         if (isEmpty(config)) {
             return;
         }
+
+        boolean sawCa = false;
+        boolean sawTlsClient = false;
         String[] lines = config.split("\\r?\\n");
         for (String rawLine : lines) {
             String line = rawLine.trim();
@@ -280,19 +309,69 @@ public class VpnServer {
             String lower = line.toLowerCase(Locale.US);
             if (lower.startsWith("remote ") && remoteHost == null) {
                 String[] parts = line.split("\\s+");
-                if (parts.length >= 2) {
+                if (parts.length >= 2 && isValidRemoteHost(parts[1].trim())) {
                     this.remoteHost = parts[1].trim();
                 }
                 if (parts.length >= 3) {
                     try {
-                        this.remotePort = Integer.parseInt(parts[2].trim());
+                        int port = Integer.parseInt(parts[2].trim());
+                        this.remotePort = (port > 0 && port <= 65535) ? port : -1;
                     } catch (NumberFormatException ignored) {
-                        this.remotePort = 1194;
+                        this.remotePort = -1;
                     }
+                }
+                if (parts.length >= 4) {
+                    String inlineProto = parts[3].trim().toLowerCase(Locale.US);
+                    if (inlineProto.startsWith("tcp")) {
+                        this.protocol = "TCP";
+                    } else if (inlineProto.startsWith("udp")) {
+                        this.protocol = "UDP";
+                    }
+                }
+            } else if (lower.startsWith("proto ")) {
+                String[] parts = line.split("\\s+");
+                if (parts.length >= 2) {
+                    String protoArg = parts[1].trim().toLowerCase(Locale.US);
+                    this.protocol = protoArg.startsWith("tcp") ? "TCP" : "UDP";
                 }
             } else if (lower.equals("auth-user-pass") || lower.startsWith("auth-user-pass ")) {
                 this.requiresAuth = true;
+            } else if (lower.startsWith("dhcp-option ")) {
+                String[] parts = line.split("\\s+");
+                if (parts.length >= 3 && "dns".equalsIgnoreCase(parts[1])) {
+                    if (!isValidDnsAddress(parts[2].trim())) {
+                        this.validDnsDirectives = false;
+                    }
+                }
+            } else if (lower.equals("<ca>") || lower.startsWith("ca ")) {
+                sawCa = true;
+            } else if (lower.equals("tls-client") || lower.startsWith("remote-cert-tls")
+                    || lower.equals("<tls-auth>") || lower.equals("<tls-crypt>")
+                    || lower.equals("<cert>")) {
+                sawTlsClient = true;
             }
         }
+        this.hasTlsDirectives = sawCa || !sawTlsClient;
+    }
+
+    public static boolean isValidRemoteHost(String host) {
+        if (host == null || host.isEmpty() || host.length() > 253) {
+            return false;
+        }
+        if (host.contains("..") || host.startsWith("-") || host.endsWith("-")) {
+            return false;
+        }
+        return host.matches("^[A-Za-z0-9._:\\-]+$");
+    }
+
+    public static boolean isValidDnsAddress(String dns) {
+        if (dns == null || dns.isEmpty()) {
+            return false;
+        }
+        if (IPV4_PATTERN.matcher(dns).matches()) {
+            return true;
+        }
+        // Accept standard IPv6 DNS addresses containing ':' and hex digits
+        return dns.contains(":") && dns.matches("^[0-9A-Fa-f:]+$");
     }
 }

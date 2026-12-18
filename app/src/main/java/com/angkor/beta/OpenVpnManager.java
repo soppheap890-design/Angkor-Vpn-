@@ -14,8 +14,11 @@ import android.util.Log;
 import androidx.core.content.ContextCompat;
 
 import java.io.StringReader;
+import java.util.Collections;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.atomic.AtomicLong;
 
 import de.blinkt.openvpn.VpnProfile;
 import de.blinkt.openvpn.core.ConfigParser;
@@ -26,14 +29,16 @@ import de.blinkt.openvpn.core.ProfileManager;
 import de.blinkt.openvpn.core.VpnStatus;
 
 /**
- * Coordinates real OpenVPN tunnel lifecycle through de.blinkt.openvpn (VpnService),
- * enforcing pre-flight checks, handshake timeout protection, OpenVPN3 fallback,
- * granular error reporting, and live byte counters.
+ * Coordinates the full OpenVPN connection state machine:
+ * DISCONNECTED -> FETCHING_SERVERS -> CHECKING_SERVER -> DOWNLOADING_CONFIG ->
+ * CONNECTING -> AUTHENTICATING -> CONNECTED (only after real tunnel up) /
+ * RECONNECTING / FAILED.
  */
 public final class OpenVpnManager implements
         VpnStatus.StateListener,
         VpnStatus.ByteCountListener,
-        VpnStatus.LogListener {
+        VpnStatus.LogListener,
+        ConnectionMonitor.TelemetryListener {
 
     private static final String TAG = "OpenVpnManager";
     private static final String ACTION_VPN_STATUS = "de.blinkt.openvpn.VPN_STATUS";
@@ -41,22 +46,25 @@ public final class OpenVpnManager implements
 
     public enum VpnState {
         DISCONNECTED,
+        FETCHING_SERVERS,
+        CHECKING_SERVER,
+        DOWNLOADING_CONFIG,
         CONNECTING,
         AUTHENTICATING,
         CONNECTED,
         RECONNECTING,
-        NO_NETWORK,
-        AUTH_FAILED,
-        ERROR
+        FAILED
     }
 
     public enum ErrorCategory {
         NONE,
         NO_INTERNET,
-        SERVER_UNAVAILABLE,
+        NO_AVAILABLE_SERVER,
+        SERVER_TIMEOUT,
         INVALID_CONFIG,
         AUTH_FAILED,
-        CONNECTION_TIMEOUT,
+        TLS_HANDSHAKE_FAILED,
+        VPN_PERMISSION_DENIED,
         SERVICE_INIT_FAILED,
         EXEC_FALLBACK_REQUIRED
     }
@@ -70,17 +78,21 @@ public final class OpenVpnManager implements
 
     private final Context appContext;
     private final ConnectionMonitor connectionMonitor;
+    private final FreeServerManager freeServerManager;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final CopyOnWriteArraySet<StateObserver> observers = new CopyOnWriteArraySet<>();
+    private final AtomicLong activeAttemptToken = new AtomicLong(0L);
 
     private volatile VpnState currentState = VpnState.DISCONNECTED;
     private volatile String currentDetail = "";
+    private volatile ErrorCategory lastErrorCategory = ErrorCategory.NONE;
     private volatile boolean manualDisconnectRequested = false;
     private volatile String activeServerId = null;
     private volatile VpnServer activeServer = null;
     private volatile boolean triedOpenVpn3ForAttempt = false;
     private volatile String pendingFailureReason = null;
     private volatile ErrorCategory pendingErrorCategory = ErrorCategory.NONE;
+    private volatile boolean receiverRegistered = false;
 
     private final Runnable connectTimeoutRunnable = this::onConnectTimeout;
 
@@ -105,10 +117,12 @@ public final class OpenVpnManager implements
     private OpenVpnManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.connectionMonitor = ConnectionMonitor.getInstance(appContext);
+        this.freeServerManager = FreeServerManager.getInstance(appContext);
 
         VpnStatus.addStateListener(this);
         VpnStatus.addByteCountListener(this);
         VpnStatus.addLogListener(this);
+        connectionMonitor.addListener(this);
         registerStatusReceiver();
 
         if (VpnStatus.isVPNActive()) {
@@ -125,12 +139,16 @@ public final class OpenVpnManager implements
     }
 
     private void registerStatusReceiver() {
+        if (receiverRegistered) {
+            return;
+        }
         IntentFilter filter = new IntentFilter(ACTION_VPN_STATUS);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             appContext.registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
             appContext.registerReceiver(statusReceiver, filter);
         }
+        receiverRegistered = true;
     }
 
     public void addObserver(StateObserver observer) {
@@ -146,8 +164,24 @@ public final class OpenVpnManager implements
         return currentState;
     }
 
+    public ErrorCategory getLastErrorCategory() {
+        return lastErrorCategory;
+    }
+
     public boolean isConnectedOrConnecting() {
-        return currentState == VpnState.CONNECTED
+        return currentState == VpnState.FETCHING_SERVERS
+                || currentState == VpnState.CHECKING_SERVER
+                || currentState == VpnState.DOWNLOADING_CONFIG
+                || currentState == VpnState.CONNECTING
+                || currentState == VpnState.AUTHENTICATING
+                || currentState == VpnState.CONNECTED
+                || currentState == VpnState.RECONNECTING;
+    }
+
+    public boolean isActiveHandshake() {
+        return currentState == VpnState.FETCHING_SERVERS
+                || currentState == VpnState.CHECKING_SERVER
+                || currentState == VpnState.DOWNLOADING_CONFIG
                 || currentState == VpnState.CONNECTING
                 || currentState == VpnState.AUTHENTICATING
                 || currentState == VpnState.RECONNECTING;
@@ -165,49 +199,125 @@ public final class OpenVpnManager implements
         return VpnService.prepare(activityContext);
     }
 
-    public void markConnecting(String detail) {
-        manualDisconnectRequested = false;
-        pendingFailureReason = null;
-        pendingErrorCategory = ErrorCategory.NONE;
-        updateInternalState(VpnState.CONNECTING, detail != null ? detail : "");
-    }
-
-    public void markNoInternet() {
-        cancelConnectTimeout();
-        String msg = appContext.getString(R.string.err_no_internet);
-        updateInternalState(VpnState.NO_NETWORK, msg);
-        notifyError(msg);
-    }
-
-    public void markAuthFailed(String reason) {
-        cancelConnectTimeout();
-        String msg = !TextUtils.isEmpty(reason) ? reason : appContext.getString(R.string.err_auth_failed);
-        updateInternalState(VpnState.AUTH_FAILED, msg);
-        notifyError(msg);
-    }
-
-    public void markConnectionFailed(String reason) {
-        cancelConnectTimeout();
-        String msg = !TextUtils.isEmpty(reason) ? reason : appContext.getString(R.string.err_server_unavailable);
-        updateInternalState(VpnState.ERROR, msg);
-        notifyError(msg);
-    }
-
-    public boolean connect(VpnServer server) {
-        return connectInternal(server, false);
-    }
-
-    private boolean connectInternal(VpnServer server, boolean useOpenVpn3) {
-        if (!connectionMonitor.refreshNetworkAvailability()) {
-            markNoInternet();
+    /**
+     * Full one-tap connection pipeline enforcing duplicate-attempt guards, connectivity checks,
+     * server discovery/probing, config download/validation, and OpenVPN initialization.
+     */
+    public synchronized boolean startOneTapConnection(boolean forceServerRefresh, Set<String> excludedServerIds) {
+        if (isConnectedOrConnecting()) {
+            Log.d(TAG, "Ignoring duplicate connection request; current state=" + currentState);
             return false;
         }
-        if (server == null || !server.hasConfig()) {
-            markConnectionFailed(appContext.getString(R.string.err_server_unavailable));
+        if (!connectionMonitor.refreshNetworkAvailability()) {
+            markFailed(ErrorCategory.NO_INTERNET, appContext.getString(R.string.err_no_internet));
             return false;
         }
         if (VpnService.prepare(appContext) != null) {
-            markConnectionFailed(appContext.getString(R.string.err_vpn_permission_denied));
+            markFailed(ErrorCategory.VPN_PERMISSION_DENIED, appContext.getString(R.string.err_vpn_permission_denied));
+            return false;
+        }
+
+        manualDisconnectRequested = false;
+        lastErrorCategory = ErrorCategory.NONE;
+        pendingErrorCategory = ErrorCategory.NONE;
+        pendingFailureReason = null;
+
+        final long attemptToken = freeServerManager.startNewTaskGeneration();
+        activeAttemptToken.set(attemptToken);
+
+        VpnServer current = !forceServerRefresh ? freeServerManager.getSelectedServer() : null;
+        if (current != null
+                && current.hasConfig()
+                && current.isAvailable()
+                && !freeServerManager.isInCooldown(current.getId())
+                && (excludedServerIds == null || !excludedServerIds.contains(current.getId()))) {
+            updateInternalState(VpnState.CHECKING_SERVER, current.getDisplayHostname());
+            updateInternalState(VpnState.DOWNLOADING_CONFIG, current.getDisplayHostname());
+            return connectInternal(current, false, attemptToken);
+        }
+
+        updateInternalState(VpnState.FETCHING_SERVERS, "");
+        freeServerManager.ensureConfigurationsReadyAsync(
+                attemptToken,
+                forceServerRefresh,
+                excludedServerIds != null ? excludedServerIds : Collections.emptySet(),
+                new FreeServerManager.ReadyCallback() {
+                    @Override
+                    public void onStageFetchingServers() {
+                        if (isCurrentAttempt(attemptToken)) {
+                            updateInternalState(VpnState.FETCHING_SERVERS, "");
+                        }
+                    }
+
+                    @Override
+                    public void onStageCheckingServer() {
+                        if (isCurrentAttempt(attemptToken)) {
+                            updateInternalState(VpnState.CHECKING_SERVER, "");
+                        }
+                    }
+
+                    @Override
+                    public void onStageDownloadingConfig() {
+                        if (isCurrentAttempt(attemptToken)) {
+                            updateInternalState(VpnState.DOWNLOADING_CONFIG, "");
+                        }
+                    }
+
+                    @Override
+                    public void onReady(VpnServer bestOrSelected) {
+                        if (isCurrentAttempt(attemptToken) && !manualDisconnectRequested) {
+                            connectInternal(bestOrSelected, false, attemptToken);
+                        }
+                    }
+
+                    @Override
+                    public void onUnavailable(String reason) {
+                        if (isCurrentAttempt(attemptToken) && !manualDisconnectRequested) {
+                            markFailed(ErrorCategory.NO_AVAILABLE_SERVER, reason);
+                        }
+                    }
+                }
+        );
+        return true;
+    }
+
+    public boolean connect(VpnServer server) {
+        manualDisconnectRequested = false;
+        long token = freeServerManager.startNewTaskGeneration();
+        activeAttemptToken.set(token);
+        return connectInternal(server, false, token);
+    }
+
+    private boolean isCurrentAttempt(long token) {
+        return token == activeAttemptToken.get() && !manualDisconnectRequested;
+    }
+
+    private synchronized boolean connectInternal(VpnServer server, boolean useOpenVpn3, long attemptToken) {
+        if (!isCurrentAttempt(attemptToken)) {
+            return false;
+        }
+        if (!useOpenVpn3
+                && server != null
+                && server.getId().equals(activeServerId)
+                && (currentState == VpnState.CONNECTING || currentState == VpnState.AUTHENTICATING)) {
+            Log.d(TAG, "Ignoring duplicate connectInternal for same active handshake");
+            return true;
+        }
+        if (!connectionMonitor.refreshNetworkAvailability()) {
+            markFailed(ErrorCategory.NO_INTERNET, appContext.getString(R.string.err_no_internet));
+            return false;
+        }
+        if (server == null || TextUtils.isEmpty(server.getOvpnConfig())) {
+            markFailed(ErrorCategory.NO_AVAILABLE_SERVER, appContext.getString(R.string.err_no_available_server));
+            return false;
+        }
+        if (!server.hasValidDnsDirectives() || !server.hasTlsDirectives() || !server.hasConfig()) {
+            freeServerManager.markServerUnavailable(server.getId());
+            markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
+            return false;
+        }
+        if (VpnService.prepare(appContext) != null) {
+            markFailed(ErrorCategory.VPN_PERMISSION_DENIED, appContext.getString(R.string.err_vpn_permission_denied));
             return false;
         }
 
@@ -217,30 +327,39 @@ public final class OpenVpnManager implements
             parser.parseConfig(new StringReader(server.getOvpnConfig()));
             profile = parser.convertProfile();
             if (profile == null) {
-                markConnectionFailed(appContext.getString(R.string.err_invalid_config));
+                freeServerManager.markServerUnavailable(server.getId());
+                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
                 return false;
             }
             VpnProfile.mDoUseOpenVPN3 = useOpenVpn3;
             int checkError = profile.checkProfile(appContext, useOpenVpn3);
             if (checkError != de.blinkt.openvpn.R.string.no_error_found) {
-                String libraryReason = appContext.getString(checkError);
-                Log.e(TAG, "Profile validation error: " + libraryReason);
-                markConnectionFailed(appContext.getString(R.string.err_invalid_config));
+                Log.e(TAG, "Profile validation error: " + appContext.getString(checkError));
+                freeServerManager.markServerUnavailable(server.getId());
+                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
                 return false;
             }
         } catch (Exception e) {
             Log.e(TAG, "Invalid OpenVPN configuration", e);
-            markConnectionFailed(appContext.getString(R.string.err_invalid_config));
+            freeServerManager.markServerUnavailable(server.getId());
+            markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
             return false;
         }
 
-        profile.mName = server.getName();
+        // Preserve strict TLS/cert hostname verification and supply reliable DNS fallback when not pushed
+        profile.mName = server.getDisplayCountry();
         profile.mProfileCreator = appContext.getPackageName();
         profile.mUsername = server.getUsername() != null ? server.getUsername() : "";
         profile.mPassword = server.getPassword() != null ? server.getPassword() : "";
+        if (!profile.mUsePull && TextUtils.isEmpty(profile.mDNS1)) {
+            profile.mOverrideDNS = true;
+            profile.mDNS1 = "1.1.1.1";
+            profile.mDNS2 = "8.8.8.8";
+        }
 
         if (profile.isUserPWAuth() && profile.needUserPWInput(null, null) != 0) {
-            markAuthFailed(appContext.getString(R.string.err_auth_failed));
+            freeServerManager.markServerUnavailable(server.getId());
+            markFailed(ErrorCategory.AUTH_FAILED, appContext.getString(R.string.err_auth_failed));
             return false;
         }
 
@@ -250,9 +369,10 @@ public final class OpenVpnManager implements
         triedOpenVpn3ForAttempt = useOpenVpn3;
         pendingFailureReason = null;
         pendingErrorCategory = ErrorCategory.NONE;
+        lastErrorCategory = ErrorCategory.NONE;
 
         AutoConnectManager.getInstance(appContext).recordServerAttempt(server.getId());
-        updateInternalState(VpnState.CONNECTING, server.getName());
+        updateInternalState(VpnState.CONNECTING, server.getDisplayHostname());
         scheduleConnectTimeout();
 
         try {
@@ -268,11 +388,6 @@ public final class OpenVpnManager implements
         }
     }
 
-    /**
-     * Starts OpenVPNService via startService() while in foreground to avoid Android 8+
-     * ForegroundServiceDidNotStartInTimeException caused by OpenVPNService delaying startForeground()
-     * until LEVEL_CONNECTED. Falls back to startForegroundService() only if called in background.
-     */
     private void startOpenVpnServiceSafely(Intent startIntent) {
         try {
             appContext.startService(startIntent);
@@ -284,8 +399,33 @@ public final class OpenVpnManager implements
     private void handleLaunchFailure(String failedServerId, String errorMsg) {
         boolean switched = AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(failedServerId);
         if (!switched) {
-            markConnectionFailed(errorMsg);
+            markFailed(ErrorCategory.SERVICE_INIT_FAILED, errorMsg);
         }
+    }
+
+    public void markFailed(ErrorCategory category, String reason) {
+        cancelConnectTimeout();
+        lastErrorCategory = category != null ? category : ErrorCategory.NONE;
+        String msg = !TextUtils.isEmpty(reason) ? reason : messageForCategory(lastErrorCategory);
+        updateInternalState(VpnState.FAILED, msg);
+        notifyError(msg);
+    }
+
+    public void markNoInternet() {
+        markFailed(ErrorCategory.NO_INTERNET, appContext.getString(R.string.err_no_internet));
+    }
+
+    public void markAuthFailed(String reason) {
+        markFailed(ErrorCategory.AUTH_FAILED, !TextUtils.isEmpty(reason) ? reason : appContext.getString(R.string.err_auth_failed));
+    }
+
+    public void markConnectionFailed(String reason) {
+        markFailed(ErrorCategory.NO_AVAILABLE_SERVER, reason);
+    }
+
+    public void markReconnecting(String detail) {
+        cancelConnectTimeout();
+        updateInternalState(VpnState.RECONNECTING, detail != null ? detail : "");
     }
 
     private void scheduleConnectTimeout() {
@@ -306,14 +446,14 @@ public final class OpenVpnManager implements
                 && currentState != VpnState.RECONNECTING) {
             return;
         }
-        Log.w(TAG, "OpenVPN connection attempt timed out after " + CONNECT_TIMEOUT_MS + " ms");
+        Log.w(TAG, "OpenVPN handshake timed out after " + CONNECT_TIMEOUT_MS + " ms");
         stopOpenVpnServiceOnly();
         String timedOutServerId = activeServerId;
         if (timedOutServerId != null
                 && AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(timedOutServerId)) {
             return;
         }
-        markConnectionFailed(appContext.getString(R.string.err_connection_timeout));
+        markFailed(ErrorCategory.SERVER_TIMEOUT, appContext.getString(R.string.err_connection_timeout));
     }
 
     private void stopOpenVpnServiceOnly() {
@@ -329,10 +469,14 @@ public final class OpenVpnManager implements
 
     public void disconnect(boolean userInitiated) {
         cancelConnectTimeout();
+        activeAttemptToken.incrementAndGet();
+        freeServerManager.cancelObsoleteTasks();
+
         if (userInitiated) {
             manualDisconnectRequested = true;
             pendingFailureReason = null;
             pendingErrorCategory = ErrorCategory.NONE;
+            lastErrorCategory = ErrorCategory.NONE;
             AutoConnectManager.getInstance(appContext).onManualDisconnect();
         }
         if (isConnectedOrConnecting() || VpnStatus.isVPNActive()) {
@@ -341,11 +485,6 @@ public final class OpenVpnManager implements
             connectionMonitor.onSessionEnded();
         }
         updateInternalState(VpnState.DISCONNECTED, "");
-    }
-
-    public void markReconnecting(String detail) {
-        scheduleConnectTimeout();
-        updateInternalState(VpnState.RECONNECTING, detail);
     }
 
     @Override
@@ -361,7 +500,6 @@ public final class OpenVpnManager implements
 
     @Override
     public void setConnectedVPN(String uuid) {
-        // Tracked via activeServerId and VpnState.CONNECTED
     }
 
     @Override
@@ -391,10 +529,13 @@ public final class OpenVpnManager implements
                 triedOpenVpn3ForAttempt = true;
                 Log.i(TAG, "Retrying OpenVPN connection using in-process OpenVPN3 engine");
                 final VpnServer retryTarget = activeServer;
+                final long tokenSnapshot = activeAttemptToken.get();
                 mainHandler.post(() -> {
-                    if (!manualDisconnectRequested && currentState != VpnState.CONNECTED) {
+                    if (!manualDisconnectRequested
+                            && currentState != VpnState.CONNECTED
+                            && tokenSnapshot == activeAttemptToken.get()) {
                         stopOpenVpnServiceOnly();
-                        connectInternal(retryTarget, true);
+                        connectInternal(retryTarget, true, tokenSnapshot);
                     }
                 });
                 return;
@@ -414,9 +555,17 @@ public final class OpenVpnManager implements
         }
         switch (level) {
             case LEVEL_CONNECTED:
+                if (manualDisconnectRequested) {
+                    stopOpenVpnServiceOnly();
+                    return;
+                }
                 cancelConnectTimeout();
                 pendingFailureReason = null;
                 pendingErrorCategory = ErrorCategory.NONE;
+                lastErrorCategory = ErrorCategory.NONE;
+                if (activeServerId != null) {
+                    freeServerManager.recordServerSuccess(activeServerId);
+                }
                 connectionMonitor.onSessionConnected();
                 AutoConnectManager.getInstance(appContext).onConnected();
                 updateInternalState(VpnState.CONNECTED, detail != null ? detail : "");
@@ -455,8 +604,10 @@ public final class OpenVpnManager implements
                 break;
 
             case LEVEL_VPNPAUSED:
-                scheduleConnectTimeout();
-                updateInternalState(VpnState.RECONNECTING, detail != null ? detail : "");
+                if (!manualDisconnectRequested) {
+                    scheduleConnectTimeout();
+                    updateInternalState(VpnState.RECONNECTING, detail != null ? detail : "");
+                }
                 break;
 
             case LEVEL_NOTCONNECTED:
@@ -467,35 +618,84 @@ public final class OpenVpnManager implements
                         || currentState == VpnState.AUTHENTICATING
                         || currentState == VpnState.RECONNECTING);
                 boolean wasConnected = (currentState == VpnState.CONNECTED);
-                boolean alreadyInFailure = (currentState == VpnState.ERROR
-                        || currentState == VpnState.AUTH_FAILED
-                        || currentState == VpnState.NO_NETWORK);
+                boolean alreadyFailed = (currentState == VpnState.FAILED);
                 connectionMonitor.onSessionEnded();
 
-                if (!manualDisconnectRequested && alreadyInFailure) {
+                if (!manualDisconnectRequested && alreadyFailed) {
                     return;
                 }
 
                 if (!manualDisconnectRequested && (wasConnecting || wasConnected)) {
-                    if (AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(activeServerId)) {
+                    if (wasConnected) {
+                        AutoConnectManager.getInstance(appContext).onUnexpectedDisconnect(activeServerId);
+                        if (AutoConnectManager.getInstance(appContext).isAutoReconnectPending()) {
+                            updateInternalState(VpnState.RECONNECTING, "");
+                            return;
+                        }
+                    } else if (AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(activeServerId)) {
                         return;
                     }
-                    if (pendingErrorCategory == ErrorCategory.AUTH_FAILED) {
-                        markAuthFailed(pendingFailureReason);
+
+                    if (pendingErrorCategory != ErrorCategory.NONE) {
+                        markFailed(pendingErrorCategory, pendingFailureReason);
                         return;
                     }
                     if (!TextUtils.isEmpty(pendingFailureReason)) {
-                        markConnectionFailed(pendingFailureReason);
+                        markFailed(ErrorCategory.NO_AVAILABLE_SERVER, pendingFailureReason);
                         return;
                     }
                     if (wasConnecting) {
-                        markConnectionFailed(appContext.getString(R.string.err_server_unavailable));
+                        markFailed(ErrorCategory.SERVER_TIMEOUT, appContext.getString(R.string.err_connection_timeout));
                         return;
                     }
-                    AutoConnectManager.getInstance(appContext).onUnexpectedDisconnect(activeServerId);
                 }
                 updateInternalState(VpnState.DISCONNECTED, "");
                 break;
+        }
+    }
+
+    @Override
+    public void onTelemetryUpdated(
+            long elapsedSeconds,
+            long rxBytesPerSec,
+            long txBytesPerSec,
+            long totalRxBytes,
+            long totalTxBytes) {
+    }
+
+    @Override
+    public void onNetworkAvailabilityChanged(boolean available) {
+        if (!available && isConnectedOrConnecting() && !manualDisconnectRequested) {
+            updateInternalState(VpnState.RECONNECTING, appContext.getString(R.string.status_desc_no_network));
+        }
+    }
+
+    @Override
+    public void onNetworkTransportChanged(
+            ConnectionMonitor.NetworkTransport previous,
+            ConnectionMonitor.NetworkTransport current) {
+        if (manualDisconnectRequested
+                || previous == ConnectionMonitor.NetworkTransport.NONE
+                || current == ConnectionMonitor.NetworkTransport.NONE
+                || previous == current) {
+            return;
+        }
+        // Smooth Wi-Fi <-> Mobile Data handoff: re-anchor tunnel over the new transport
+        if (currentState == VpnState.CONNECTED) {
+            Log.i(TAG, "Transport changed (" + previous + " -> " + current + "); re-anchoring VPN tunnel");
+            final VpnServer target = activeServer;
+            cancelConnectTimeout();
+            stopOpenVpnServiceOnly();
+            updateInternalState(VpnState.RECONNECTING, target != null ? target.getDisplayHostname() : "");
+            mainHandler.postDelayed(() -> {
+                if (!manualDisconnectRequested && connectionMonitor.isNetworkAvailable()) {
+                    if (target != null && target.hasConfig()) {
+                        connect(target);
+                    } else {
+                        startOneTapConnection(false, Collections.emptySet());
+                    }
+                }
+            }, 900L);
         }
     }
 
@@ -507,13 +707,17 @@ public final class OpenVpnManager implements
                 return appContext.getString(R.string.err_invalid_config);
             case AUTH_FAILED:
                 return appContext.getString(R.string.err_auth_failed);
-            case CONNECTION_TIMEOUT:
+            case TLS_HANDSHAKE_FAILED:
+                return appContext.getString(R.string.err_tls_handshake_failed);
+            case VPN_PERMISSION_DENIED:
+                return appContext.getString(R.string.err_vpn_permission_denied);
+            case SERVER_TIMEOUT:
                 return appContext.getString(R.string.err_connection_timeout);
             case SERVICE_INIT_FAILED:
                 return appContext.getString(R.string.err_service_init_failed);
-            case SERVER_UNAVAILABLE:
+            case NO_AVAILABLE_SERVER:
             default:
-                return appContext.getString(R.string.err_server_unavailable);
+                return appContext.getString(R.string.err_no_available_server);
         }
     }
 
@@ -535,6 +739,14 @@ public final class OpenVpnManager implements
                 || lower.contains("private key password")) {
             return ErrorCategory.AUTH_FAILED;
         }
+        if (lower.contains("tls handshake failed")
+                || lower.contains("tls error")
+                || lower.contains("verify error")
+                || lower.contains("certificate verify failed")
+                || lower.contains("x509")
+                || lower.contains("ssl_ctx")) {
+            return ErrorCategory.TLS_HANDSHAKE_FAILED;
+        }
         if (lower.contains("network is unreachable")
                 || lower.contains("no network")
                 || lower.contains("enetunreach")) {
@@ -542,9 +754,8 @@ public final class OpenVpnManager implements
         }
         if (lower.contains("timeout")
                 || lower.contains("timed out")
-                || lower.contains("inactivity")
-                || lower.contains("tls handshake failed")) {
-            return ErrorCategory.CONNECTION_TIMEOUT;
+                || lower.contains("inactivity")) {
+            return ErrorCategory.SERVER_TIMEOUT;
         }
         if (lower.contains("options error")
                 || lower.contains("configparseerror")
@@ -554,7 +765,7 @@ public final class OpenVpnManager implements
             return ErrorCategory.INVALID_CONFIG;
         }
         if (lower.contains("cannot open tun")
-                || lower.contains("tun") && lower.contains("failed")
+                || (lower.contains("tun") && lower.contains("failed"))
                 || lower.contains("protect socket")) {
             return ErrorCategory.SERVICE_INIT_FAILED;
         }
@@ -562,7 +773,7 @@ public final class OpenVpnManager implements
                 || lower.contains("resolve host")
                 || lower.contains("server poll")
                 || lower.contains("unreachable")) {
-            return ErrorCategory.SERVER_UNAVAILABLE;
+            return ErrorCategory.NO_AVAILABLE_SERVER;
         }
         return ErrorCategory.NONE;
     }
@@ -583,5 +794,21 @@ public final class OpenVpnManager implements
                 observer.onVpnError(message);
             }
         });
+    }
+
+    public synchronized void release() {
+        cancelConnectTimeout();
+        connectionMonitor.removeListener(this);
+        VpnStatus.removeStateListener(this);
+        VpnStatus.removeByteCountListener(this);
+        VpnStatus.removeLogListener(this);
+        if (receiverRegistered) {
+            try {
+                appContext.unregisterReceiver(statusReceiver);
+            } catch (Exception ignored) {
+            }
+            receiverRegistered = false;
+        }
+        observers.clear();
     }
 }

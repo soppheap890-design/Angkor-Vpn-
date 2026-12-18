@@ -12,10 +12,17 @@ import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * Monitors device network connectivity changes, live VPN session duration,
- * and real-time download/upload throughput from OpenVPN byte counters.
+ * Monitors underlying network connectivity, Wi-Fi / Mobile Data transport transitions,
+ * live VPN session duration, and real-time download/upload throughput.
  */
 public final class ConnectionMonitor {
+
+    public enum NetworkTransport {
+        NONE,
+        WIFI,
+        CELLULAR,
+        OTHER
+    }
 
     public interface TelemetryListener {
         void onTelemetryUpdated(
@@ -27,6 +34,9 @@ public final class ConnectionMonitor {
         );
 
         void onNetworkAvailabilityChanged(boolean available);
+
+        default void onNetworkTransportChanged(NetworkTransport previous, NetworkTransport current) {
+        }
     }
 
     private static ConnectionMonitor instance;
@@ -37,7 +47,10 @@ public final class ConnectionMonitor {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final CopyOnWriteArraySet<TelemetryListener> listeners = new CopyOnWriteArraySet<>();
 
+    private ConnectivityManager.NetworkCallback registeredCallback;
     private volatile boolean networkAvailable = true;
+    private volatile NetworkTransport currentTransport = NetworkTransport.NONE;
+
     private boolean sessionActive = false;
     private long sessionStartMs = 0L;
     private long lastByteSampleMs = 0L;
@@ -55,7 +68,6 @@ public final class ConnectionMonitor {
                 return;
             }
             long now = System.currentTimeMillis();
-            // Decay rate smoothly to 0 if no traffic packets arrived in the last 3.5 seconds
             if (lastByteSampleMs > 0 && (now - lastByteSampleMs) > 3500L) {
                 currentRxRate = 0L;
                 currentTxRate = 0L;
@@ -92,6 +104,10 @@ public final class ConnectionMonitor {
 
     public boolean isNetworkAvailable() {
         return networkAvailable;
+    }
+
+    public NetworkTransport getCurrentTransport() {
+        return currentTransport;
     }
 
     public boolean refreshNetworkAvailability() {
@@ -189,36 +205,58 @@ public final class ConnectionMonitor {
         });
     }
 
-    private void refreshInitialNetworkState() {
+    private NetworkTransport detectUnderlyingTransport() {
         if (connectivityManager == null) {
-            networkAvailable = true;
-            return;
+            return NetworkTransport.OTHER;
         }
         try {
             Network active = connectivityManager.getActiveNetwork();
             if (active != null) {
                 NetworkCapabilities activeCaps = connectivityManager.getNetworkCapabilities(active);
-                if (activeCaps != null
-                        && activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                        && activeCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
-                    networkAvailable = true;
-                    return;
+                NetworkTransport t = classifyNonVpnCapabilities(activeCaps);
+                if (t != NetworkTransport.NONE) {
+                    return t;
                 }
             }
             Network[] allNetworks = connectivityManager.getAllNetworks();
+            NetworkTransport best = NetworkTransport.NONE;
             for (Network network : allNetworks) {
                 NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(network);
-                if (caps != null
-                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
-                    networkAvailable = true;
-                    return;
+                NetworkTransport t = classifyNonVpnCapabilities(caps);
+                if (t == NetworkTransport.WIFI) {
+                    return NetworkTransport.WIFI;
+                }
+                if (t != NetworkTransport.NONE) {
+                    best = t;
                 }
             }
-            networkAvailable = false;
+            return best;
         } catch (Exception e) {
-            networkAvailable = true;
+            return NetworkTransport.OTHER;
         }
+    }
+
+    private static NetworkTransport classifyNonVpnCapabilities(NetworkCapabilities caps) {
+        if (caps == null) {
+            return NetworkTransport.NONE;
+        }
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+            return NetworkTransport.NONE;
+        }
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+            return NetworkTransport.WIFI;
+        }
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
+            return NetworkTransport.CELLULAR;
+        }
+        return NetworkTransport.OTHER;
+    }
+
+    private void refreshInitialNetworkState() {
+        NetworkTransport detected = detectUnderlyingTransport();
+        currentTransport = detected;
+        networkAvailable = (detected != NetworkTransport.NONE);
     }
 
     private void registerNetworkCallback() {
@@ -228,33 +266,65 @@ public final class ConnectionMonitor {
         try {
             NetworkRequest request = new NetworkRequest.Builder()
                     .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                     .build();
-            connectivityManager.registerNetworkCallback(request, new ConnectivityManager.NetworkCallback() {
+            registeredCallback = new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network network) {
-                    updateNetworkState(true);
+                    evaluateNetworkAndTransportChange();
+                }
+
+                @Override
+                public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
+                    evaluateNetworkAndTransportChange();
                 }
 
                 @Override
                 public void onLost(Network network) {
-                    refreshInitialNetworkState();
-                    updateNetworkState(networkAvailable);
+                    evaluateNetworkAndTransportChange();
                 }
-            });
+            };
+            connectivityManager.registerNetworkCallback(request, registeredCallback);
         } catch (Exception ignored) {
         }
     }
 
-    private void updateNetworkState(boolean available) {
-        if (this.networkAvailable == available) {
-            return;
+    private synchronized void evaluateNetworkAndTransportChange() {
+        NetworkTransport oldTransport = this.currentTransport;
+        boolean oldAvailable = this.networkAvailable;
+
+        NetworkTransport newTransport = detectUnderlyingTransport();
+        boolean newAvailable = (newTransport != NetworkTransport.NONE);
+
+        this.currentTransport = newTransport;
+        this.networkAvailable = newAvailable;
+
+        if (oldAvailable != newAvailable) {
+            mainHandler.post(() -> {
+                for (TelemetryListener listener : listeners) {
+                    listener.onNetworkAvailabilityChanged(newAvailable);
+                }
+            });
         }
-        this.networkAvailable = available;
-        mainHandler.post(() -> {
-            for (TelemetryListener listener : listeners) {
-                listener.onNetworkAvailabilityChanged(available);
+        if (oldTransport != newTransport) {
+            mainHandler.post(() -> {
+                for (TelemetryListener listener : listeners) {
+                    listener.onNetworkTransportChanged(oldTransport, newTransport);
+                }
+            });
+        }
+    }
+
+    public synchronized void release() {
+        mainHandler.removeCallbacks(timerTick);
+        if (connectivityManager != null && registeredCallback != null) {
+            try {
+                connectivityManager.unregisterNetworkCallback(registeredCallback);
+            } catch (Exception ignored) {
             }
-        });
+            registeredCallback = null;
+        }
+        listeners.clear();
     }
 
     public static String formatSpeed(long bytesPerSec) {

@@ -4,6 +4,9 @@
 
     <!-- Status -->
     <string name="status_disconnected">ĐÃ NGẮT KẾT NỐI</string>
+    <string name="status_fetching_servers">ĐANG TẢI MÁY CHỦ</string>
+    <string name="status_checking_server">ĐANG KIỂM TRA MÁY CHỦ</string>
+    <string name="status_downloading_config">ĐANG TẢI CẤU HÌNH</string>
     <string name="status_connecting">ĐANG KẾT NỐI</string>
     <string name="status_authenticating">ĐANG XÁC THỰC</string>
     <string name="status_connected">ĐÃ KẾT NỐI</string>
@@ -13,7 +16,10 @@
     <string name="status_auth_failed">XÁC THỰC THẤT BẠI</string>
 
     <string name="status_desc_disconnected">Chạm CONNECT VPN để bảo vệ kết nối chỉ với một chạm</string>
-    <string name="status_desc_connecting">Đang tải cấu hình máy chủ và thiết lập đường hầm OpenVPN</string>
+    <string name="status_desc_fetching_servers">Đang lấy danh sách máy chủ công cộng từ VPN Gate</string>
+    <string name="status_desc_checking_server">Đang kiểm tra độ phản hồi và độ trễ máy chủ</string>
+    <string name="status_desc_downloading_config">Đang kiểm tra DNS, chứng chỉ TLS và cấu hình OpenVPN</string>
+    <string name="status_desc_connecting">Đang thiết lập đường hầm OpenVPN mã hóa</string>
     <string name="status_desc_authenticating">Đang xác thực thông tin phiên mã hóa với máy chủ</string>
     <string name="status_desc_connected">Lưu lượng của bạn được bảo vệ qua đường hầm OpenVPN mã hóa</string>
     <string name="status_desc_reconnecting">Tự động kết nối lại đang chuyển sang máy chủ khả dụng tốt nhất</string>
@@ -109,11 +115,13 @@
     <string name="msg_notif_permission_denied">Quyền thông báo bị từ chối. Đường hầm sẽ chạy không có cảnh báo.</string>
     <string name="msg_no_available_server">Máy chủ không khả dụng. Hiện không có máy chủ VPN công cộng nào phản hồi.</string>
     <string name="err_no_internet">Không có kết nối Internet. Vui lòng kiểm tra Wi-Fi hoặc dữ liệu di động.</string>
-    <string name="err_server_unavailable">Máy chủ không khả dụng. Hiện không kết nối được máy chủ VPN nào.</string>
-    <string name="err_invalid_config">Cấu hình VPN không hợp lệ. Không thể tải hồ sơ OpenVPN.</string>
+    <string name="err_server_unavailable">Không có máy chủ khả dụng. Hiện không có máy chủ công cộng nào hoạt động.</string>
+    <string name="err_no_available_server">Không có máy chủ khả dụng. Các máy chủ đã kiểm tra đều ngoại tuyến.</string>
+    <string name="err_invalid_config">Cấu hình không hợp lệ. Không thể tải hồ sơ OpenVPN.</string>
     <string name="err_auth_failed">Xác thực thất bại. Thông tin đăng nhập máy chủ bị từ chối hoặc thiếu.</string>
+    <string name="err_tls_handshake_failed">Bắt tay TLS thất bại. Không thể xác minh chứng chỉ máy chủ.</string>
     <string name="err_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
-    <string name="err_connection_timeout">Hết thời gian kết nối. Máy chủ VPN không phản hồi kịp lúc.</string>
+    <string name="err_connection_timeout">Hết thời gian chờ máy chủ. Máy chủ VPN không phản hồi kịp lúc.</string>
     <string name="err_service_init_failed">Khởi tạo dịch vụ VPN thất bại. Vui lòng thử lại.</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, lõi OpenVPN và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
     <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và cấu hình tạm thời được lưu riêng tư trên thiết bị của bạn.</string>

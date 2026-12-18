@@ -4,6 +4,9 @@
 
     <!-- Status -->
     <string name="status_disconnected">DISCONNECTED</string>
+    <string name="status_fetching_servers">FETCHING SERVERS</string>
+    <string name="status_checking_server">CHECKING SERVER</string>
+    <string name="status_downloading_config">LOADING CONFIG</string>
     <string name="status_connecting">CONNECTING</string>
     <string name="status_authenticating">AUTHENTICATING</string>
     <string name="status_connected">CONNECTED</string>
@@ -13,7 +16,10 @@
     <string name="status_auth_failed">AUTHENTICATION FAILED</string>
 
     <string name="status_desc_disconnected">Tap CONNECT VPN for instant one-tap encrypted protection</string>
-    <string name="status_desc_connecting">Discovering relay profile and establishing OpenVPN tunnel</string>
+    <string name="status_desc_fetching_servers">Retrieving live public relays from VPN Gate</string>
+    <string name="status_desc_checking_server">Measuring server responsiveness and latency</string>
+    <string name="status_desc_downloading_config">Validating DNS, TLS certificates, and OpenVPN profile</string>
+    <string name="status_desc_connecting">Initializing OpenVPN tunnel over encrypted transport</string>
     <string name="status_desc_authenticating">Verifying encrypted session credentials with relay</string>
     <string name="status_desc_connected">Your traffic is secured through an encrypted OpenVPN tunnel</string>
     <string name="status_desc_reconnecting">Auto Reconnect is switching to the best available relay</string>
@@ -109,11 +115,13 @@
     <string name="msg_notif_permission_denied">Notification permission denied. Tunnel will run without status alerts.</string>
     <string name="msg_no_available_server">Server unavailable. No public VPN relay is currently reachable.</string>
     <string name="err_no_internet">No internet connection. Check your Wi-Fi or mobile data.</string>
-    <string name="err_server_unavailable">Server unavailable. No public VPN relay is currently reachable.</string>
-    <string name="err_invalid_config">Invalid VPN configuration. Could not load a valid OpenVPN profile.</string>
+    <string name="err_server_unavailable">No available server. All public relays are currently unreachable.</string>
+    <string name="err_no_available_server">No available server. All tested relays are currently offline.</string>
+    <string name="err_invalid_config">Invalid configuration. Could not load a valid OpenVPN profile.</string>
     <string name="err_auth_failed">Authentication failed. Relay credentials were rejected or missing.</string>
+    <string name="err_tls_handshake_failed">TLS handshake failed. Could not verify relay certificate.</string>
     <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
-    <string name="err_connection_timeout">Connection timeout. The VPN relay did not respond in time.</string>
+    <string name="err_connection_timeout">Server timeout. The VPN relay did not respond in time.</string>
     <string name="err_service_init_failed">VPN service initialization failed. Please try again.</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
     <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and temporary relay configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>

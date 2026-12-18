@@ -235,31 +235,7 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void connectBestOrSelectedAutomatically() {
-        if (!connectionMonitor.refreshNetworkAvailability()) {
-            openVpnManager.markNoInternet();
-            return;
-        }
-        VpnServer current = freeServerManager.getSelectedServer();
-        if (current != null && current.hasConfig() && current.isAvailable()) {
-            openVpnManager.connect(current);
-            return;
-        }
-        openVpnManager.markConnecting(getString(R.string.status_desc_connecting));
-        freeServerManager.ensureConfigurationsReadyAsync(new FreeServerManager.ReadyCallback() {
-            @Override
-            public void onReady(VpnServer bestOrSelected) {
-                refreshServerSummary();
-                if (!openVpnManager.isManualDisconnectRequested()) {
-                    openVpnManager.connect(bestOrSelected);
-                }
-            }
-
-            @Override
-            public void onUnavailable(String reason) {
-                refreshServerSummary();
-                openVpnManager.markConnectionFailed(reason);
-            }
-        });
+        openVpnManager.startOneTapConnection(false, null);
     }
 
     private void refreshServerSummary() {
@@ -309,6 +285,37 @@ public class MainActivity extends AppCompatActivity implements
                 refreshServerSummary();
                 break;
 
+            case FETCHING_SERVERS:
+                tvConnectionStatus.setText(R.string.status_fetching_servers);
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvStatusDetail.setText(R.string.status_desc_fetching_servers);
+                tvConnectLabel.setText(R.string.action_cancel);
+                btnConnectReactor.setSelected(false);
+                btnConnectReactor.setActivated(true);
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                break;
+
+            case CHECKING_SERVER:
+                tvConnectionStatus.setText(R.string.status_checking_server);
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvStatusDetail.setText(R.string.status_desc_checking_server);
+                tvConnectLabel.setText(R.string.action_cancel);
+                btnConnectReactor.setSelected(false);
+                btnConnectReactor.setActivated(true);
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                break;
+
+            case DOWNLOADING_CONFIG:
+                tvConnectionStatus.setText(R.string.status_downloading_config);
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvStatusDetail.setText(R.string.status_desc_downloading_config);
+                tvConnectLabel.setText(R.string.action_cancel);
+                btnConnectReactor.setSelected(false);
+                btnConnectReactor.setActivated(true);
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                refreshServerSummary();
+                break;
+
             case CONNECTING:
                 tvConnectionStatus.setText(R.string.status_connecting);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
@@ -317,6 +324,7 @@ public class MainActivity extends AppCompatActivity implements
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
                 viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                refreshServerSummary();
                 break;
 
             case AUTHENTICATING:
@@ -332,7 +340,9 @@ public class MainActivity extends AppCompatActivity implements
             case RECONNECTING:
                 tvConnectionStatus.setText(R.string.status_reconnecting);
                 tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
-                tvStatusDetail.setText(R.string.status_desc_reconnecting);
+                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage)
+                        ? detailMessage
+                        : getString(R.string.status_desc_reconnecting));
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
@@ -340,34 +350,27 @@ public class MainActivity extends AppCompatActivity implements
                 refreshServerSummary();
                 break;
 
-            case NO_NETWORK:
-                tvConnectionStatus.setText(R.string.status_no_network);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_no_internet));
+            case FAILED:
+                OpenVpnManager.ErrorCategory cat = openVpnManager.getLastErrorCategory();
+                if (cat == OpenVpnManager.ErrorCategory.NO_INTERNET) {
+                    tvConnectionStatus.setText(R.string.status_no_network);
+                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
+                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
+                } else if (cat == OpenVpnManager.ErrorCategory.AUTH_FAILED) {
+                    tvConnectionStatus.setText(R.string.status_auth_failed);
+                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                } else {
+                    tvConnectionStatus.setText(R.string.status_error);
+                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                }
+                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage)
+                        ? detailMessage
+                        : getString(R.string.err_no_available_server));
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-                break;
-
-            case AUTH_FAILED:
-                tvConnectionStatus.setText(R.string.status_auth_failed);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_auth_failed));
-                tvConnectLabel.setText(R.string.action_connect);
-                btnConnectReactor.setSelected(false);
-                btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                break;
-
-            case ERROR:
-                tvConnectionStatus.setText(R.string.status_error);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage) ? detailMessage : getString(R.string.err_server_unavailable));
-                tvConnectLabel.setText(R.string.action_connect);
-                btnConnectReactor.setSelected(false);
-                btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
                 break;
 
             case DISCONNECTED:

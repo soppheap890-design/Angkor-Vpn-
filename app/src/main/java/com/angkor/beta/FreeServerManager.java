@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -22,11 +23,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import de.blinkt.openvpn.VpnProfile;
 import de.blinkt.openvpn.core.ConfigParser;
@@ -36,9 +40,9 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * Discovers, validates, latency-probes, and selects live public OpenVPN relay servers
- * from the VPN Gate Academic Experiment (University of Tsukuba, Japan) as well as
- * optional configured backend APIs or bundled OVPN manifests.
+ * Discovers, validates, latency-probes, caches, and intelligently selects live public
+ * OpenVPN relays from VPN Gate (University of Tsukuba, Japan) with per-server failure
+ * cooldowns, last-successful-server memory, and stale-task cancellation.
  */
 public final class FreeServerManager {
 
@@ -49,6 +53,9 @@ public final class FreeServerManager {
     private static final int MAX_PROBE_RELAYS = 24;
     private static final int PROBE_TIMEOUT_MS = 1800;
     private static final long CACHE_TTL_MS = 3 * 60 * 1000L;
+    private static final long LAST_SUCCESS_TTL_MS = 6 * 60 * 60 * 1000L;
+    private static final long BASE_COOLDOWN_MS = 30_000L;
+    private static final long MAX_COOLDOWN_MS = 5 * 60 * 1000L;
 
     private static final String STORE_KEY_VPNGATE_INDEX = "vpngate_relay_index";
     private static final String STORE_KEY_CFG_PREFIX = "vg_cfg_";
@@ -60,6 +67,9 @@ public final class FreeServerManager {
     }
 
     public interface ReadyCallback {
+        default void onStageFetchingServers() {}
+        default void onStageCheckingServer() {}
+        default void onStageDownloadingConfig() {}
         void onReady(VpnServer bestOrSelected);
         void onUnavailable(String reason);
     }
@@ -75,6 +85,12 @@ public final class FreeServerManager {
     private final ExecutorService probePool = Executors.newFixedThreadPool(8);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final List<VpnServer> servers = new ArrayList<>();
+    private final List<ServerListCallback> pendingListCallbacks = new ArrayList<>();
+
+    private final Map<String, Integer> failureCounts = new ConcurrentHashMap<>();
+    private final Map<String, Long> failureCooldownUntil = new ConcurrentHashMap<>();
+    private final AtomicLong activeTaskGeneration = new AtomicLong(0L);
+    private final Object networkFetchLock = new Object();
 
     private volatile long lastRefreshTimestampMs = 0L;
     private volatile boolean refreshInFlight = false;
@@ -87,6 +103,7 @@ public final class FreeServerManager {
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(12, TimeUnit.SECONDS)
                 .readTimeout(20, TimeUnit.SECONDS)
+                .callTimeout(30, TimeUnit.SECONDS)
                 .build();
         loadInitialCachedAndBundledServers();
     }
@@ -96,6 +113,18 @@ public final class FreeServerManager {
             instance = new FreeServerManager(context);
         }
         return instance;
+    }
+
+    public long startNewTaskGeneration() {
+        return activeTaskGeneration.incrementAndGet();
+    }
+
+    public void cancelObsoleteTasks() {
+        activeTaskGeneration.incrementAndGet();
+    }
+
+    private boolean isTaskObsolete(long token) {
+        return token != activeTaskGeneration.get();
     }
 
     private synchronized void loadInitialCachedAndBundledServers() {
@@ -114,13 +143,13 @@ public final class FreeServerManager {
             }
             List<ServerConfigApiClient.RemoteServerProfile> bundled = backendClient.parseJson(sb.toString());
             for (ServerConfigApiClient.RemoteServerProfile profile : bundled) {
-                if (!isValidOvpnConfig(profile.ovpnConfig)) {
-                    continue;
-                }
                 VpnServer server = new VpnServer(profile.id, profile.name, profile.countryCode, profile.region);
                 server.setOvpnConfig(profile.ovpnConfig);
                 server.setUsername(profile.username);
                 server.setPassword(profile.password);
+                if (!server.hasConfig() || !isValidOvpnConfig(profile.ovpnConfig)) {
+                    continue;
+                }
                 server.setAvailable(true);
                 servers.add(server);
             }
@@ -158,7 +187,9 @@ public final class FreeServerManager {
                 server.setUsername(secureStore.getDecrypted(STORE_KEY_USER_PREFIX + id));
                 server.setPassword(secureStore.getDecrypted(STORE_KEY_PASS_PREFIX + id));
                 server.setAvailable(obj.optBoolean("available", false));
-                addOrUpdateServer(server);
+                if (server.hasConfig() && server.hasTlsDirectives()) {
+                    addOrUpdateServer(server);
+                }
             }
         } catch (Exception e) {
             Log.w(TAG, "Failed to restore cached relays: " + e.getMessage());
@@ -169,7 +200,7 @@ public final class FreeServerManager {
         JSONArray array = new JSONArray();
         int count = 0;
         for (VpnServer server : servers) {
-            if (!server.hasConfig() || count >= MAX_CACHED_RELAYS) {
+            if (!server.hasConfig() || !server.isAvailable() || count >= MAX_CACHED_RELAYS) {
                 continue;
             }
             try {
@@ -214,7 +245,13 @@ public final class FreeServerManager {
     }
 
     public synchronized List<VpnServer> getAllServers() {
-        return Collections.unmodifiableList(new ArrayList<>(servers));
+        List<VpnServer> online = new ArrayList<>();
+        for (VpnServer server : servers) {
+            if (server.hasConfig() && server.isAvailable()) {
+                online.add(server);
+            }
+        }
+        return Collections.unmodifiableList(online);
     }
 
     public synchronized VpnServer getServerById(String id) {
@@ -231,7 +268,7 @@ public final class FreeServerManager {
     public synchronized VpnServer getSelectedServer() {
         String selectedId = prefsManager.getSelectedServerId();
         VpnServer exact = getServerById(selectedId);
-        if (exact != null && exact.hasConfig()) {
+        if (exact != null && exact.hasConfig() && exact.isAvailable() && !isInCooldown(exact.getId())) {
             return exact;
         }
         return selectBestAvailableServer();
@@ -242,6 +279,7 @@ public final class FreeServerManager {
     }
 
     public synchronized void markServerUnavailable(String serverId) {
+        recordServerFailure(serverId);
         VpnServer server = getServerById(serverId);
         if (server != null) {
             server.setAvailable(false);
@@ -249,9 +287,43 @@ public final class FreeServerManager {
         }
     }
 
+    public void recordServerFailure(String serverId) {
+        if (TextUtils.isEmpty(serverId)) {
+            return;
+        }
+        int nextCount = failureCounts.getOrDefault(serverId, 0) + 1;
+        failureCounts.put(serverId, nextCount);
+        long cooldownMs = Math.min(MAX_COOLDOWN_MS, BASE_COOLDOWN_MS * (1L << Math.min(nextCount - 1, 4)));
+        failureCooldownUntil.put(serverId, System.currentTimeMillis() + cooldownMs);
+    }
+
+    public void recordServerSuccess(String serverId) {
+        if (TextUtils.isEmpty(serverId)) {
+            return;
+        }
+        failureCounts.remove(serverId);
+        failureCooldownUntil.remove(serverId);
+        prefsManager.setLastSuccessfulServer(serverId);
+    }
+
+    public boolean isInCooldown(String serverId) {
+        if (TextUtils.isEmpty(serverId)) {
+            return false;
+        }
+        Long until = failureCooldownUntil.get(serverId);
+        if (until == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() >= until) {
+            failureCooldownUntil.remove(serverId);
+            return false;
+        }
+        return true;
+    }
+
     public synchronized boolean hasAnyAvailableServer() {
         for (VpnServer server : servers) {
-            if (server.hasConfig() && server.isAvailable()) {
+            if (server.hasConfig() && server.isAvailable() && !isInCooldown(server.getId())) {
                 return true;
             }
         }
@@ -278,30 +350,86 @@ public final class FreeServerManager {
     }
 
     /**
-     * Ensures live VPN Gate / backend server configs are discovered and latency-probed
-     * before starting the one-tap OpenVPN connection.
+     * Multi-stage pipeline:
+     * FETCHING_SERVERS -> CHECKING_SERVER -> DOWNLOADING_CONFIG -> READY.
+     * Cancels automatically if a newer connection task or manual disconnect supersedes taskToken.
      */
-    public void ensureConfigurationsReadyAsync(ReadyCallback callback) {
+    public void ensureConfigurationsReadyAsync(
+            long taskToken,
+            boolean forceRefresh,
+            Set<String> excludedIds,
+            ReadyCallback callback) {
         executor.execute(() -> {
+            if (isTaskObsolete(taskToken)) {
+                return;
+            }
             boolean cacheFresh = (System.currentTimeMillis() - lastRefreshTimestampMs) < CACHE_TTL_MS;
-            if (!cacheFresh || !hasAnyAvailableServer()) {
-                fetchAndProbeAllSync(false);
-            } else {
-                probeSubsetSync(getAllServers());
+            if (forceRefresh || !cacheFresh || !hasAnyAvailableServer()) {
+                if (callback != null) {
+                    mainHandler.post(() -> {
+                        if (!isTaskObsolete(taskToken)) {
+                            callback.onStageFetchingServers();
+                        }
+                    });
+                }
+                fetchServersIntoPoolSync(forceRefresh);
             }
 
-            VpnServer chosen = getSelectedServer();
-            if (chosen == null || !chosen.hasConfig() || !chosen.isAvailable()) {
-                chosen = selectBestAvailableServer();
+            if (isTaskObsolete(taskToken)) {
+                return;
             }
 
-            final VpnServer result = chosen;
             if (callback != null) {
                 mainHandler.post(() -> {
-                    if (result != null && result.hasConfig() && result.isAvailable()) {
-                        callback.onReady(result);
+                    if (!isTaskObsolete(taskToken)) {
+                        callback.onStageCheckingServer();
+                    }
+                });
+            }
+
+            synchronized (networkFetchLock) {
+                probeSubsetSync(getRawServersSnapshot());
+                sortServersByQuality(servers);
+                removeOfflineServersLocked();
+                persistRelaysCache();
+            }
+
+            if (isTaskObsolete(taskToken)) {
+                return;
+            }
+
+            VpnServer chosen = selectNextAvailableServer(excludedIds);
+            if (chosen == null) {
+                // Retry once excluding only permanent failures if cooldowns filtered everyone out
+                chosen = selectNextAvailableServer(Collections.emptySet());
+            }
+
+            if (chosen != null && callback != null) {
+                final VpnServer candidate = chosen;
+                mainHandler.post(() -> {
+                    if (!isTaskObsolete(taskToken)) {
+                        callback.onStageDownloadingConfig();
+                    }
+                });
+                boolean validConfig = candidate.hasConfig()
+                        && candidate.hasTlsDirectives()
+                        && isValidOvpnConfig(candidate.getOvpnConfig());
+                if (!validConfig) {
+                    markServerUnavailable(candidate.getId());
+                    chosen = selectNextAvailableServer(excludedIds);
+                }
+            }
+
+            final VpnServer finalResult = chosen;
+            if (callback != null) {
+                mainHandler.post(() -> {
+                    if (isTaskObsolete(taskToken)) {
+                        return;
+                    }
+                    if (finalResult != null && finalResult.hasConfig() && finalResult.isAvailable()) {
+                        callback.onReady(finalResult);
                     } else {
-                        callback.onUnavailable(appContext.getString(R.string.err_server_unavailable));
+                        callback.onUnavailable(appContext.getString(R.string.err_no_available_server));
                     }
                 });
             }
@@ -309,35 +437,64 @@ public final class FreeServerManager {
     }
 
     public void refreshServersAsync(boolean forceNetworkFetch, ServerListCallback callback) {
-        executor.execute(() -> {
-            boolean cacheFresh = (System.currentTimeMillis() - lastRefreshTimestampMs) < CACHE_TTL_MS;
-            if (forceNetworkFetch || !cacheFresh || servers.isEmpty()) {
-                fetchAndProbeAllSync(forceNetworkFetch);
-            } else {
-                probeSubsetSync(getAllServers());
-            }
+        synchronized (pendingListCallbacks) {
             if (callback != null) {
+                pendingListCallbacks.add(callback);
+            }
+            if (refreshInFlight && !forceNetworkFetch) {
+                return;
+            }
+            refreshInFlight = true;
+        }
+
+        executor.execute(() -> {
+            try {
+                boolean cacheFresh = (System.currentTimeMillis() - lastRefreshTimestampMs) < CACHE_TTL_MS;
+                if (forceNetworkFetch || !cacheFresh || servers.isEmpty()) {
+                    fetchServersIntoPoolSync(forceNetworkFetch);
+                }
+                synchronized (networkFetchLock) {
+                    probeSubsetSync(getRawServersSnapshot());
+                    sortServersByQuality(servers);
+                    removeOfflineServersLocked();
+                    persistRelaysCache();
+                }
+            } finally {
+                List<ServerListCallback> toNotify;
+                synchronized (pendingListCallbacks) {
+                    refreshInFlight = false;
+                    toNotify = new ArrayList<>(pendingListCallbacks);
+                    pendingListCallbacks.clear();
+                }
                 final List<VpnServer> updated = getAllServers();
-                mainHandler.post(() -> callback.onServersUpdated(updated));
+                mainHandler.post(() -> {
+                    for (ServerListCallback cb : toNotify) {
+                        cb.onServersUpdated(updated);
+                    }
+                });
             }
         });
     }
 
-    private void fetchAndProbeAllSync(boolean forceRefresh) {
-        refreshInFlight = true;
-        try {
+    private synchronized List<VpnServer> getRawServersSnapshot() {
+        return new ArrayList<>(servers);
+    }
+
+    private void fetchServersIntoPoolSync(boolean forceRefresh) {
+        synchronized (networkFetchLock) {
+            boolean cacheFresh = (System.currentTimeMillis() - lastRefreshTimestampMs) < CACHE_TTL_MS;
+            if (!forceRefresh && cacheFresh && !servers.isEmpty()) {
+                return;
+            }
+
             List<VpnServer> discovered = new ArrayList<>();
 
-            // 1. Optional custom backend API if configured
             String backendUrl = resolveBackendApiUrl();
             if (!TextUtils.isEmpty(backendUrl)) {
                 try {
                     List<ServerConfigApiClient.RemoteServerProfile> remoteProfiles =
                             backendClient.fetchServers(backendUrl, BuildConfig.ANGKOR_API_KEY);
                     for (ServerConfigApiClient.RemoteServerProfile remote : remoteProfiles) {
-                        if (!isValidOvpnConfig(remote.ovpnConfig)) {
-                            continue;
-                        }
                         VpnServer s = new VpnServer(remote.id, remote.name, remote.countryCode, remote.region);
                         s.setHostname(remote.name);
                         s.setCountryName(remote.region);
@@ -345,20 +502,21 @@ public final class FreeServerManager {
                         s.setUsername(remote.username);
                         s.setPassword(remote.password);
                         s.setCustomImported(true);
-                        discovered.add(s);
+                        if (s.hasConfig() && s.hasTlsDirectives() && isValidOvpnConfig(remote.ovpnConfig)) {
+                            discovered.add(s);
+                        }
                     }
                 } catch (Exception e) {
-                    Log.w(TAG, "Optional backend API fetch skipped: " + e.getMessage());
+                    Log.w(TAG, "Backend server fetch skipped: " + e.getMessage());
                 }
             }
 
-            // 2. VPN Gate public relay discovery (University of Tsukuba, Japan)
             try {
                 String csv = downloadText(VPNGATE_API_URL);
                 List<VpnServer> gateRelays = parseVpnGateCsv(csv);
                 int validCount = 0;
                 for (VpnServer relay : gateRelays) {
-                    if (isValidOvpnConfig(relay.getOvpnConfig())) {
+                    if (relay.hasConfig() && relay.hasTlsDirectives() && isValidOvpnConfig(relay.getOvpnConfig())) {
                         discovered.add(relay);
                         validCount++;
                         if (validCount >= MAX_CACHED_RELAYS) {
@@ -366,26 +524,27 @@ public final class FreeServerManager {
                         }
                     }
                 }
-                Log.i(TAG, "Discovered " + validCount + " valid VPN Gate public relays");
+                Log.i(TAG, "Fetched " + validCount + " valid VPN Gate public relays");
             } catch (Exception e) {
                 Log.w(TAG, "VPN Gate discovery failed: " + e.getMessage());
             }
 
             if (!discovered.isEmpty()) {
-                probeSubsetSync(discovered);
-                sortServersByQuality(discovered);
                 synchronized (this) {
                     servers.clear();
                     servers.addAll(discovered);
                 }
                 lastRefreshTimestampMs = System.currentTimeMillis();
-                persistRelaysCache();
-            } else if (forceRefresh || !servers.isEmpty()) {
-                probeSubsetSync(getAllServers());
-                sortServersByQuality(servers);
             }
-        } finally {
-            refreshInFlight = false;
+        }
+    }
+
+    private synchronized void removeOfflineServersLocked() {
+        for (int i = servers.size() - 1; i >= 0; i--) {
+            VpnServer s = servers.get(i);
+            if (!s.hasConfig() || !s.isAvailable()) {
+                servers.remove(i);
+            }
         }
     }
 
@@ -400,10 +559,7 @@ public final class FreeServerManager {
                 throw new IllegalStateException("HTTP " + response.code());
             }
             ResponseBody body = response.body();
-            if (body == null) {
-                return "";
-            }
-            return body.string();
+            return body != null ? body.string() : "";
         }
     }
 
@@ -424,18 +580,18 @@ public final class FreeServerManager {
             final VpnServer server = candidates.get(i);
             probePool.execute(() -> {
                 try {
-                    if (!server.hasConfig()) {
+                    if (!server.hasConfig() || !server.hasTlsDirectives()) {
                         server.setAvailable(false);
                         server.setLatencyMs(-1);
+                        return;
+                    }
+                    int rtt = measureServerResponsiveness(server);
+                    if (rtt >= 0) {
+                        server.setLatencyMs(rtt);
+                        server.setAvailable(true);
                     } else {
-                        int rtt = measureTcpPing(server.getRemoteHost(), server.getRemotePort());
-                        if (rtt >= 0) {
-                            server.setLatencyMs(rtt);
-                            server.setAvailable(true);
-                        } else {
-                            server.setLatencyMs(-1);
-                            server.setAvailable(false);
-                        }
+                        server.setLatencyMs(-1);
+                        server.setAvailable(false);
                     }
                 } finally {
                     latch.countDown();
@@ -449,7 +605,9 @@ public final class FreeServerManager {
         }
     }
 
-    private static int measureTcpPing(String host, int port) {
+    private static int measureServerResponsiveness(VpnServer server) {
+        String host = server.getRemoteHost();
+        int port = server.getRemotePort();
         if (host == null || host.isEmpty()) {
             return -1;
         }
@@ -457,17 +615,31 @@ public final class FreeServerManager {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port > 0 ? port : 1194), PROBE_TIMEOUT_MS);
             return (int) Math.max(1L, System.currentTimeMillis() - start);
-        } catch (Exception e) {
+        } catch (Exception tcpError) {
+            // For UDP-only OpenVPN relays, TCP socket connect on the UDP port may be refused by host;
+            // verify DNS resolution and host reachability without discarding valid UDP profiles.
+            if (!server.isTcpTransport()) {
+                try {
+                    InetAddress addr = InetAddress.getByName(host);
+                    if (addr != null && addr.isReachable(PROBE_TIMEOUT_MS)) {
+                        int elapsed = (int) Math.max(1L, System.currentTimeMillis() - start);
+                        return server.getLatencyMs() > 0 ? server.getLatencyMs() : elapsed;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
             return -1;
         }
     }
 
-    private static void sortServersByQuality(List<VpnServer> list) {
+    private void sortServersByQuality(List<VpnServer> list) {
         if (list == null) {
             return;
         }
         list.sort(Comparator
                 .comparing((VpnServer s) -> !(s.hasConfig() && s.isAvailable()))
+                .thenComparing((VpnServer s) -> isInCooldown(s.getId()))
+                .thenComparingInt(s -> failureCounts.getOrDefault(s.getId(), 0))
                 .thenComparingInt(s -> s.getLatencyMs() > 0 ? s.getLatencyMs() : Integer.MAX_VALUE)
                 .thenComparing((a, b) -> Long.compare(b.getReportedSpeedBps(), a.getReportedSpeedBps())));
     }
@@ -476,7 +648,38 @@ public final class FreeServerManager {
         return selectNextAvailableServer(Collections.emptySet());
     }
 
+    /**
+     * Smart selection:
+     * 1. Prefer remembered last successful server if healthy and not excluded/cooled-down.
+     * 2. Prefer lowest latency + lowest failure count + highest speed.
+     * 3. Fall back to lowest-failure cooled-down server if all healthy servers were exhausted.
+     */
     public synchronized VpnServer selectNextAvailableServer(Set<String> excludedIds) {
+        String lastSuccessId = prefsManager.getLastSuccessfulServerId(LAST_SUCCESS_TTL_MS);
+        if (!TextUtils.isEmpty(lastSuccessId)
+                && (excludedIds == null || !excludedIds.contains(lastSuccessId))
+                && !isInCooldown(lastSuccessId)) {
+            VpnServer remembered = getServerById(lastSuccessId);
+            if (remembered != null && remembered.hasConfig() && remembered.isAvailable()) {
+                prefsManager.setSelectedServerId(remembered.getId());
+                return remembered;
+            }
+        }
+
+        VpnServer bestHealthy = pickCandidate(excludedIds, false);
+        if (bestHealthy != null) {
+            prefsManager.setSelectedServerId(bestHealthy.getId());
+            return bestHealthy;
+        }
+
+        VpnServer fallback = pickCandidate(excludedIds, true);
+        if (fallback != null) {
+            prefsManager.setSelectedServerId(fallback.getId());
+        }
+        return fallback;
+    }
+
+    private VpnServer pickCandidate(Set<String> excludedIds, boolean allowCooldown) {
         VpnServer best = null;
         for (VpnServer candidate : servers) {
             if (!candidate.hasConfig() || !candidate.isAvailable()) {
@@ -485,28 +688,43 @@ public final class FreeServerManager {
             if (excludedIds != null && excludedIds.contains(candidate.getId())) {
                 continue;
             }
+            if (!allowCooldown && isInCooldown(candidate.getId())) {
+                continue;
+            }
             if (best == null) {
                 best = candidate;
-            } else {
-                int bestLatency = best.getLatencyMs() > 0 ? best.getLatencyMs() : Integer.MAX_VALUE;
-                int candLatency = candidate.getLatencyMs() > 0 ? candidate.getLatencyMs() : Integer.MAX_VALUE;
-                if (candLatency < bestLatency) {
-                    best = candidate;
-                } else if (candLatency == bestLatency
-                        && candidate.getReportedSpeedBps() > best.getReportedSpeedBps()) {
-                    best = candidate;
-                }
+            } else if (isBetterCandidate(candidate, best)) {
+                best = candidate;
             }
-        }
-        if (best != null) {
-            prefsManager.setSelectedServerId(best.getId());
         }
         return best;
     }
 
+    private boolean isBetterCandidate(VpnServer candidate, VpnServer currentBest) {
+        int candFails = failureCounts.getOrDefault(candidate.getId(), 0);
+        int bestFails = failureCounts.getOrDefault(currentBest.getId(), 0);
+        if (candFails != bestFails) {
+            return candFails < bestFails;
+        }
+        int candLatency = candidate.getLatencyMs() > 0 ? candidate.getLatencyMs() : Integer.MAX_VALUE;
+        int bestLatency = currentBest.getLatencyMs() > 0 ? currentBest.getLatencyMs() : Integer.MAX_VALUE;
+        if (candLatency != bestLatency) {
+            return candLatency < bestLatency;
+        }
+        return candidate.getReportedSpeedBps() > currentBest.getReportedSpeedBps();
+    }
+
+    public void release() {
+        cancelObsoleteTasks();
+        probePool.shutdownNow();
+        executor.shutdownNow();
+        httpClient.dispatcher().executorService().shutdown();
+        httpClient.connectionPool().evictAll();
+    }
+
     /**
      * Pure-Java parser for the official VPN Gate CSV feed (`https://www.vpngate.net/api/iphone/`).
-     * Filters empty/invalid rows, decodes Base64 `.ovpn` configurations, and sorts best candidates first.
+     * Filters empty/invalid/DNS-broken configs, decodes Base64 `.ovpn` configurations, and sorts best candidates first.
      */
     public static List<VpnServer> parseVpnGateCsv(String csvContent) {
         List<VpnServer> parsed = new ArrayList<>();
@@ -570,7 +788,7 @@ public final class FreeServerManager {
             server.setPublicRelay(true);
             server.setOvpnConfig(ovpnConfig);
 
-            if (!server.hasConfig()) {
+            if (!server.hasConfig() || !server.hasTlsDirectives()) {
                 continue;
             }
             if (server.isRequiresAuth() && !server.hasCredentials()) {
@@ -623,10 +841,6 @@ public final class FreeServerManager {
         }
     }
 
-    /**
-     * Pure-Java RFC 4648 Base64 decoder so VPN Gate configs decode reliably
-     * on API 24+ and in pure JVM unit tests without android.util.Base64 mocks.
-     */
     static String decodeBase64ToUtf8(String encoded) {
         if (encoded == null || encoded.isEmpty()) {
             return null;

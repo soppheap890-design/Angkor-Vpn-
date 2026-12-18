@@ -4,6 +4,9 @@
 
     <!-- Status -->
     <string name="status_disconnected">បានផ្តាច់</string>
+    <string name="status_fetching_servers">កំពុងស្វែងរកម៉ាស៊ីនមេ</string>
+    <string name="status_checking_server">កំពុងពិនិត្យម៉ាស៊ីនមេ</string>
+    <string name="status_downloading_config">កំពុងទាញយកការកំណត់</string>
     <string name="status_connecting">កំពុងភ្ជាប់</string>
     <string name="status_authenticating">កំពុងផ្ទៀងផ្ទាត់</string>
     <string name="status_connected">បានភ្ជាប់</string>
@@ -13,7 +16,10 @@
     <string name="status_auth_failed">ការផ្ទៀងផ្ទាត់បរាជ័យ</string>
 
     <string name="status_desc_disconnected">ចុច CONNECT VPN ដើម្បីភ្ជាប់សុវត្ថិភាពភ្លាមៗ</string>
-    <string name="status_desc_connecting">កំពុងស្វែងរកម៉ាស៊ីនមេ និងភ្ជាប់ OpenVPN</string>
+    <string name="status_desc_fetching_servers">កំពុងទាញយកបញ្ជីម៉ាស៊ីនមេពី VPN Gate</string>
+    <string name="status_desc_checking_server">កំពុងសាកល្បងល្បឿន និងការឆ្លើយតបរបស់ម៉ាស៊ីនមេ</string>
+    <string name="status_desc_downloading_config">កំពុងផ្ទៀងផ្ទាត់ DNS, TLS និងការកំណត់ OpenVPN</string>
+    <string name="status_desc_connecting">កំពុងភ្ជាប់ផ្លូវរូងសុវត្ថិភាព OpenVPN</string>
     <string name="status_desc_authenticating">កំពុងផ្ទៀងផ្ទាត់ការតភ្ជាប់សុវត្ថិភាព</string>
     <string name="status_desc_connected">ទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីបតាមរយៈ OpenVPN</string>
     <string name="status_desc_reconnecting">កំពុងប្តូរទៅម៉ាស៊ីនមេល្អបំផុតដោយស្វ័យប្រវត្តិ</string>
@@ -109,11 +115,13 @@
     <string name="msg_notif_permission_denied">ការអនុញ្ញាតជូនដំណឹងត្រូវបានបដិសេធ។</string>
     <string name="msg_no_available_server">មិនមានម៉ាស៊ីនមេ VPN ដែលអាចភ្ជាប់បាននៅពេលនេះទេ។</string>
     <string name="err_no_internet">គ្មានការតភ្ជាប់អ៊ីនធឺណិតទេ។ សូមពិនិត្យ Wi-Fi ឬទិន្នន័យចល័ត។</string>
-    <string name="err_server_unavailable">ម៉ាស៊ីនមេមិនអាចប្រើបានទេ។ មិនមានម៉ាស៊ីនមេ VPN ដែលអាចភ្ជាប់បាន។</string>
+    <string name="err_server_unavailable">មិនមានម៉ាស៊ីនមេអាចប្រើបានទេ។ ម៉ាស៊ីនមេទាំងអស់កំពុងអសកម្ម។</string>
+    <string name="err_no_available_server">មិនមានម៉ាស៊ីនមេអាចប្រើបានទេ។ ម៉ាស៊ីនមេដែលបានសាកល្បងកំពុងអសកម្ម។</string>
     <string name="err_invalid_config">ការកំណត់ VPN មិនត្រឹមត្រូវទេ។</string>
     <string name="err_auth_failed">ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណបរាជ័យ។</string>
+    <string name="err_tls_handshake_failed">ការតភ្ជាប់ TLS បរាជ័យ។ មិនអាចផ្ទៀងផ្ទាត់វិញ្ញាបនបត្របានទេ។</string>
     <string name="err_vpn_permission_denied">ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ។</string>
-    <string name="err_connection_timeout">ការតភ្ជាប់អស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
+    <string name="err_connection_timeout">ម៉ាស៊ីនមេអស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
     <string name="err_service_init_failed">ការចាប់ផ្តើមសេវាកម្ម VPN បរាជ័យ។</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ដោយប្រើ Android VpnService និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
     <string name="privacy_text">គោលការណ៍ឯកជនភាព Angkor VPN\n\n• ការអ៊ិនគ្រីប៖ ចរាចរណ៍ OpenVPN ត្រូវបានអ៊ិនគ្រីបរវាងឧបករណ៍ និងម៉ាស៊ីនមេ។\n• ម៉ាស៊ីនមេសាធារណៈ៖ ម៉ាស៊ីនមេឥតគិតថ្លៃពី VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន) ត្រូវបានដំណើរការដោយអ្នកស្ម័គ្រចិត្ត ដែលអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។\n• ការផ្ទុកក្នុងឧបករណ៍៖ ការកំណត់ និងស្ថិតិត្រូវបានរក្សាទុកជាឯកជនលើឧបករណ៍របស់អ្នក។</string>

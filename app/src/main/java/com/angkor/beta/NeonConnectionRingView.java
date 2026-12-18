@@ -113,13 +113,14 @@ public class NeonConnectionRingView extends View {
         float dt = lastFrameNanos == 0L ? 0.016f : Math.min(0.05f, (now - lastFrameNanos) / 1_000_000_000f);
         lastFrameNanos = now;
 
-        boolean activeSpinner = vpnState == OpenVpnManager.VpnState.CONNECTING
+        boolean activeSpinner = vpnState == OpenVpnManager.VpnState.FETCHING_SERVERS
+                || vpnState == OpenVpnManager.VpnState.CHECKING_SERVER
+                || vpnState == OpenVpnManager.VpnState.DOWNLOADING_CONFIG
+                || vpnState == OpenVpnManager.VpnState.CONNECTING
                 || vpnState == OpenVpnManager.VpnState.AUTHENTICATING
                 || vpnState == OpenVpnManager.VpnState.RECONNECTING;
         boolean connected = vpnState == OpenVpnManager.VpnState.CONNECTED;
-        boolean errorState = vpnState == OpenVpnManager.VpnState.ERROR
-                || vpnState == OpenVpnManager.VpnState.AUTH_FAILED
-                || vpnState == OpenVpnManager.VpnState.NO_NETWORK;
+        boolean errorState = vpnState == OpenVpnManager.VpnState.FAILED;
 
         angle = (angle + (activeSpinner ? 220f : connected ? 45f : 18f) * dt) % 360f;
         pulsePhase = (pulsePhase + (activeSpinner ? 4.2f : 2.0f) * dt) % 6.283f;

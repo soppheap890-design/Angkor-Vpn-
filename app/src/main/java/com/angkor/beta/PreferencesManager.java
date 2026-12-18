@@ -23,6 +23,8 @@ public final class PreferencesManager {
     private static final String KEY_TOTAL_SESSIONS = "total_sessions";
     private static final String KEY_TOTAL_RX_BYTES = "total_rx_bytes";
     private static final String KEY_TOTAL_TX_BYTES = "total_tx_bytes";
+    private static final String KEY_LAST_SUCCESS_SERVER_ID = "last_success_server_id";
+    private static final String KEY_LAST_SUCCESS_TIME_MS = "last_success_time_ms";
 
     private static PreferencesManager instance;
     private final SharedPreferences prefs;
@@ -97,6 +99,28 @@ public final class PreferencesManager {
 
     public void setSelectedServerId(String serverId) {
         prefs.edit().putString(KEY_SELECTED_SERVER_ID, serverId == null ? "" : serverId).apply();
+    }
+
+    public void setLastSuccessfulServer(String serverId) {
+        if (serverId == null || serverId.isEmpty()) {
+            return;
+        }
+        prefs.edit()
+                .putString(KEY_LAST_SUCCESS_SERVER_ID, serverId)
+                .putLong(KEY_LAST_SUCCESS_TIME_MS, System.currentTimeMillis())
+                .apply();
+    }
+
+    public String getLastSuccessfulServerId(long maxAgeMs) {
+        String id = prefs.getString(KEY_LAST_SUCCESS_SERVER_ID, "");
+        long ts = prefs.getLong(KEY_LAST_SUCCESS_TIME_MS, 0L);
+        if (id == null || id.isEmpty() || ts <= 0L) {
+            return "";
+        }
+        if (maxAgeMs > 0L && (System.currentTimeMillis() - ts) > maxAgeMs) {
+            return "";
+        }
+        return id;
     }
 
     public String getServerApiUrl() {

@@ -13,13 +13,39 @@ import static org.junit.Assert.assertTrue;
 public class AngkorVpnUnitTest {
 
     @Test
-    public void testOvpnDirectiveParsing() {
-        VpnServer server = new VpnServer("vg_01", "Japan • public-vpn-101", "JP", "Japan");
-        server.setOvpnConfig("client\ndev tun\nproto udp\nremote vpn.example.net 1194\nauth-user-pass\n");
-        assertTrue(server.hasConfig());
-        assertEquals("vpn.example.net", server.getRemoteHost());
-        assertEquals(1194, server.getRemotePort());
-        assertTrue(server.isRequiresAuth());
+    public void testOvpnTransportDnsAndTlsParsing() {
+        VpnServer tcpServer = new VpnServer("vg_01", "Japan • public-vpn-101", "JP", "Japan");
+        tcpServer.setOvpnConfig(
+                "client\ndev tun\nproto tcp-client\nremote vpn.example.net 443\n"
+                        + "dhcp-option DNS 1.1.1.1\nauth-user-pass\n<ca>\nCERT\n</ca>\n"
+        );
+        assertTrue(tcpServer.hasConfig());
+        assertTrue(tcpServer.isTcpTransport());
+        assertEquals("TCP", tcpServer.getProtocol());
+        assertTrue(tcpServer.hasValidDnsDirectives());
+        assertTrue(tcpServer.hasTlsDirectives());
+        assertEquals("vpn.example.net", tcpServer.getRemoteHost());
+        assertEquals(443, tcpServer.getRemotePort());
+        assertTrue(tcpServer.isRequiresAuth());
+
+        VpnServer badDnsServer = new VpnServer("bad_dns", "Bad DNS", "US", "United States");
+        badDnsServer.setOvpnConfig("client\ndev tun\nremote 198.51.100.5 1194\ndhcp-option DNS 999.999.1.1\n");
+        assertFalse(badDnsServer.hasValidDnsDirectives());
+        assertFalse(badDnsServer.hasConfig());
+
+        VpnServer missingCaTlsServer = new VpnServer("bad_tls", "Bad TLS", "US", "United States");
+        missingCaTlsServer.setOvpnConfig("client\ndev tun\ntls-client\nremote 198.51.100.6 1194\n");
+        assertFalse(missingCaTlsServer.hasTlsDirectives());
+    }
+
+    @Test
+    public void testExponentialRetryBackoff() {
+        assertEquals(3000L, AutoConnectManager.computeBackoffDelayMs(0));
+        assertEquals(6000L, AutoConnectManager.computeBackoffDelayMs(1));
+        assertEquals(12000L, AutoConnectManager.computeBackoffDelayMs(2));
+        assertEquals(24000L, AutoConnectManager.computeBackoffDelayMs(3));
+        assertEquals(30000L, AutoConnectManager.computeBackoffDelayMs(4));
+        assertEquals(30000L, AutoConnectManager.computeBackoffDelayMs(8));
     }
 
     @Test
@@ -67,6 +93,7 @@ public class AngkorVpnUnitTest {
         assertEquals("public-vpn-jp", relay.getHostname());
         assertEquals("203.0.113.10", relay.getRemoteHost());
         assertEquals(443, relay.getRemotePort());
+        assertEquals("TCP", relay.getProtocol());
         assertEquals(28, relay.getLatencyMs());
         assertEquals(85_400_000L, relay.getReportedSpeedBps());
         assertTrue(relay.isPublicRelay());
@@ -94,8 +121,12 @@ public class AngkorVpnUnitTest {
                 OpenVpnManager.classifyEngineError("AUTH: Received control message: AUTH_FAILED")
         );
         assertEquals(
-                OpenVpnManager.ErrorCategory.CONNECTION_TIMEOUT,
-                OpenVpnManager.classifyEngineError("TLS Error: TLS handshake failed (timeout)")
+                OpenVpnManager.ErrorCategory.TLS_HANDSHAKE_FAILED,
+                OpenVpnManager.classifyEngineError("TLS Error: TLS handshake failed")
+        );
+        assertEquals(
+                OpenVpnManager.ErrorCategory.SERVER_TIMEOUT,
+                OpenVpnManager.classifyEngineError("Server poll timeout; operation timed out")
         );
         assertEquals(
                 OpenVpnManager.ErrorCategory.INVALID_CONFIG,
@@ -114,7 +145,7 @@ public class AngkorVpnUnitTest {
                 OpenVpnManager.classifyEngineError("Cannot run program libovpnexec.so: error=13, Permission denied")
         );
         assertEquals(
-                OpenVpnManager.ErrorCategory.SERVER_UNAVAILABLE,
+                OpenVpnManager.ErrorCategory.NO_AVAILABLE_SERVER,
                 OpenVpnManager.classifyEngineError("TCP: connect to gateway failed: Connection refused")
         );
     }

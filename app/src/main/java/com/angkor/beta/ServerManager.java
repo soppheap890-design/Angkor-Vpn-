@@ -2,6 +2,7 @@ package com.angkor.beta;
 
 import android.content.Context;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -50,7 +51,8 @@ public final class ServerManager {
     }
 
     public void ensureConfigurationsReadyAsync(ReadyCallback callback) {
-        delegate.ensureConfigurationsReadyAsync(new FreeServerManager.ReadyCallback() {
+        long token = delegate.startNewTaskGeneration();
+        delegate.ensureConfigurationsReadyAsync(token, false, Collections.emptySet(), new FreeServerManager.ReadyCallback() {
             @Override
             public void onReady(VpnServer bestOrSelected) {
                 if (callback != null) {
