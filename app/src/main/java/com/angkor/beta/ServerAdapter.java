@@ -17,7 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * RecyclerView adapter displaying preconfigured Angkor VPN server nodes with latency and availability.
+ * RecyclerView adapter displaying VPN Gate public relays with country flag,
+ * hostname, ping (ms), reported speed (Mbps), and availability status.
  */
 public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerViewHolder> {
 
@@ -67,19 +68,19 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
         boolean isActive = vpnConnected && server.getId().equals(connectedServerId);
 
         holder.ivFlag.setImageResource(server.getFlagDrawableRes());
-        holder.tvName.setText(server.getName());
-        holder.tvRegion.setText(server.getRegion());
+        holder.tvName.setText(server.getDisplayCountry());
+        holder.tvRegion.setText(server.getDisplayHostname());
 
         if (isActive) {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
             holder.tvStatus.setText(R.string.server_status_active);
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
         } else if (server.hasConfig() && server.isAvailable()) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_purple));
+            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
             holder.tvStatus.setText(R.string.server_status_ready);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_purple));
+            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
         } else if (!server.hasConfig()) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_purple));
+            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
             holder.tvStatus.setText(R.string.server_status_standby);
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_text_secondary));
         } else {
@@ -88,11 +89,11 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
         }
 
-        if (server.getLatencyMs() > 0) {
-            holder.tvLatency.setText(ctx.getString(R.string.latency_format, server.getLatencyMs()));
-        } else {
-            holder.tvLatency.setText(R.string.latency_na);
-        }
+        String pingText = server.getLatencyMs() > 0
+                ? ctx.getString(R.string.latency_format, server.getLatencyMs())
+                : ctx.getString(R.string.latency_na);
+        String speedText = VpnServer.formatSpeedMbps(server.getReportedSpeedBps());
+        holder.tvLatency.setText(ctx.getString(R.string.server_ping_speed_format, pingText, speedText));
 
         holder.cardContainer.setBackgroundResource(
                 isSelected ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card

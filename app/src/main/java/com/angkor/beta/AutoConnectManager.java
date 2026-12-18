@@ -22,7 +22,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
 
     private final Context appContext;
     private final PreferencesManager prefsManager;
-    private final ServerManager serverManager;
+    private final FreeServerManager freeServerManager;
     private final OpenVpnManager openVpnManager;
     private final ConnectionMonitor connectionMonitor;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -37,7 +37,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
     private AutoConnectManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefsManager = PreferencesManager.getInstance(appContext);
-        this.serverManager = ServerManager.getInstance(appContext);
+        this.freeServerManager = FreeServerManager.getInstance(appContext);
         this.openVpnManager = OpenVpnManager.getInstance(appContext);
         this.connectionMonitor = ConnectionMonitor.getInstance(appContext);
         this.reconnectRunnable = this::attemptReconnect;
@@ -66,14 +66,14 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         }
         if (failedServerId != null) {
             triedServersInCycle.add(failedServerId);
-            serverManager.markServerUnavailable(failedServerId);
+            freeServerManager.markServerUnavailable(failedServerId);
         }
-        VpnServer next = serverManager.selectNextAvailableServer(triedServersInCycle);
+        VpnServer next = freeServerManager.selectNextAvailableServer(triedServersInCycle);
         if (next == null || !next.hasConfig() || openVpnManager.prepareVpnIntent(appContext) != null) {
             return false;
         }
-        Log.i(TAG, "Auto-switching to backup server: " + next.getName());
-        openVpnManager.markReconnecting(next.getName());
+        Log.i(TAG, "Auto-switching to backup relay: " + next.getDisplayHostname());
+        openVpnManager.markReconnecting(next.getDisplayHostname());
         mainHandler.postDelayed(() -> {
             if (!manualStop && !openVpnManager.isManualDisconnectRequested()) {
                 openVpnManager.connect(next);
@@ -97,17 +97,17 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
             autoReconnectPending = false;
             return;
         }
-        VpnServer server = serverManager.selectNextAvailableServer(triedServersInCycle);
+        VpnServer server = freeServerManager.selectNextAvailableServer(triedServersInCycle);
         if (server == null) {
             triedServersInCycle.clear();
-            server = serverManager.selectBestAvailableServer();
+            server = freeServerManager.selectBestAvailableServer();
         }
         if (server == null || openVpnManager.prepareVpnIntent(appContext) != null) {
             autoReconnectPending = false;
             return;
         }
-        Log.i(TAG, "Auto-reconnecting to " + server.getName() + " (attempt " + (retryAttempt + 1) + ")");
-        openVpnManager.markReconnecting(server.getName());
+        Log.i(TAG, "Auto-reconnecting to " + server.getDisplayHostname() + " (attempt " + (retryAttempt + 1) + ")");
+        openVpnManager.markReconnecting(server.getDisplayHostname());
         boolean started = openVpnManager.connect(server);
         if (!started) {
             scheduleNextReconnect();
@@ -133,7 +133,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         }
         manualStop = false;
         triedServersInCycle.clear();
-        serverManager.ensureConfigurationsReadyAsync(new ServerManager.ReadyCallback() {
+        freeServerManager.ensureConfigurationsReadyAsync(new FreeServerManager.ReadyCallback() {
             @Override
             public void onReady(VpnServer bestOrSelected) {
                 if (!manualStop && !openVpnManager.isConnectedOrConnecting()) {

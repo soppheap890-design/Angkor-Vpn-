@@ -1,26 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="angkor_bg">#FF080611</color>
-    <color name="angkor_bg_elevated">#FF110B20</color>
-    <color name="angkor_primary_purple">#FFA855F7</color>
-    <color name="angkor_neon_purple">#FFC084FC</color>
-    <color name="angkor_secondary_purple">#FF7E22CE</color>
-    <color name="angkor_deep_purple">#FF3B0764</color>
-    <color name="angkor_card">#FF171025</color>
-    <color name="angkor_card_glass">#CC171025</color>
-    <color name="angkor_card_glass_bright">#E61F1534</color>
+    <!-- Minecraft Neon Blue Obsidian Palette -->
+    <color name="angkor_bg">#FF05070D</color>
+    <color name="angkor_bg_elevated">#FF0B101C</color>
+    <color name="angkor_card">#FF101522</color>
+    <color name="angkor_card_glass">#CC101522</color>
+    <color name="angkor_card_glass_bright">#E6151D30</color>
+
+    <color name="angkor_primary">#FF168BFF</color>
+    <color name="angkor_neon_blue">#FF38BDF8</color>
+    <color name="angkor_secondary">#FF2563EB</color>
+    <color name="angkor_deep_blue">#FF0E2A5C</color>
+
+    <!-- Backward-compatible semantic aliases -->
+    <color name="angkor_primary_purple">#FF168BFF</color>
+    <color name="angkor_neon_purple">#FF38BDF8</color>
+    <color name="angkor_secondary_purple">#FF2563EB</color>
+    <color name="angkor_deep_purple">#FF0E2A5C</color>
+
     <color name="angkor_text_primary">#FFFFFFFF</color>
-    <color name="angkor_text_secondary">#FFBFAEE0</color>
-    <color name="angkor_text_muted">#FF8472A8</color>
-    <color name="angkor_border_neon">#66C084FC</color>
-    <color name="angkor_border_subtle">#33A855F7</color>
+    <color name="angkor_text_secondary">#FF9CA3AF</color>
+    <color name="angkor_text_muted">#FF6B7280</color>
+    <color name="angkor_border_neon">#7738BDF8</color>
+    <color name="angkor_border_subtle">#33168BFF</color>
+
     <color name="angkor_status_connected">#FF22C55E</color>
-    <color name="angkor_status_connecting">#FFC084FC</color>
-    <color name="angkor_status_disconnected">#FF94A3B8</color>
+    <color name="angkor_status_connecting">#FF38BDF8</color>
+    <color name="angkor_status_disconnected">#FF9CA3AF</color>
     <color name="angkor_status_error">#FFEF4444</color>
     <color name="angkor_status_warning">#FFF59E0B</color>
     <color name="angkor_download_cyan">#FF38BDF8</color>
-    <color name="angkor_upload_magenta">#FFE879F9</color>
+    <color name="angkor_upload_blue">#FF60A5FA</color>
+    <color name="angkor_upload_magenta">#FF60A5FA</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

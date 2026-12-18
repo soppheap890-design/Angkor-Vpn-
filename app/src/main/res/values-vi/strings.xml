@@ -1,0 +1,129 @@
+<resources>
+    <string name="app_name">Angkor VPN</string>
+    <string name="brand_subtitle">MINECRAFT EDITION • ĐỀN THÁP MẠNG</string>
+
+    <!-- Status -->
+    <string name="status_disconnected">ĐÃ NGẮT KẾT NỐI</string>
+    <string name="status_connecting">ĐANG KẾT NỐI</string>
+    <string name="status_authenticating">ĐANG XÁC THỰC</string>
+    <string name="status_connected">ĐÃ KẾT NỐI</string>
+    <string name="status_reconnecting">ĐANG KẾT NỐI LẠI</string>
+    <string name="status_error">KẾT NỐI THẤT BẠI</string>
+    <string name="status_no_network">KHÔNG CÓ INTERNET</string>
+    <string name="status_auth_failed">XÁC THỰC THẤT BẠI</string>
+
+    <string name="status_desc_disconnected">Chạm CONNECT VPN để bảo vệ kết nối chỉ với một chạm</string>
+    <string name="status_desc_connecting">Đang tải cấu hình máy chủ và thiết lập đường hầm OpenVPN</string>
+    <string name="status_desc_authenticating">Đang xác thực thông tin phiên mã hóa với máy chủ</string>
+    <string name="status_desc_connected">Lưu lượng của bạn được bảo vệ qua đường hầm OpenVPN mã hóa</string>
+    <string name="status_desc_reconnecting">Tự động kết nối lại đang chuyển sang máy chủ khả dụng tốt nhất</string>
+    <string name="status_desc_no_network">Không có kết nối Internet. Vui lòng kiểm tra Wi-Fi hoặc dữ liệu di động.</string>
+
+    <!-- Home Dashboard -->
+    <string name="action_connect">KẾT NỐI VPN</string>
+    <string name="action_disconnect">NGẮT KẾT NỐI</string>
+    <string name="action_cancel">HỦY</string>
+    <string name="label_active_node">MÁY CHỦ HIỆN TẠI</string>
+    <string name="label_change_server">ĐỔI</string>
+    <string name="label_download">TẢI XUỐNG</string>
+    <string name="label_upload">TẢI LÊN</string>
+    <string name="label_duration">THỜI GIAN PHIÊN</string>
+    <string name="label_auto_connect">Tự động kết nối</string>
+    <string name="label_auto_connect_sub">Tự chọn máy chủ tốt nhất &amp; khôi phục khi mất kết nối</string>
+    <string name="nav_servers">Chọn máy chủ</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="nav_profile">Hồ sơ</string>
+    <string name="nav_telegram">Hỗ trợ Telegram</string>
+    <string name="default_speed">0.0 KB/s</string>
+    <string name="default_timer">00:00:00</string>
+    <string name="no_server_selected">Máy chủ tốt nhất</string>
+    <string name="server_meta_auto_best">Tự động chọn máy chủ VPN Gate tốt nhất</string>
+
+    <!-- Server Selection -->
+    <string name="title_servers">Chọn máy chủ</string>
+    <string name="subtitle_servers">Máy chủ OpenVPN công cộng VPN Gate tự động chuyển đổi khi lỗi</string>
+    <string name="btn_auto_best">Máy chủ tốt nhất</string>
+    <string name="btn_refresh_nodes">Làm mới</string>
+    <string name="btn_select_server">Chọn</string>
+    <string name="btn_selected_server">Đã chọn</string>
+    <string name="server_status_ready">Trực tuyến • Sẵn sàng</string>
+    <string name="server_status_active">Đã kết nối</string>
+    <string name="server_status_standby">Đang kiểm tra Ping</string>
+    <string name="server_status_unreachable">Không khả dụng</string>
+    <string name="latency_format">%d ms</string>
+    <string name="latency_na">-- ms</string>
+    <string name="server_speed_mbps_format">%.1f Mbps</string>
+    <string name="server_speed_kbps_format">%d Kbps</string>
+    <string name="server_speed_na">-- Mbps</string>
+    <string name="server_country_host_format">%1$s (%2$s) • %3$s</string>
+    <string name="server_ping_speed_format">Ping: %1$s • Tốc độ: %2$s</string>
+    <string name="label_vpngate_notice_title">Mạng VPN Gate Công cộng (ĐH Tsukuba, Nhật Bản)</string>
+    <string name="label_vpngate_notice_body">Các máy chủ OpenVPN miễn phí do tình nguyện viên vận hành. Độ ổn định có thể thay đổi và người vận hành có thể lưu nhật ký kết nối.</string>
+    <string name="label_servers_loading">Đang tìm máy chủ OpenVPN công cộng khả dụng…</string>
+    <string name="label_servers_empty">Không tìm thấy máy chủ VPN Gate khả dụng. Chạm Làm mới để thử lại.</string>
+
+    <!-- Settings -->
+    <string name="title_settings">Cài đặt</string>
+    <string name="section_connection">ĐƯỜNG HẦM &amp; TỰ ĐỘNG HÓA</string>
+    <string name="setting_auto_connect">Tự động kết nối</string>
+    <string name="setting_auto_connect_desc">Tự chọn máy chủ tốt nhất và kết nối khi sẵn sàng</string>
+    <string name="setting_auto_reconnect">Tự động kết nối lại</string>
+    <string name="setting_auto_reconnect_desc">Chuyển máy chủ và khôi phục đường hầm khi bị rớt mạng</string>
+    <string name="setting_launch_connect">Kết nối khi mở ứng dụng</string>
+    <string name="setting_launch_connect_desc">Tự khởi chạy kết nối OpenVPN ngay khi mở app</string>
+    <string name="setting_notifications">Thông báo kết nối</string>
+    <string name="setting_notifications_desc">Hiển thị trạng thái OpenVPN trực tiếp (Android 13+)</string>
+    <string name="setting_api_url_hint">URL API máy chủ</string>
+    <string name="hint_username">Tên đăng nhập VPN</string>
+    <string name="hint_password">Mật khẩu VPN</string>
+
+    <string name="section_appearance">GIAO DIỆN &amp; NGÔN NGỮ</string>
+    <string name="setting_dark_theme">Chủ đề Gaming Tối</string>
+    <string name="setting_dark_theme_desc">Đen Obsidian &amp; xanh Neon phong cách Minecraft Angkor Wat</string>
+    <string name="setting_language">Ngôn ngữ</string>
+    <string name="lang_english">English</string>
+    <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
+    <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <string name="section_legal">THÔNG TIN &amp; HỖ TRỢ</string>
+    <string name="setting_telegram">Hỗ trợ Telegram chính thức</string>
+    <string name="setting_telegram_desc">Hỗ trợ cộng đồng, cập nhật &amp; xử lý sự cố</string>
+    <string name="setting_about">Giới thiệu Angkor VPN</string>
+    <string name="setting_privacy">Chính sách quyền riêng tư</string>
+
+    <!-- Profile -->
+    <string name="title_profile">Hồ sơ người dùng</string>
+    <string name="label_version">Phiên bản %s</string>
+    <string name="label_total_time">Tổng thời gian bảo vệ</string>
+    <string name="label_total_sessions">Tổng số phiên</string>
+    <string name="label_total_download">Tổng dữ liệu tải xuống</string>
+    <string name="label_total_upload">Tổng dữ liệu tải lên</string>
+    <string name="btn_official_telegram">Hỗ trợ Telegram chính thức</string>
+    <string name="btn_about_developer">Về nhà phát triển</string>
+    <string name="developer_summary">Thiết kế Minecraft Angkor Wat xanh Neon, tích hợp OpenVPN qua Android VpnService và máy chủ công cộng VPN Gate.</string>
+
+    <!-- Dialogs & Messages -->
+    <string name="btn_close">Đóng</string>
+    <string name="action_cancel_dialog">Hủy</string>
+    <string name="msg_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
+    <string name="msg_notif_permission_denied">Quyền thông báo bị từ chối. Đường hầm sẽ chạy không có cảnh báo.</string>
+    <string name="msg_no_available_server">Máy chủ không khả dụng. Hiện không có máy chủ VPN công cộng nào phản hồi.</string>
+    <string name="err_no_internet">Không có kết nối Internet. Vui lòng kiểm tra Wi-Fi hoặc dữ liệu di động.</string>
+    <string name="err_server_unavailable">Máy chủ không khả dụng. Hiện không kết nối được máy chủ VPN nào.</string>
+    <string name="err_invalid_config">Cấu hình VPN không hợp lệ. Không thể tải hồ sơ OpenVPN.</string>
+    <string name="err_auth_failed">Xác thực thất bại. Thông tin đăng nhập máy chủ bị từ chối hoặc thiếu.</string>
+    <string name="err_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
+    <string name="err_connection_timeout">Hết thời gian kết nối. Máy chủ VPN không phản hồi kịp lúc.</string>
+    <string name="err_service_init_failed">Khởi tạo dịch vụ VPN thất bại. Vui lòng thử lại.</string>
+    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, lõi OpenVPN và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
+    <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và cấu hình tạm thời được lưu riêng tư trên thiết bị của bạn.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_angkor_logo">Logo Angkor VPN</string>
+    <string name="cd_connect_button">Kết nối hoặc ngắt kết nối VPN</string>
+    <string name="cd_settings">Mở cài đặt</string>
+    <string name="cd_profile">Mở hồ sơ</string>
+    <string name="cd_telegram">Mở hỗ trợ Telegram</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_server_flag">Cờ quốc gia máy chủ</string>
+</resources>

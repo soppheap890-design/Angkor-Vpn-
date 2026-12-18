@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">CYBER TEMPLE TUNNEL</string>
+    <string name="brand_subtitle">MINECRAFT EDITION • CYBER TEMPLE</string>
 
     <!-- Status -->
     <string name="status_disconnected">DISCONNECTED</string>
@@ -13,10 +13,10 @@
     <string name="status_auth_failed">AUTHENTICATION FAILED</string>
 
     <string name="status_desc_disconnected">Tap CONNECT VPN for instant one-tap encrypted protection</string>
-    <string name="status_desc_connecting">Retrieving gateway profile and establishing OpenVPN tunnel</string>
-    <string name="status_desc_authenticating">Verifying encrypted session credentials with gateway</string>
+    <string name="status_desc_connecting">Discovering relay profile and establishing OpenVPN tunnel</string>
+    <string name="status_desc_authenticating">Verifying encrypted session credentials with relay</string>
     <string name="status_desc_connected">Your traffic is secured through an encrypted OpenVPN tunnel</string>
-    <string name="status_desc_reconnecting">Auto Reconnect is switching to the best available server</string>
+    <string name="status_desc_reconnecting">Auto Reconnect is switching to the best available relay</string>
     <string name="status_desc_no_network">No internet connection. Check your Wi-Fi or mobile data.</string>
 
     <!-- Home Dashboard -->
@@ -29,7 +29,7 @@
     <string name="label_upload">UPLOAD</string>
     <string name="label_duration">SESSION TIME</string>
     <string name="label_auto_connect">Auto Connect</string>
-    <string name="label_auto_connect_sub">Automatically pick best node &amp; recover dropped tunnels</string>
+    <string name="label_auto_connect_sub">Automatically pick best relay &amp; recover dropped tunnels</string>
     <string name="nav_servers">Select Server</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_profile">Profile</string>
@@ -37,28 +37,38 @@
     <string name="default_speed">0.0 KB/s</string>
     <string name="default_timer">00:00:00</string>
     <string name="no_server_selected">Auto Best Server</string>
+    <string name="server_meta_auto_best">Automatic VPN Gate best relay</string>
 
     <!-- Server Selection -->
     <string name="title_servers">Select Server</string>
-    <string name="subtitle_servers">Preconfigured high-speed Angkor VPN gateways with automatic failover</string>
+    <string name="subtitle_servers">Live VPN Gate public OpenVPN relays with automatic failover</string>
     <string name="btn_auto_best">Auto Best Server</string>
-    <string name="btn_refresh_nodes">Refresh Nodes</string>
+    <string name="btn_refresh_nodes">Refresh Relays</string>
     <string name="btn_select_server">Select</string>
     <string name="btn_selected_server">Selected</string>
     <string name="server_status_ready">Online • Ready</string>
     <string name="server_status_active">Connected</string>
-    <string name="server_status_standby">Auto-Provisioning</string>
+    <string name="server_status_standby">Probing Latency</string>
     <string name="server_status_unreachable">Unavailable</string>
     <string name="latency_format">%d ms</string>
     <string name="latency_na">-- ms</string>
+    <string name="server_speed_mbps_format">%.1f Mbps</string>
+    <string name="server_speed_kbps_format">%d Kbps</string>
+    <string name="server_speed_na">-- Mbps</string>
+    <string name="server_country_host_format">%1$s (%2$s) • %3$s</string>
+    <string name="server_ping_speed_format">Ping: %1$s • Speed: %2$s</string>
+    <string name="label_vpngate_notice_title">VPN Gate Public Relays (Univ. of Tsukuba, Japan)</string>
+    <string name="label_vpngate_notice_body">Free volunteer-operated OpenVPN relays for academic &amp; public use. Relay availability may vary and volunteer operators may retain connection logs.</string>
+    <string name="label_servers_loading">Discovering live public OpenVPN relays…</string>
+    <string name="label_servers_empty">No reachable VPN Gate relays found. Tap Refresh Relays to retry.</string>
 
     <!-- Settings -->
     <string name="title_settings">Settings</string>
     <string name="section_connection">TUNNEL &amp; AUTOMATION</string>
     <string name="setting_auto_connect">Auto Connect</string>
-    <string name="setting_auto_connect_desc">Automatically select best server and connect when ready</string>
+    <string name="setting_auto_connect_desc">Automatically select best relay and connect when ready</string>
     <string name="setting_auto_reconnect">Auto Reconnect</string>
-    <string name="setting_auto_reconnect_desc">Switch servers and recover tunnel automatically on drops</string>
+    <string name="setting_auto_reconnect_desc">Switch relays and recover tunnel automatically on drops</string>
     <string name="setting_launch_connect">Start VPN on App Launch</string>
     <string name="setting_launch_connect_desc">Initiate OpenVPN connection immediately at startup</string>
     <string name="setting_notifications">Connection Notifications</string>
@@ -69,12 +79,15 @@
 
     <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
     <string name="setting_dark_theme">Dark Gaming Theme</string>
-    <string name="setting_dark_theme_desc">Black obsidian &amp; neon purple Angkor Wat aesthetic</string>
+    <string name="setting_dark_theme_desc">Black obsidian &amp; neon blue Minecraft Angkor Wat aesthetic</string>
     <string name="setting_language">Language</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
+    <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
 
-    <string name="section_legal">INFORMATION</string>
+    <string name="section_legal">INFORMATION &amp; SUPPORT</string>
+    <string name="setting_telegram">Official Telegram Support</string>
+    <string name="setting_telegram_desc">Community help, updates &amp; troubleshooting</string>
     <string name="setting_about">About Angkor VPN</string>
     <string name="setting_privacy">Privacy Policy</string>
 
@@ -87,23 +100,23 @@
     <string name="label_total_upload">Total Uploaded</string>
     <string name="btn_official_telegram">Official Telegram Support</string>
     <string name="btn_about_developer">About Developer</string>
-    <string name="developer_summary">Built for fast, encrypted OpenVPN tunneling with Angkor Wat cyber-temple design.</string>
+    <string name="developer_summary">Built with voxel Angkor Wat neon-blue design, powered by real Android VpnService OpenVPN tunneling and live VPN Gate public relays.</string>
 
     <!-- Dialogs & Messages -->
     <string name="btn_close">Close</string>
     <string name="action_cancel_dialog">Cancel</string>
     <string name="msg_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
     <string name="msg_notif_permission_denied">Notification permission denied. Tunnel will run without status alerts.</string>
-    <string name="msg_no_available_server">Server unavailable. No authorized VPN gateway is currently reachable.</string>
+    <string name="msg_no_available_server">Server unavailable. No public VPN relay is currently reachable.</string>
     <string name="err_no_internet">No internet connection. Check your Wi-Fi or mobile data.</string>
-    <string name="err_server_unavailable">Server unavailable. No authorized VPN gateway is currently reachable.</string>
+    <string name="err_server_unavailable">Server unavailable. No public VPN relay is currently reachable.</string>
     <string name="err_invalid_config">Invalid VPN configuration. Could not load a valid OpenVPN profile.</string>
-    <string name="err_auth_failed">Authentication failed. Gateway credentials were rejected or missing.</string>
+    <string name="err_auth_failed">Authentication failed. Relay credentials were rejected or missing.</string>
     <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
-    <string name="err_connection_timeout">Connection timeout. The VPN gateway did not respond in time.</string>
+    <string name="err_connection_timeout">Connection timeout. The VPN relay did not respond in time.</string>
     <string name="err_service_init_failed">VPN service initialization failed. Please try again.</string>
-    <string name="about_text">Angkor VPN v%s\n\nOne-tap OpenVPN client powered by Android VpnService and OpenVPN native tunnel core.\n\nPackage: com.angkor.beta</string>
-    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Zero traffic logging: your OpenVPN packets are encrypted directly between your device and authorized Angkor VPN gateways.\n• Server profiles and session credentials are protected locally in private app storage.\n• Network state and notification permissions are used solely to maintain tunnel stability and foreground VPN status.</string>
+    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
+    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and temporary relay configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>
 
     <!-- Content Descriptions -->

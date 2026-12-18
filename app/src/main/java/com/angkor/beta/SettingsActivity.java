@@ -1,7 +1,9 @@
 package com.angkor.beta;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -22,7 +24,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
  * Settings screen covering Auto Connect, Auto Reconnect, Launch VPN, Notifications,
- * Dark Theme, English/Khmer language, About, and Privacy Policy.
+ * Dark Theme, English/Khmer/Vietnamese language switching, About, Privacy Policy,
+ * and Official Telegram Support.
  */
 public class SettingsActivity extends AppCompatActivity {
 
@@ -88,8 +91,8 @@ public class SettingsActivity extends AppCompatActivity {
         switchNotifications.setChecked(prefsManager.areNotificationsEnabled());
         switchDarkTheme.setChecked(prefsManager.isDarkThemeEnabled());
 
-        boolean isKhmer = "km".equalsIgnoreCase(prefsManager.getLanguageCode());
-        tvCurrentLanguage.setText(isKhmer ? R.string.lang_khmer : R.string.lang_english);
+        String currentLang = LanguageManager.getSelectedLanguage(this);
+        tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(currentLang));
     }
 
     private void setupListeners() {
@@ -137,21 +140,36 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.row_about).setOnClickListener(v -> showAboutDialog());
         findViewById(R.id.row_privacy).setOnClickListener(v -> showPrivacyDialog());
+        findViewById(R.id.row_telegram_settings).setOnClickListener(v -> openTelegramSupport());
     }
 
     private void showLanguageDialog() {
-        String[] labels = new String[]{
-                getString(R.string.lang_english),
-                getString(R.string.lang_khmer)
+        final String[] codes = new String[]{
+                LanguageManager.LANG_EN,
+                LanguageManager.LANG_KM,
+                LanguageManager.LANG_VI
         };
-        int checked = "km".equalsIgnoreCase(prefsManager.getLanguageCode()) ? 1 : 0;
+        final String[] labels = new String[]{
+                getString(R.string.lang_english),
+                getString(R.string.lang_khmer),
+                getString(R.string.lang_vietnamese)
+        };
+
+        String currentLang = LanguageManager.getSelectedLanguage(this);
+        int checked = 0;
+        for (int i = 0; i < codes.length; i++) {
+            if (codes[i].equalsIgnoreCase(currentLang)) {
+                checked = i;
+                break;
+            }
+        }
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.setting_language)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    String langCode = which == 1 ? "km" : "en";
-                    prefsManager.setLanguageCode(langCode);
-                    AngkorVpnApplication.applyLanguage(langCode);
+                    String selectedCode = codes[which];
+                    LanguageManager.setLanguage(this, selectedCode);
+                    tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(selectedCode));
                     dialog.dismiss();
                 })
                 .setNegativeButton(R.string.action_cancel_dialog, null)
@@ -172,5 +190,13 @@ public class SettingsActivity extends AppCompatActivity {
                 .setMessage(R.string.privacy_text)
                 .setPositiveButton(R.string.btn_close, null)
                 .show();
+    }
+
+    private void openTelegramSupport() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.telegram_url)));
+            startActivity(intent);
+        } catch (Exception ignored) {
+        }
     }
 }

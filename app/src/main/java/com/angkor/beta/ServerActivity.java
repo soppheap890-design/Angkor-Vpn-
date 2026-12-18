@@ -2,6 +2,8 @@ package com.angkor.beta;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -12,15 +14,21 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.List;
+
 /**
- * Server selection screen displaying preconfigured Angkor nodes, availability,
- * measured latency (ms), and automatic best server selection.
+ * Server selection screen displaying live VPN Gate public OpenVPN relays,
+ * country flags, hostnames, measured latency (ms), reported speed, availability,
+ * and automatic best server selection.
  */
 public class ServerActivity extends AppCompatActivity implements ServerAdapter.OnServerActionListener {
 
-    private ServerManager serverManager;
+    private FreeServerManager freeServerManager;
     private OpenVpnManager openVpnManager;
     private ServerAdapter adapter;
+    private View layoutStatus;
+    private ProgressBar progressBar;
+    private TextView tvStatusMsg;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,10 +36,11 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_server);
 
-        serverManager = ServerManager.getInstance(this);
+        freeServerManager = FreeServerManager.getInstance(this);
         openVpnManager = OpenVpnManager.getInstance(this);
 
         applyInsets();
+        bindStatusViews();
         setupRecycler();
         setupActions();
     }
@@ -40,7 +49,7 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
     protected void onResume() {
         super.onResume();
         refreshList();
-        serverManager.refreshServersAndPingsAsync(servers -> refreshList());
+        triggerDiscovery(false);
     }
 
     private void applyInsets() {
@@ -57,6 +66,12 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
         });
     }
 
+    private void bindStatusViews() {
+        layoutStatus = findViewById(R.id.layout_servers_status);
+        progressBar = findViewById(R.id.pb_servers_loading);
+        tvStatusMsg = findViewById(R.id.tv_servers_status_msg);
+    }
+
     private void setupRecycler() {
         RecyclerView recycler = findViewById(R.id.recycler_servers);
         recycler.setLayoutManager(new LinearLayoutManager(this));
@@ -69,13 +84,13 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
 
         View.OnClickListener refreshClick = v -> {
             Toast.makeText(this, R.string.btn_refresh_nodes, Toast.LENGTH_SHORT).show();
-            serverManager.refreshServersAndPingsAsync(servers -> refreshList());
+            triggerDiscovery(true);
         };
         findViewById(R.id.btn_refresh_pings).setOnClickListener(refreshClick);
         findViewById(R.id.btn_refresh_nodes_action).setOnClickListener(refreshClick);
 
         findViewById(R.id.btn_auto_best_server).setOnClickListener(v -> {
-            VpnServer best = serverManager.selectBestAvailableServer();
+            VpnServer best = freeServerManager.selectBestAvailableServer();
             if (best == null || !best.hasConfig()) {
                 Toast.makeText(this, R.string.msg_no_available_server, Toast.LENGTH_LONG).show();
                 return;
@@ -85,12 +100,30 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
         });
     }
 
+    private void triggerDiscovery(boolean forceNetworkFetch) {
+        layoutStatus.setVisibility(View.VISIBLE);
+        progressBar.setVisibility(View.VISIBLE);
+        tvStatusMsg.setText(R.string.label_servers_loading);
+
+        freeServerManager.refreshServersAsync(forceNetworkFetch, servers -> {
+            refreshList();
+            if (servers == null || servers.isEmpty()) {
+                layoutStatus.setVisibility(View.VISIBLE);
+                progressBar.setVisibility(View.GONE);
+                tvStatusMsg.setText(R.string.label_servers_empty);
+            } else {
+                layoutStatus.setVisibility(View.GONE);
+            }
+        });
+    }
+
     private void refreshList() {
-        VpnServer selected = serverManager.getSelectedServer();
+        List<VpnServer> currentList = freeServerManager.getAllServers();
+        VpnServer selected = freeServerManager.getSelectedServer();
         String selectedId = selected != null ? selected.getId() : null;
         boolean connected = openVpnManager.getCurrentState() == OpenVpnManager.VpnState.CONNECTED;
         adapter.submitList(
-                serverManager.getAllServers(),
+                currentList,
                 selectedId,
                 openVpnManager.getActiveServerId(),
                 connected
@@ -103,7 +136,7 @@ public class ServerActivity extends AppCompatActivity implements ServerAdapter.O
     }
 
     private void switchOrSelectServer(VpnServer server) {
-        serverManager.selectServer(server.getId());
+        freeServerManager.selectServer(server.getId());
         if (server.hasConfig()
                 && openVpnManager.isConnectedOrConnecting()
                 && !server.getId().equals(openVpnManager.getActiveServerId())

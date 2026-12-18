@@ -32,7 +32,7 @@ public class AngkorVpnApplication extends Application {
         if (isMainProcess()) {
             PreferencesManager prefs = PreferencesManager.getInstance(this);
             applyTheme(prefs.isDarkThemeEnabled());
-            applyLanguage(prefs.getLanguageCode());
+            LanguageManager.initOnAppStart(this);
             OpenVpnManager.getInstance(this);
             AutoConnectManager.getInstance(this);
         }
@@ -101,7 +101,6 @@ public class AngkorVpnApplication extends Application {
     }
 
     public static void applyLanguage(String languageCode) {
-        String tag = "km".equalsIgnoreCase(languageCode) ? "km" : "en";
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
+        LanguageManager.applyLocale(languageCode);
     }
 }

@@ -2,6 +2,10 @@ package com.angkor.beta;
 
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -10,7 +14,7 @@ public class AngkorVpnUnitTest {
 
     @Test
     public void testOvpnDirectiveParsing() {
-        VpnServer server = new VpnServer("kh_01", "ANGKOR KHMER 01", "KH", "Phnom Penh");
+        VpnServer server = new VpnServer("vg_01", "Japan • public-vpn-101", "JP", "Japan");
         server.setOvpnConfig("client\ndev tun\nproto udp\nremote vpn.example.net 1194\nauth-user-pass\n");
         assertTrue(server.hasConfig());
         assertEquals("vpn.example.net", server.getRemoteHost());
@@ -20,7 +24,7 @@ public class AngkorVpnUnitTest {
 
     @Test
     public void testMissingConfigServerIsNotReady() {
-        VpnServer server = new VpnServer("sg_01", "ANGKOR SINGAPORE 01", "SG", "Singapore");
+        VpnServer server = new VpnServer("sg_01", "Singapore • sg-relay", "SG", "Singapore");
         assertFalse(server.hasConfig());
         assertFalse(server.isAvailable());
     }
@@ -31,6 +35,56 @@ public class AngkorVpnUnitTest {
         assertEquals("1.5 KB/s", ConnectionMonitor.formatSpeed(1536));
         assertEquals("01:01:05", ConnectionMonitor.formatDuration(3665));
         assertEquals("2.0 MB", ConnectionMonitor.formatBytes(2L * 1024L * 1024L));
+    }
+
+    @Test
+    public void testSpeedMbpsFormatting() {
+        assertEquals("-- Mbps", VpnServer.formatSpeedMbps(0L));
+        assertEquals("500 Kbps", VpnServer.formatSpeedMbps(500_000L));
+        assertEquals("85.4 Mbps", VpnServer.formatSpeedMbps(85_400_000L));
+    }
+
+    @Test
+    public void testVpnGateCsvParsingAndFiltering() {
+        String validOvpn = "client\ndev tun\nproto tcp\nremote 203.0.113.10 443\nauth-user-pass\n";
+        String validB64 = Base64.getEncoder().encodeToString(validOvpn.getBytes(StandardCharsets.UTF_8));
+        String noRemoteOvpn = "client\ndev tun\n";
+        String noRemoteB64 = Base64.getEncoder().encodeToString(noRemoteOvpn.getBytes(StandardCharsets.UTF_8));
+
+        String csv = "*vpn_servers\n"
+                + "#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\n"
+                + "public-vpn-bad,203.0.113.20,999999,15,50000000,Japan,JP,10,1000,50,10000,2weeks,Vol,,\n"
+                + "public-vpn-noremote,203.0.113.30,888888,20,40000000,Japan,JP,10,1000,50,10000,2weeks,Vol,," + noRemoteB64 + "\n"
+                + "public-vpn-jp,203.0.113.10,1500000,28,85400000,Japan,JP,120,360000,5000,900000,2weeks,TsukubaRelay,, " + validB64 + "\n"
+                + "*\n";
+
+        List<VpnServer> relays = FreeServerManager.parseVpnGateCsv(csv);
+        assertEquals(1, relays.size());
+
+        VpnServer relay = relays.get(0);
+        assertEquals("JP", relay.getCountryCode());
+        assertEquals("Japan", relay.getCountryName());
+        assertEquals("public-vpn-jp", relay.getHostname());
+        assertEquals("203.0.113.10", relay.getRemoteHost());
+        assertEquals(443, relay.getRemotePort());
+        assertEquals(28, relay.getLatencyMs());
+        assertEquals(85_400_000L, relay.getReportedSpeedBps());
+        assertTrue(relay.isPublicRelay());
+        assertTrue(relay.isRequiresAuth());
+        assertEquals("vpn", relay.getUsername());
+        assertEquals("vpn", relay.getPassword());
+    }
+
+    @Test
+    public void testLanguageResolution() {
+        assertEquals("km", LanguageManager.resolveLocaleTag("km"));
+        assertEquals("km", LanguageManager.resolveLocaleTag("km_KH"));
+        assertEquals("vi", LanguageManager.resolveLocaleTag("vi"));
+        assertEquals("vi", LanguageManager.resolveLocaleTag("vi-VN"));
+        assertEquals("en", LanguageManager.resolveLocaleTag("en"));
+        assertEquals("en", LanguageManager.resolveLocaleTag("fr"));
+        assertEquals("en", LanguageManager.resolveLocaleTag(null));
+        assertEquals("en", LanguageManager.resolveLocaleTag(""));
     }
 
     @Test

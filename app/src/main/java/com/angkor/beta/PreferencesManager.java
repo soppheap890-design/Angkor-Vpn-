@@ -79,8 +79,12 @@ public final class PreferencesManager {
         prefs.edit().putBoolean(KEY_DARK_THEME, enabled).apply();
     }
 
+    public boolean hasSavedLanguage() {
+        return prefs.contains(KEY_LANGUAGE);
+    }
+
     public String getLanguageCode() {
-        return prefs.getString(KEY_LANGUAGE, "en");
+        return prefs.getString(KEY_LANGUAGE, LanguageManager.LANG_EN);
     }
 
     public void setLanguageCode(String code) {
@@ -88,11 +92,11 @@ public final class PreferencesManager {
     }
 
     public String getSelectedServerId() {
-        return prefs.getString(KEY_SELECTED_SERVER_ID, ServerManager.SERVER_KH_01);
+        return prefs.getString(KEY_SELECTED_SERVER_ID, "");
     }
 
     public void setSelectedServerId(String serverId) {
-        prefs.edit().putString(KEY_SELECTED_SERVER_ID, serverId).apply();
+        prefs.edit().putString(KEY_SELECTED_SERVER_ID, serverId == null ? "" : serverId).apply();
     }
 
     public String getServerApiUrl() {

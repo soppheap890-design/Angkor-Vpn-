@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity implements
         ConnectionMonitor.TelemetryListener {
 
     private PreferencesManager prefsManager;
-    private ServerManager serverManager;
+    private FreeServerManager freeServerManager;
     private OpenVpnManager openVpnManager;
     private AutoConnectManager autoConnectManager;
     private ConnectionMonitor connectionMonitor;
@@ -81,7 +81,7 @@ public class MainActivity extends AppCompatActivity implements
         setContentView(R.layout.activity_main);
 
         prefsManager = PreferencesManager.getInstance(this);
-        serverManager = ServerManager.getInstance(this);
+        freeServerManager = FreeServerManager.getInstance(this);
         openVpnManager = OpenVpnManager.getInstance(this);
         autoConnectManager = AutoConnectManager.getInstance(this);
         connectionMonitor = ConnectionMonitor.getInstance(this);
@@ -98,7 +98,7 @@ public class MainActivity extends AppCompatActivity implements
         connectionMonitor.addListener(this);
         refreshServerSummary();
         refreshAutoConnectSwitch();
-        serverManager.refreshServersAndPingsAsync(servers -> {
+        freeServerManager.refreshServersAsync(false, servers -> {
             refreshServerSummary();
             if (!launchAutoConnectAttempted) {
                 launchAutoConnectAttempted = true;
@@ -239,13 +239,13 @@ public class MainActivity extends AppCompatActivity implements
             openVpnManager.markNoInternet();
             return;
         }
-        VpnServer current = serverManager.getSelectedServer();
+        VpnServer current = freeServerManager.getSelectedServer();
         if (current != null && current.hasConfig() && current.isAvailable()) {
             openVpnManager.connect(current);
             return;
         }
         openVpnManager.markConnecting(getString(R.string.status_desc_connecting));
-        serverManager.ensureConfigurationsReadyAsync(new ServerManager.ReadyCallback() {
+        freeServerManager.ensureConfigurationsReadyAsync(new FreeServerManager.ReadyCallback() {
             @Override
             public void onReady(VpnServer bestOrSelected) {
                 refreshServerSummary();
@@ -263,21 +263,22 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void refreshServerSummary() {
-        VpnServer server = serverManager.getSelectedServer();
+        VpnServer server = freeServerManager.getSelectedServer();
         if (server == null) {
+            ivSelectedFlag.setImageResource(R.drawable.ic_flag_custom);
             tvCurrentServerName.setText(R.string.no_server_selected);
-            tvCurrentServerMeta.setText("");
+            tvCurrentServerMeta.setText(R.string.server_meta_auto_best);
+            tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
             return;
         }
         ivSelectedFlag.setImageResource(server.getFlagDrawableRes());
-        tvCurrentServerName.setText(server.getName());
-        if (server.getLatencyMs() > 0) {
-            tvCurrentServerMeta.setText(server.getRegion() + " • " + getString(R.string.latency_format, server.getLatencyMs()));
-            tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
-        } else {
-            tvCurrentServerMeta.setText(server.getRegion());
-            tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
-        }
+        tvCurrentServerName.setText(server.getDisplayCountry());
+        String pingLabel = server.getLatencyMs() > 0
+                ? getString(R.string.latency_format, server.getLatencyMs())
+                : getString(R.string.latency_na);
+        String speedLabel = VpnServer.formatSpeedMbps(server.getReportedSpeedBps());
+        tvCurrentServerMeta.setText(server.getDisplayHostname() + " • " + pingLabel + " • " + speedLabel);
+        tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
     }
 
     private void refreshAutoConnectSwitch() {
@@ -310,32 +311,32 @@ public class MainActivity extends AppCompatActivity implements
 
             case CONNECTING:
                 tvConnectionStatus.setText(R.string.status_connecting);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 tvStatusDetail.setText(R.string.status_desc_connecting);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 break;
 
             case AUTHENTICATING:
                 tvConnectionStatus.setText(R.string.status_authenticating);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 tvStatusDetail.setText(R.string.status_desc_authenticating);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 break;
 
             case RECONNECTING:
                 tvConnectionStatus.setText(R.string.status_reconnecting);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 tvStatusDetail.setText(R.string.status_desc_reconnecting);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_purple));
+                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
                 refreshServerSummary();
                 break;
 

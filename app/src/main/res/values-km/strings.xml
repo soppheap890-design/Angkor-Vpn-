@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">ផ្លូវរូងសុវត្ថិភាពអង្គរ</string>
+    <string name="brand_subtitle">ម៉ាញក្រាហ្វ • ប្រាសាទសុវត្ថិភាព</string>
 
     <!-- Status -->
     <string name="status_disconnected">បានផ្តាច់</string>
@@ -13,7 +13,7 @@
     <string name="status_auth_failed">ការផ្ទៀងផ្ទាត់បរាជ័យ</string>
 
     <string name="status_desc_disconnected">ចុច CONNECT VPN ដើម្បីភ្ជាប់សុវត្ថិភាពភ្លាមៗ</string>
-    <string name="status_desc_connecting">កំពុងទាញយកការកំណត់ និងភ្ជាប់ OpenVPN</string>
+    <string name="status_desc_connecting">កំពុងស្វែងរកម៉ាស៊ីនមេ និងភ្ជាប់ OpenVPN</string>
     <string name="status_desc_authenticating">កំពុងផ្ទៀងផ្ទាត់ការតភ្ជាប់សុវត្ថិភាព</string>
     <string name="status_desc_connected">ទិន្នន័យរបស់អ្នកត្រូវបានអ៊ិនគ្រីបតាមរយៈ OpenVPN</string>
     <string name="status_desc_reconnecting">កំពុងប្តូរទៅម៉ាស៊ីនមេល្អបំផុតដោយស្វ័យប្រវត្តិ</string>
@@ -37,18 +37,30 @@
     <string name="default_speed">0.0 KB/s</string>
     <string name="default_timer">00:00:00</string>
     <string name="no_server_selected">ម៉ាស៊ីនមេល្អបំផុត</string>
+    <string name="server_meta_auto_best">ជ្រើសម៉ាស៊ីនមេ VPN Gate ល្អបំផុតស្វ័យប្រវត្តិ</string>
 
     <!-- Server Selection -->
     <string name="title_servers">ជ្រើសរើសម៉ាស៊ីនមេ</string>
-    <string name="subtitle_servers">ម៉ាស៊ីនមេ Angkor VPN ដែលបានកំណត់រួចជាស្រេចជាមួយការប្តូរស្វ័យប្រវត្តិ</string>
+    <string name="subtitle_servers">ម៉ាស៊ីនមេសាធារណៈ VPN Gate ជាមួយការប្តូរស្វ័យប្រវត្តិ</string>
     <string name="btn_auto_best">ជ្រើសម៉ាស៊ីនមេល្អបំផុត</string>
     <string name="btn_refresh_nodes">ពិនិត្យម៉ាស៊ីនមេ</string>
     <string name="btn_select_server">ជ្រើសរើស</string>
     <string name="btn_selected_server">បានជ្រើស</string>
     <string name="server_status_ready">អនឡាញ • រួចរាល់</string>
     <string name="server_status_active">បានភ្ជាប់</string>
-    <string name="server_status_standby">រៀបចំដោយស្វ័យប្រវត្តិ</string>
+    <string name="server_status_standby">កំពុងពិនិត្យ Ping</string>
     <string name="server_status_unreachable">មិនអាចភ្ជាប់បាន</string>
+    <string name="latency_format">%d ms</string>
+    <string name="latency_na">-- ms</string>
+    <string name="server_speed_mbps_format">%.1f Mbps</string>
+    <string name="server_speed_kbps_format">%d Kbps</string>
+    <string name="server_speed_na">-- Mbps</string>
+    <string name="server_country_host_format">%1$s (%2$s) • %3$s</string>
+    <string name="server_ping_speed_format">Ping៖ %1$s • ល្បឿន៖ %2$s</string>
+    <string name="label_vpngate_notice_title">បណ្តាញ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)</string>
+    <string name="label_vpngate_notice_body">ម៉ាស៊ីនមេ OpenVPN សាធារណៈឥតគិតថ្លៃពីអ្នកស្ម័គ្រចិត្ត។ ភាពអាចប្រើបានអាចប្រែប្រួល ហើយអ្នកដំណើរការអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។</string>
+    <string name="label_servers_loading">កំពុងស្វែងរកម៉ាស៊ីនមេ OpenVPN សាធារណៈ…</string>
+    <string name="label_servers_empty">រកមិនឃើញម៉ាស៊ីនមេ VPN Gate ដែលអាចភ្ជាប់បានទេ។ ចុចពិនិត្យម៉ាស៊ីនមេម្តងទៀត។</string>
 
     <!-- Settings -->
     <string name="title_settings">ការកំណត់</string>
@@ -67,10 +79,15 @@
 
     <string name="section_appearance">រូបរាង និងភាសា</string>
     <string name="setting_dark_theme">រចនាប័ទ្មងងឹត</string>
-    <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ស្វាយភ្លឺ</string>
+    <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ខៀវភ្លឺរចនាប័ទ្ម Minecraft អង្គរវត្ត</string>
     <string name="setting_language">ភាសា</string>
+    <string name="lang_english">English</string>
+    <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
+    <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
 
-    <string name="section_legal">ព័ត៌មាន</string>
+    <string name="section_legal">ព័ត៌មាន និងជំនួយ</string>
+    <string name="setting_telegram">ជំនួយផ្លូវការតាម Telegram</string>
+    <string name="setting_telegram_desc">ជំនួយសហគមន៍ បច្ចុប្បន្នភាព និងដោះស្រាយបញ្ហា</string>
     <string name="setting_about">អំពី Angkor VPN</string>
     <string name="setting_privacy">គោលការណ៍ឯកជនភាព</string>
 
@@ -83,8 +100,9 @@
     <string name="label_total_upload">បញ្ជូនឡើងសរុប</string>
     <string name="btn_official_telegram">ជំនួយផ្លូវការតាម Telegram</string>
     <string name="btn_about_developer">អំពីអ្នកអភិវឌ្ឍន៍</string>
-    <string name="developer_summary">បង្កើតឡើងសម្រាប់ការភ្ជាប់ OpenVPN លឿន និងសុវត្ថិភាពជាមួយរចនាប័ទ្មប្រាសាទអង្គរវត្ត។</string>
+    <string name="developer_summary">បង្កើតឡើងជាមួយរចនាប័ទ្ម Minecraft ប្រាសាទអង្គរវត្តពណ៌ខៀវភ្លឺ គាំទ្រ OpenVPN ពិតប្រាកដ និងម៉ាស៊ីនមេ VPN Gate សាធារណៈ។</string>
 
+    <!-- Dialogs & Messages -->
     <string name="btn_close">បិទ</string>
     <string name="action_cancel_dialog">បោះបង់</string>
     <string name="msg_vpn_permission_denied">ត្រូវការការអនុញ្ញាត VPN ដើម្បីចាប់ផ្តើមការតភ្ជាប់។</string>
@@ -97,4 +115,15 @@
     <string name="err_vpn_permission_denied">ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ។</string>
     <string name="err_connection_timeout">ការតភ្ជាប់អស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
     <string name="err_service_init_failed">ការចាប់ផ្តើមសេវាកម្ម VPN បរាជ័យ។</string>
+    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ដោយប្រើ Android VpnService និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
+    <string name="privacy_text">គោលការណ៍ឯកជនភាព Angkor VPN\n\n• ការអ៊ិនគ្រីប៖ ចរាចរណ៍ OpenVPN ត្រូវបានអ៊ិនគ្រីបរវាងឧបករណ៍ និងម៉ាស៊ីនមេ។\n• ម៉ាស៊ីនមេសាធារណៈ៖ ម៉ាស៊ីនមេឥតគិតថ្លៃពី VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន) ត្រូវបានដំណើរការដោយអ្នកស្ម័គ្រចិត្ត ដែលអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។\n• ការផ្ទុកក្នុងឧបករណ៍៖ ការកំណត់ និងស្ថិតិត្រូវបានរក្សាទុកជាឯកជនលើឧបករណ៍របស់អ្នក។</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_angkor_logo">ឡូហ្គោ Angkor VPN</string>
+    <string name="cd_connect_button">ភ្ជាប់ ឬផ្តាច់ VPN</string>
+    <string name="cd_settings">បើកការកំណត់</string>
+    <string name="cd_profile">បើកប្រវត្តិរូប</string>
+    <string name="cd_telegram">បើកជំនួយ Telegram</string>
+    <string name="cd_back">ត្រឡប់ក្រោយ</string>
+    <string name="cd_server_flag">ទង់ជាតិម៉ាស៊ីនមេ</string>
 </resources>

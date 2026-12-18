@@ -11,16 +11,16 @@ import androidx.annotation.Nullable;
 import java.util.Random;
 
 /**
- * Renders subtle floating neon purple particles over the 3D Angkor Wat backdrop.
+ * Renders subtle floating neon blue voxel particles over the 3D Minecraft Angkor Wat backdrop.
  */
 public class NeonParticleView extends View {
 
-    private static final int PARTICLE_COUNT = 26;
+    private static final int PARTICLE_COUNT = 28;
 
     private static final class Particle {
         float xNorm;
         float yNorm;
-        float radiusDp;
+        float sizeDp;
         float speedNorm;
         float driftPhase;
         int alpha;
@@ -54,10 +54,10 @@ public class NeonParticleView extends View {
             Particle p = new Particle();
             p.xNorm = random.nextFloat();
             p.yNorm = random.nextFloat();
-            p.radiusDp = 1.2f + random.nextFloat() * 2.4f;
-            p.speedNorm = 0.014f + random.nextFloat() * 0.030f;
+            p.sizeDp = 1.6f + random.nextFloat() * 2.6f;
+            p.speedNorm = 0.014f + random.nextFloat() * 0.028f;
             p.driftPhase = random.nextFloat() * 6.283f;
-            p.alpha = 55 + random.nextInt(125);
+            p.alpha = 60 + random.nextInt(130);
             p.bright = random.nextBoolean();
             particles[i] = p;
         }
@@ -99,17 +99,17 @@ public class NeonParticleView extends View {
                 p.yNorm = 1.05f;
                 p.xNorm = random.nextFloat();
             }
-            float sway = (float) Math.sin(globalTime * 0.8f + p.driftPhase) * 0.015f;
+            float sway = (float) Math.sin(globalTime * 0.75f + p.driftPhase) * 0.014f;
             float cx = (p.xNorm + sway) * w;
             float cy = p.yNorm * h;
-            float r = p.radiusDp * density;
+            float half = p.sizeDp * density * 0.5f;
 
-            paint.setColor(p.bright ? 0xFFC084FC : 0xFFA855F7);
+            paint.setColor(p.bright ? 0xFF38BDF8 : 0xFF168BFF);
             paint.setAlpha(p.alpha / 3);
-            canvas.drawCircle(cx, cy, r * 2.4f, paint);
+            canvas.drawCircle(cx, cy, half * 3.0f, paint);
 
             paint.setAlpha(p.alpha);
-            canvas.drawCircle(cx, cy, r, paint);
+            canvas.drawRect(cx - half, cy - half, cx + half, cy + half, paint);
         }
 
         if (animating) {

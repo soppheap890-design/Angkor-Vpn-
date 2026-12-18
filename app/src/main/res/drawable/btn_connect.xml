@@ -7,8 +7,8 @@
                 <shape android:shape="oval">
                     <gradient
                         android:angle="135"
-                        android:endColor="#FF15803D"
                         android:centerColor="#FF22C55E"
+                        android:endColor="#FF15803D"
                         android:startColor="#FF4ADE80"
                         android:type="linear" />
                     <stroke
@@ -20,26 +20,26 @@
                 <shape android:shape="oval">
                     <gradient
                         android:angle="135"
-                        android:endColor="#FF581C87"
-                        android:centerColor="#FF9333EA"
-                        android:startColor="#FFC084FC"
+                        android:centerColor="#FF168BFF"
+                        android:endColor="#FF1D4ED8"
+                        android:startColor="#FF38BDF8"
                         android:type="linear" />
                     <stroke
                         android:width="2.5dp"
-                        android:color="#FFE9D5FF" />
+                        android:color="#FFBAE6FD" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="oval">
                     <gradient
                         android:angle="135"
-                        android:endColor="#FF1A0D33"
-                        android:centerColor="#FF3B136B"
-                        android:startColor="#FF7E22CE"
+                        android:centerColor="#FF14357A"
+                        android:endColor="#FF091632"
+                        android:startColor="#FF168BFF"
                         android:type="linear" />
                     <stroke
                         android:width="2dp"
-                        android:color="@color/angkor_neon_purple" />
+                        android:color="@color/angkor_neon_blue" />
                 </shape>
             </item>
         </selector>

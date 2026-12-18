@@ -4,7 +4,7 @@
     android:id="@+id/root_profile"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_angkor_3d">
+    android:background="@drawable/bg_minecraft_angkor">
 
     <com.angkor.beta.NeonParticleView
         android:layout_width="match_parent"
@@ -84,7 +84,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="@color/angkor_neon_purple"
+                    android:textColor="@color/angkor_neon_blue"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -146,7 +146,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
                         android:text="0"
-                        android:textColor="@color/angkor_neon_purple"
+                        android:textColor="@color/angkor_neon_blue"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -209,7 +209,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
                         android:text="0 B"
-                        android:textColor="@color/angkor_upload_magenta"
+                        android:textColor="@color/angkor_upload_blue"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -244,7 +244,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-black"
                     android:text="@string/btn_about_developer"
-                    android:textColor="@color/angkor_neon_purple"
+                    android:textColor="@color/angkor_neon_blue"
                     android:textSize="14sp" />
 
                 <TextView

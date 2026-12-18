@@ -4,7 +4,7 @@
     android:id="@+id/root_server"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_angkor_3d">
+    android:background="@drawable/bg_minecraft_angkor">
 
     <com.angkor.beta.NeonParticleView
         android:layout_width="match_parent"
@@ -66,7 +66,7 @@
                 android:contentDescription="@string/btn_refresh_nodes"
                 android:padding="12dp"
                 android:src="@drawable/ic_refresh"
-                app:tint="@color/angkor_neon_purple" />
+                app:tint="@color/angkor_neon_blue" />
         </LinearLayout>
 
         <!-- Action Controls -->
@@ -103,15 +103,86 @@
                 android:textSize="12sp"
                 app:backgroundTint="@null"
                 app:icon="@drawable/ic_refresh"
-                app:iconTint="@color/angkor_neon_purple"
+                app:iconTint="@color/angkor_neon_blue"
                 app:strokeWidth="0dp" />
+        </LinearLayout>
+
+        <!-- VPN Gate Public Relay Disclosure Card -->
+        <LinearLayout
+            android:id="@+id/card_vpngate_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_info"
+                app:tint="@color/angkor_neon_blue" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/label_vpngate_notice_title"
+                    android:textColor="@color/angkor_neon_blue"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/label_vpngate_notice_body"
+                    android:textColor="@color/angkor_text_secondary"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Loading & Empty State -->
+        <LinearLayout
+            android:id="@+id/layout_servers_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/pb_servers_loading"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:indeterminateTint="@color/angkor_neon_blue" />
+
+            <TextView
+                android:id="@+id/tv_servers_status_msg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/label_servers_loading"
+                android:textColor="@color/angkor_text_secondary"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_servers"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:layout_weight="1"
             android:clipToPadding="false"
             android:paddingBottom="12dp" />

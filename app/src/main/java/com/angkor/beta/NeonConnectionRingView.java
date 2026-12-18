@@ -11,7 +11,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 /**
- * Animated neon purple cyber-ring surrounding the main VPN power reactor button.
+ * Animated neon blue cyber-ring surrounding the main VPN power reactor button.
  */
 public class NeonConnectionRingView extends View {
 
@@ -53,7 +53,7 @@ public class NeonConnectionRingView extends View {
 
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(3f * density);
-        trackPaint.setColor(0x33A855F7);
+        trackPaint.setColor(0x33168BFF);
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -61,7 +61,7 @@ public class NeonConnectionRingView extends View {
 
         innerRingPaint.setStyle(Paint.Style.STROKE);
         innerRingPaint.setStrokeWidth(1.5f * density);
-        innerRingPaint.setColor(0x55C084FC);
+        innerRingPaint.setColor(0x5538BDF8);
     }
 
     public void setVpnState(OpenVpnManager.VpnState state) {
@@ -76,12 +76,12 @@ public class NeonConnectionRingView extends View {
         float cy = h / 2f;
         connectingGradient = new SweepGradient(
                 cx, cy,
-                new int[]{0x00A855F7, 0xFFA855F7, 0xFFC084FC, 0xFFFFFFFF, 0x00A855F7},
+                new int[]{0x00168BFF, 0xFF168BFF, 0xFF38BDF8, 0xFFFFFFFF, 0x00168BFF},
                 new float[]{0f, 0.35f, 0.7f, 0.9f, 1f}
         );
         connectedGradient = new SweepGradient(
                 cx, cy,
-                new int[]{0xFF22C55E, 0xFFC084FC, 0xFF4ADE80, 0xFFA855F7, 0xFF22C55E},
+                new int[]{0xFF22C55E, 0xFF38BDF8, 0xFF4ADE80, 0xFF168BFF, 0xFF22C55E},
                 null
         );
     }
@@ -133,7 +133,6 @@ public class NeonConnectionRingView extends View {
 
         arcBounds.set(cx - radius, cy - radius, cx + radius, cy + radius);
 
-        // Ambient glow halo
         if (connected) {
             outerGlowPaint.setColor(0xFF22C55E);
             outerGlowPaint.setAlpha((int) (26 + pulse * 36));
@@ -141,20 +140,18 @@ public class NeonConnectionRingView extends View {
             outerGlowPaint.setColor(0xFFEF4444);
             outerGlowPaint.setAlpha((int) (24 + pulse * 30));
         } else if (activeSpinner) {
-            outerGlowPaint.setColor(0xFFC084FC);
+            outerGlowPaint.setColor(0xFF38BDF8);
             outerGlowPaint.setAlpha((int) (36 + pulse * 48));
         } else {
-            outerGlowPaint.setColor(0xFFA855F7);
-            outerGlowPaint.setAlpha((int) (18 + pulse * 24));
+            outerGlowPaint.setColor(0xFF168BFF);
+            outerGlowPaint.setAlpha((int) (20 + pulse * 26));
         }
         canvas.drawCircle(cx, cy, radius, outerGlowPaint);
 
-        // Base ring track
-        trackPaint.setColor(connected ? 0x4422C55E : errorState ? 0x44EF4444 : 0x33C084FC);
+        trackPaint.setColor(connected ? 0x4422C55E : errorState ? 0x44EF4444 : 0x3338BDF8);
         canvas.drawCircle(cx, cy, radius, trackPaint);
         canvas.drawCircle(cx, cy, radius - 10f * density, innerRingPaint);
 
-        // Animated sweep arc
         canvas.save();
         canvas.rotate(angle, cx, cy);
         if (connected) {

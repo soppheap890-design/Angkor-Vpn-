@@ -4,7 +4,7 @@
     android:id="@+id/root_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_angkor_3d">
+    android:background="@drawable/bg_minecraft_angkor">
 
     <com.angkor.beta.NeonParticleView
         android:id="@+id/particle_view"
@@ -66,7 +66,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:letterSpacing="0.14"
                         android:text="@string/brand_subtitle"
-                        android:textColor="@color/angkor_neon_purple"
+                        android:textColor="@color/angkor_neon_blue"
                         android:textSize="10sp" />
                 </LinearLayout>
 
@@ -79,7 +79,7 @@
                     android:padding="12dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_telegram"
-                    app:tint="@color/angkor_neon_purple" />
+                    app:tint="@color/angkor_neon_blue" />
 
                 <ImageButton
                     android:id="@+id/btn_profile_top"
@@ -171,7 +171,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:text="@string/default_timer"
-                        android:textColor="@color/angkor_neon_purple"
+                        android:textColor="@color/angkor_neon_blue"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -368,7 +368,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/server_status_standby"
-                        android:textColor="@color/angkor_neon_purple"
+                        android:textColor="@color/angkor_neon_blue"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -380,7 +380,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:text="@string/label_change_server"
-                    android:textColor="@color/angkor_neon_purple"
+                    android:textColor="@color/angkor_neon_blue"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -402,7 +402,7 @@
                     android:layout_height="22dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_bolt"
-                    app:tint="@color/angkor_neon_purple" />
+                    app:tint="@color/angkor_neon_blue" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -434,7 +434,7 @@
                     android:minWidth="48dp"
                     android:minHeight="48dp"
                     app:thumbTint="@color/white"
-                    app:trackTint="@color/angkor_primary_purple" />
+                    app:trackTint="@color/angkor_primary" />
             </LinearLayout>
 
             <!-- Bottom Quick Actions: Server List & Telegram Support -->
@@ -457,7 +457,7 @@
                     android:textSize="12sp"
                     app:backgroundTint="@null"
                     app:icon="@drawable/ic_server"
-                    app:iconTint="@color/angkor_neon_purple"
+                    app:iconTint="@color/angkor_neon_blue"
                     app:strokeWidth="0dp" />
 
                 <com.google.android.material.button.MaterialButton
