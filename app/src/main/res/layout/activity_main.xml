@@ -437,7 +437,7 @@
                     app:trackTint="@color/angkor_primary" />
             </LinearLayout>
 
-            <!-- Bottom Quick Actions: Server List & Telegram Support -->
+            <!-- Bottom Quick Actions: Select Server, Import OVPN & Telegram Support -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -461,19 +461,34 @@
                     app:strokeWidth="0dp" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_telegram_home"
+                    android:id="@+id/btn_import_home"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="50dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_pill_button"
-                    android:text="@string/nav_telegram"
-                    android:textColor="@color/white"
+                    android:background="@drawable/bg_pill_outline"
+                    android:text="@string/nav_import_ovpn"
+                    android:textColor="@color/angkor_text_primary"
                     android:textSize="12sp"
                     app:backgroundTint="@null"
-                    app:icon="@drawable/ic_telegram"
-                    app:iconTint="@color/white" />
+                    app:icon="@drawable/ic_upload_file"
+                    app:iconTint="@color/angkor_neon_blue"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_telegram_home"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_pill_button"
+                android:text="@string/nav_telegram"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                app:backgroundTint="@null"
+                app:icon="@drawable/ic_telegram"
+                app:iconTint="@color/white" />
 
         </LinearLayout>
     </ScrollView>

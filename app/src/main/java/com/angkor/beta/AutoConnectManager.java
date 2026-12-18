@@ -71,6 +71,9 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         if (manualStop || openVpnManager.isManualDisconnectRequested()) {
             return false;
         }
+        if (failedServerId != null && failedServerId.startsWith("imp_")) {
+            return false;
+        }
         if (failoverCountInCycle >= MAX_FAILOVERS_PER_CYCLE) {
             Log.w(TAG, "Reached max failover attempts (" + MAX_FAILOVERS_PER_CYCLE + ") in cycle");
             return false;
@@ -106,7 +109,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
             autoReconnectPending = false;
             openVpnManager.markFailed(
                     OpenVpnManager.ErrorCategory.NO_AVAILABLE_SERVER,
-                    appContext.getString(R.string.err_no_available_server)
+                    appContext.getString(R.string.err_connection_lost)
             );
             return;
         }
@@ -125,6 +128,17 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
                     appContext.getString(R.string.err_vpn_permission_denied)
             );
             return;
+        }
+
+        if (PreferencesManager.MODE_IMPORTED.equals(prefsManager.getConnectionMode())) {
+            ImportedOvpnProfile imported = FileManager.getInstance(appContext).getSelectedImportedProfile();
+            if (imported != null && imported.isValid()) {
+                openVpnManager.markReconnecting(imported.getDisplayName());
+                if (!openVpnManager.connect(imported.toVpnServer())) {
+                    scheduleNextReconnect();
+                }
+                return;
+            }
         }
 
         final long token = freeServerManager.startNewTaskGeneration();
@@ -177,6 +191,12 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         manualStop = false;
         triedServersInCycle.clear();
         failoverCountInCycle = 0;
+        if (PreferencesManager.MODE_IMPORTED.equals(prefsManager.getConnectionMode())) {
+            ImportedOvpnProfile imported = FileManager.getInstance(appContext).getSelectedImportedProfile();
+            if (imported != null && imported.isValid()) {
+                return openVpnManager.connect(imported.toVpnServer());
+            }
+        }
         return openVpnManager.startOneTapConnection(false, new HashSet<>(triedServersInCycle));
     }
 

@@ -62,6 +62,8 @@ public final class OpenVpnManager implements
         NO_AVAILABLE_SERVER,
         SERVER_TIMEOUT,
         INVALID_CONFIG,
+        MISSING_CERTIFICATES,
+        STORAGE_UNAVAILABLE,
         AUTH_FAILED,
         TLS_HANDSHAKE_FAILED,
         VPN_PERMISSION_DENIED,
@@ -312,8 +314,14 @@ public final class OpenVpnManager implements
             return false;
         }
         if (!server.hasValidDnsDirectives() || !server.hasTlsDirectives() || !server.hasConfig()) {
-            freeServerManager.markServerUnavailable(server.getId());
-            markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
+            if (!server.isCustomImported()) {
+                freeServerManager.markServerUnavailable(server.getId());
+            }
+            if (!server.hasTlsDirectives()) {
+                markFailed(ErrorCategory.MISSING_CERTIFICATES, appContext.getString(R.string.err_missing_certificates));
+            } else {
+                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
+            }
             return false;
         }
         if (VpnService.prepare(appContext) != null) {
@@ -327,22 +335,33 @@ public final class OpenVpnManager implements
             parser.parseConfig(new StringReader(server.getOvpnConfig()));
             profile = parser.convertProfile();
             if (profile == null) {
-                freeServerManager.markServerUnavailable(server.getId());
-                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
+                if (!server.isCustomImported()) {
+                    freeServerManager.markServerUnavailable(server.getId());
+                }
+                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
                 return false;
             }
             VpnProfile.mDoUseOpenVPN3 = useOpenVpn3;
             int checkError = profile.checkProfile(appContext, useOpenVpn3);
             if (checkError != de.blinkt.openvpn.R.string.no_error_found) {
                 Log.e(TAG, "Profile validation error: " + appContext.getString(checkError));
-                freeServerManager.markServerUnavailable(server.getId());
-                markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
+                if (!server.isCustomImported()) {
+                    freeServerManager.markServerUnavailable(server.getId());
+                }
+                if (checkError == de.blinkt.openvpn.R.string.no_ca_cert_selected
+                        || checkError == de.blinkt.openvpn.R.string.no_keystore_cert_selected) {
+                    markFailed(ErrorCategory.MISSING_CERTIFICATES, appContext.getString(R.string.err_missing_certificates));
+                } else {
+                    markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
+                }
                 return false;
             }
         } catch (Exception e) {
             Log.e(TAG, "Invalid OpenVPN configuration", e);
-            freeServerManager.markServerUnavailable(server.getId());
-            markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_config));
+            if (!server.isCustomImported()) {
+                freeServerManager.markServerUnavailable(server.getId());
+            }
+            markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
             return false;
         }
 
@@ -704,7 +723,11 @@ public final class OpenVpnManager implements
             case NO_INTERNET:
                 return appContext.getString(R.string.err_no_internet);
             case INVALID_CONFIG:
-                return appContext.getString(R.string.err_invalid_config);
+                return appContext.getString(R.string.err_invalid_ovpn_file);
+            case MISSING_CERTIFICATES:
+                return appContext.getString(R.string.err_missing_certificates);
+            case STORAGE_UNAVAILABLE:
+                return appContext.getString(R.string.err_storage_unavailable);
             case AUTH_FAILED:
                 return appContext.getString(R.string.err_auth_failed);
             case TLS_HANDSHAKE_FAILED:
@@ -756,6 +779,12 @@ public final class OpenVpnManager implements
                 || lower.contains("timed out")
                 || lower.contains("inactivity")) {
             return ErrorCategory.SERVER_TIMEOUT;
+        }
+        if (lower.contains("no ca")
+                || lower.contains("missing certificate")
+                || lower.contains("cannot load certificate")
+                || lower.contains("cannot load private key")) {
+            return ErrorCategory.MISSING_CERTIFICATES;
         }
         if (lower.contains("options error")
                 || lower.contains("configparseerror")

@@ -148,5 +148,18 @@ public class AngkorVpnUnitTest {
                 OpenVpnManager.ErrorCategory.NO_AVAILABLE_SERVER,
                 OpenVpnManager.classifyEngineError("TCP: connect to gateway failed: Connection refused")
         );
+        assertEquals(
+                OpenVpnManager.ErrorCategory.MISSING_CERTIFICATES,
+                OpenVpnManager.classifyEngineError("Options error: Cannot load certificate file client.crt")
+        );
+    }
+
+    @Test
+    public void testOvpnExtensionAndBaseNameHelpers() {
+        assertTrue(FileManager.hasOvpnExtension("cambodia_gaming.ovpn"));
+        assertTrue(FileManager.hasOvpnExtension("OFFICE.OVPN"));
+        assertFalse(FileManager.hasOvpnExtension("notes.txt"));
+        assertFalse(FileManager.hasOvpnExtension(null));
+        assertEquals("cambodia_gaming", FileManager.stripOvpnExtension("cambodia_gaming.ovpn"));
     }
 }

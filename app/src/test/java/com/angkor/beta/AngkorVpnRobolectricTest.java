@@ -203,4 +203,59 @@ public class AngkorVpnRobolectricTest {
         assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
         assertEquals(OpenVpnManager.ErrorCategory.VPN_PERMISSION_DENIED, vpnManager.getLastErrorCategory());
     }
+
+    @Test
+    public void testImportFolderInitValidationRenameDeleteAndTempCleanup() throws Exception {
+        FileManager fm = FileManager.getInstance(context);
+        String folderDisplay = fm.initializeImportFolder();
+        assertEquals(FileManager.IMPORT_FOLDER_DISPLAY_PATH, folderDisplay);
+        assertTrue(fm.getInternalImportDir().exists());
+        assertTrue(PreferencesManager.getInstance(context).isImportFolderInitialized());
+
+        // Write valid .ovpn into internal import folder and verify scanning + validation
+        java.io.File sample = new java.io.File(fm.getInternalImportDir(), "kh_node.ovpn");
+        String validOvpn = "client\ndev tun\nproto tcp\nremote 203.0.113.80 443\n"
+                + "resolv-retry infinite\nnobind\nauth-user-pass\n"
+                + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n";
+        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(sample)) {
+            fos.write(validOvpn.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+
+        java.util.List<ImportedOvpnProfile> scanned = fm.scanImportedProfiles();
+        assertFalse(scanned.isEmpty());
+        ImportedOvpnProfile imported = scanned.get(0);
+        assertTrue(imported.isValid());
+        assertEquals(ImportedOvpnProfile.ValidationStatus.VALID, imported.getStatus());
+
+        // Verify rename and delete
+        assertTrue(fm.renameProfile(imported.getId(), "Angkor VIP"));
+        ImportedOvpnProfile renamed = fm.getProfileById(imported.getId());
+        assertEquals("Angkor VIP", renamed.getDisplayName());
+        assertEquals("Angkor VIP.ovpn", renamed.getFileName());
+
+        // Validate missing certificates detection
+        FileManager.ValidationResult missingCert = FileManager.validateOvpnContent(
+                context,
+                "client\ndev tun\ntls-client\nremote 203.0.113.80 1194\n"
+        );
+        assertEquals(ImportedOvpnProfile.ValidationStatus.MISSING_CERTIFICATES, missingCert.status);
+
+        // Validate invalid OVPN syntax detection
+        FileManager.ValidationResult invalidSyntax = FileManager.validateOvpnContent(context, "not a valid ovpn file");
+        assertEquals(ImportedOvpnProfile.ValidationStatus.INVALID_OVPN, invalidSyntax.status);
+
+        // Temporary cleanup must preserve imported profile while clearing cache files
+        java.io.File tempFile = new java.io.File(context.getCacheDir(), "stale_temp.log");
+        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile)) {
+            fos.write("temp".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        assertTrue(tempFile.exists());
+        fm.clearTemporaryFiles();
+        assertFalse(tempFile.exists());
+        assertEquals(1, fm.scanImportedProfiles().size());
+
+        // Delete profile cleanly
+        assertTrue(fm.deleteProfile(imported.getId()));
+        assertTrue(fm.scanImportedProfiles().isEmpty());
+    }
 }

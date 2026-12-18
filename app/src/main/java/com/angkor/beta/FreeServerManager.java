@@ -254,6 +254,41 @@ public final class FreeServerManager {
         return Collections.unmodifiableList(online);
     }
 
+    public synchronized List<VpnServer> filterAndSortServers(String countryQuery, boolean sortByLatency) {
+        String normalized = countryQuery == null ? "" : countryQuery.trim().toLowerCase(Locale.US);
+        List<VpnServer> filtered = new ArrayList<>();
+        for (VpnServer server : servers) {
+            if (!server.hasConfig() || !server.isAvailable()) {
+                continue;
+            }
+            if (!normalized.isEmpty()) {
+                String country = server.getCountryName() != null ? server.getCountryName().toLowerCase(Locale.US) : "";
+                String code = server.getCountryCode() != null ? server.getCountryCode().toLowerCase(Locale.US) : "";
+                String host = server.getDisplayHostname().toLowerCase(Locale.US);
+                if (!country.contains(normalized) && !code.contains(normalized) && !host.contains(normalized)) {
+                    continue;
+                }
+            }
+            filtered.add(server);
+        }
+        if (sortByLatency) {
+            filtered.sort(Comparator
+                    .comparingInt((VpnServer s) -> s.getLatencyMs() > 0 ? s.getLatencyMs() : Integer.MAX_VALUE)
+                    .thenComparing((a, b) -> Long.compare(b.getReportedSpeedBps(), a.getReportedSpeedBps())));
+        } else {
+            sortServersByQuality(filtered);
+        }
+        return Collections.unmodifiableList(filtered);
+    }
+
+    public synchronized void clearCachedServerState() {
+        lastRefreshTimestampMs = 0L;
+        failureCounts.clear();
+        failureCooldownUntil.clear();
+        servers.clear();
+        loadBundledManifest();
+    }
+
     public synchronized VpnServer getServerById(String id) {
         if (!TextUtils.isEmpty(id)) {
             for (VpnServer server : servers) {

@@ -10,6 +10,9 @@ public final class PreferencesManager {
 
     private static final String PREFS_NAME = "angkor_vpn_prefs";
 
+    public static final String MODE_FREE = "free";
+    public static final String MODE_IMPORTED = "imported";
+
     private static final String KEY_AUTO_CONNECT = "auto_connect";
     private static final String KEY_AUTO_RECONNECT = "auto_reconnect";
     private static final String KEY_CONNECT_ON_LAUNCH = "connect_on_launch";
@@ -17,6 +20,10 @@ public final class PreferencesManager {
     private static final String KEY_DARK_THEME = "dark_theme";
     private static final String KEY_LANGUAGE = "language_code";
     private static final String KEY_SELECTED_SERVER_ID = "selected_server_id";
+    private static final String KEY_CONNECTION_MODE = "connection_mode";
+    private static final String KEY_SELECTED_IMPORTED_ID = "selected_imported_id";
+    private static final String KEY_IMPORT_FOLDER_INITIALIZED = "import_folder_initialized";
+    private static final String KEY_IMPORT_TREE_URI = "import_tree_uri";
     private static final String KEY_SERVER_API_URL = "server_api_url";
 
     private static final String KEY_TOTAL_SECONDS = "total_connected_seconds";
@@ -99,6 +106,39 @@ public final class PreferencesManager {
 
     public void setSelectedServerId(String serverId) {
         prefs.edit().putString(KEY_SELECTED_SERVER_ID, serverId == null ? "" : serverId).apply();
+    }
+
+    public String getConnectionMode() {
+        return prefs.getString(KEY_CONNECTION_MODE, MODE_FREE);
+    }
+
+    public void setConnectionMode(String mode) {
+        String safe = MODE_IMPORTED.equals(mode) ? MODE_IMPORTED : MODE_FREE;
+        prefs.edit().putString(KEY_CONNECTION_MODE, safe).apply();
+    }
+
+    public String getSelectedImportedId() {
+        return prefs.getString(KEY_SELECTED_IMPORTED_ID, "");
+    }
+
+    public void setSelectedImportedId(String importedId) {
+        prefs.edit().putString(KEY_SELECTED_IMPORTED_ID, importedId == null ? "" : importedId).apply();
+    }
+
+    public boolean isImportFolderInitialized() {
+        return prefs.getBoolean(KEY_IMPORT_FOLDER_INITIALIZED, false);
+    }
+
+    public void setImportFolderInitialized(boolean initialized) {
+        prefs.edit().putBoolean(KEY_IMPORT_FOLDER_INITIALIZED, initialized).apply();
+    }
+
+    public String getImportTreeUri() {
+        return prefs.getString(KEY_IMPORT_TREE_URI, "");
+    }
+
+    public void setImportTreeUri(String uri) {
+        prefs.edit().putString(KEY_IMPORT_TREE_URI, uri == null ? "" : uri).apply();
     }
 
     public void setLastSuccessfulServer(String serverId) {

@@ -33,4 +33,8 @@ public final class SecureConfigStore {
     public void remove(String key) {
         prefs.edit().remove(key).apply();
     }
+
+    public void clearAll() {
+        prefs.edit().clear().apply();
+    }
 }

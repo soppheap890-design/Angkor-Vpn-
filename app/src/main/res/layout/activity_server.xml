@@ -69,123 +69,280 @@
                 app:tint="@color/angkor_neon_blue" />
         </LinearLayout>
 
-        <!-- Action Controls -->
-        <LinearLayout
+        <!-- Dual Mode Tabs: FREE SERVERS | IMPORTED OVPN -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout_servers"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_auto_best_server"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_button"
-                android:text="@string/btn_auto_best"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_bolt"
-                app:iconTint="@color/white" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_refresh_nodes_action"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_outline"
-                android:text="@string/btn_refresh_nodes"
-                android:textColor="@color/angkor_text_primary"
-                android:textSize="12sp"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_refresh"
-                app:iconTint="@color/angkor_neon_blue"
-                app:strokeWidth="0dp" />
-        </LinearLayout>
-
-        <!-- VPN Gate Public Relay Disclosure Card -->
-        <LinearLayout
-            android:id="@+id/card_vpngate_notice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_glass_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="10dp">
+            app:tabIndicatorColor="@color/angkor_neon_blue"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorHeight="3dp"
+            app:tabSelectedTextColor="@color/angkor_neon_blue"
+            app:tabTextColor="@color/angkor_text_secondary">
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_info"
-                app:tint="@color/angkor_neon_blue" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/label_vpngate_notice_title"
-                    android:textColor="@color/angkor_neon_blue"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/label_vpngate_notice_body"
-                    android:textColor="@color/angkor_text_secondary"
-                    android:textSize="10sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Loading & Empty State -->
-        <LinearLayout
-            android:id="@+id/layout_servers_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <ProgressBar
-                android:id="@+id/pb_servers_loading"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:indeterminateTint="@color/angkor_neon_blue" />
-
-            <TextView
-                android:id="@+id/tv_servers_status_msg"
+            <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="@string/label_servers_loading"
-                android:textColor="@color/angkor_text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:text="@string/tab_free_servers" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_servers"
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_imported_ovpn" />
+        </com.google.android.material.tabs.TabLayout>
+
+        <!-- FREE SERVERS PANE -->
+        <LinearLayout
+            android:id="@+id/pane_free_servers"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="12dp" />
+            android:orientation="vertical">
+
+            <!-- Search by country + Sort by latency -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_glass_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_search" />
+
+                    <EditText
+                        android:id="@+id/et_search_country"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="@string/hint_search_country"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/angkor_text_primary"
+                        android:textColorHint="@color/angkor_text_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sort_latency"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_pill_outline"
+                    android:minWidth="48dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/btn_sort_latency"
+                    android:textColor="@color/angkor_neon_blue"
+                    android:textSize="11sp"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_sort"
+                    app:iconTint="@color/angkor_neon_blue"
+                    app:strokeWidth="0dp" />
+            </LinearLayout>
+
+            <!-- Action Controls -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_auto_best_server"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_button"
+                    android:text="@string/btn_auto_best"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_bolt"
+                    app:iconTint="@color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_refresh_nodes_action"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_outline"
+                    android:text="@string/btn_refresh_nodes"
+                    android:textColor="@color/angkor_text_primary"
+                    android:textSize="12sp"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconTint="@color/angkor_neon_blue"
+                    app:strokeWidth="0dp" />
+            </LinearLayout>
+
+            <!-- VPN Gate Public Relay Disclosure Card -->
+            <LinearLayout
+                android:id="@+id/card_vpngate_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_glass_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_info"
+                    app:tint="@color/angkor_neon_blue" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/label_vpngate_notice_title"
+                        android:textColor="@color/angkor_neon_blue"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="@string/label_vpngate_notice_body"
+                        android:textColor="@color/angkor_text_secondary"
+                        android:textSize="10sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Loading & Empty State -->
+            <LinearLayout
+                android:id="@+id/layout_servers_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/pb_servers_loading"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:indeterminateTint="@color/angkor_neon_blue" />
+
+                <TextView
+                    android:id="@+id/tv_servers_status_msg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/label_servers_loading"
+                    android:textColor="@color/angkor_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_servers"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
+
+        <!-- IMPORTED OVPN PANE -->
+        <LinearLayout
+            android:id="@+id/pane_imported_ovpn"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_quick_import_tab"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_button"
+                    android:text="@string/btn_import_ovpn_files"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_upload_file"
+                    app:iconTint="@color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_manage_import_tab"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_pill_outline"
+                    android:text="@string/btn_open_folder"
+                    android:textColor="@color/angkor_text_primary"
+                    android:textSize="12sp"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_folder"
+                    app:iconTint="@color/angkor_neon_blue"
+                    app:strokeWidth="0dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_server_imported_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="@string/import_empty_state"
+                android:textColor="@color/angkor_text_secondary"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_imported_tab"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </FrameLayout>

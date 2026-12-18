@@ -33,6 +33,7 @@ public class AngkorVpnApplication extends Application {
             PreferencesManager prefs = PreferencesManager.getInstance(this);
             applyTheme(prefs.isDarkThemeEnabled());
             LanguageManager.initOnAppStart(this);
+            FileManager.getInstance(this).initializeImportFolder();
             OpenVpnManager.getInstance(this);
             AutoConnectManager.getInstance(this);
         }

@@ -37,6 +37,7 @@
     <string name="label_auto_connect">Tự động kết nối</string>
     <string name="label_auto_connect_sub">Tự chọn máy chủ tốt nhất &amp; khôi phục khi mất kết nối</string>
     <string name="nav_servers">Chọn máy chủ</string>
+    <string name="nav_import_ovpn">Nhập OVPN</string>
     <string name="nav_settings">Cài đặt</string>
     <string name="nav_profile">Hồ sơ</string>
     <string name="nav_telegram">Hỗ trợ Telegram</string>
@@ -47,7 +48,12 @@
 
     <!-- Server Selection -->
     <string name="title_servers">Chọn máy chủ</string>
-    <string name="subtitle_servers">Máy chủ OpenVPN công cộng VPN Gate tự động chuyển đổi khi lỗi</string>
+    <string name="subtitle_servers">Máy chủ VPN Gate công cộng &amp; cấu hình OVPN đã nhập</string>
+    <string name="tab_free_servers">MÁY CHỦ MIỄN PHÍ</string>
+    <string name="tab_imported_ovpn">OVPN ĐÃ NHẬP</string>
+    <string name="hint_search_country">Tìm quốc gia hoặc máy chủ…</string>
+    <string name="btn_sort_latency">Xếp: Ping</string>
+    <string name="btn_sort_score">Xếp: Tốt nhất</string>
     <string name="btn_auto_best">Máy chủ tốt nhất</string>
     <string name="btn_refresh_nodes">Làm mới</string>
     <string name="btn_select_server">Chọn</string>
@@ -67,6 +73,29 @@
     <string name="label_vpngate_notice_body">Các máy chủ OpenVPN miễn phí do tình nguyện viên vận hành. Độ ổn định có thể thay đổi và người vận hành có thể lưu nhật ký kết nối.</string>
     <string name="label_servers_loading">Đang tìm máy chủ OpenVPN công cộng khả dụng…</string>
     <string name="label_servers_empty">Không tìm thấy máy chủ VPN Gate khả dụng. Chạm Làm mới để thử lại.</string>
+
+    <!-- Import OVPN -->
+    <string name="title_import_ovpn">Nhập OVPN</string>
+    <string name="subtitle_import_ovpn">Nhập, quản lý &amp; kết nối tệp .ovpn không cần Root</string>
+    <string name="btn_scan_folder">Quét thư mục</string>
+    <string name="import_folder_label">THƯ MỤC NHẬP TỰ ĐỘNG</string>
+    <string name="import_folder_desc">Đặt tệp .ovpn tại đây hoặc chạm Nhập tệp .ovpn để chọn từ bộ nhớ.</string>
+    <string name="btn_import_ovpn_files">Nhập tệp .ovpn</string>
+    <string name="btn_open_folder">Liên kết thư mục</string>
+    <string name="import_empty_state">Chưa có tệp .ovpn nào được nhập. Chạm Nhập tệp .ovpn hoặc thêm vào AngkorVpn/import/.</string>
+    <string name="import_date_format">Đã nhập: %s</string>
+    <string name="import_status_valid">OVPN hợp lệ • Sẵn sàng</string>
+    <string name="btn_connect_profile">Kết nối</string>
+    <string name="msg_import_success_count">Đã nhập %d tệp OVPN</string>
+    <string name="msg_folder_scanned">Đã quét thư mục nhập</string>
+    <string name="msg_profile_selected">Đã chọn %s</string>
+    <string name="msg_profile_deleted">Đã xóa cấu hình</string>
+    <string name="dialog_rename_title">Đổi tên cấu hình OVPN</string>
+    <string name="btn_save">Lưu</string>
+    <string name="err_rename_failed">Không thể đổi tên. Vui lòng nhập tên hợp lệ.</string>
+    <string name="dialog_delete_title">Xóa cấu hình</string>
+    <string name="dialog_delete_message">Xóa %s khỏi Angkor VPN?</string>
+    <string name="btn_delete">Xóa</string>
 
     <!-- Settings -->
     <string name="title_settings">Cài đặt</string>
@@ -96,6 +125,9 @@
     <string name="setting_telegram_desc">Hỗ trợ cộng đồng, cập nhật &amp; xử lý sự cố</string>
     <string name="setting_about">Giới thiệu Angkor VPN</string>
     <string name="setting_privacy">Chính sách quyền riêng tư</string>
+    <string name="setting_clear_temp">Xóa tệp tạm thời</string>
+    <string name="setting_clear_temp_desc">Xóa bộ nhớ đệm OpenVPN và danh sách đệm (giữ nguyên cài đặt &amp; OVPN)</string>
+    <string name="msg_temp_cleared">Đã xóa %d tệp tạm thời</string>
 
     <!-- Profile -->
     <string name="title_profile">Hồ sơ người dùng</string>
@@ -118,13 +150,17 @@
     <string name="err_server_unavailable">Không có máy chủ khả dụng. Hiện không có máy chủ công cộng nào hoạt động.</string>
     <string name="err_no_available_server">Không có máy chủ khả dụng. Các máy chủ đã kiểm tra đều ngoại tuyến.</string>
     <string name="err_invalid_config">Cấu hình không hợp lệ. Không thể tải hồ sơ OpenVPN.</string>
+    <string name="err_invalid_ovpn_file">Tệp OVPN không hợp lệ</string>
+    <string name="err_missing_certificates">Thiếu chứng chỉ bảo mật</string>
+    <string name="err_storage_unavailable">Bộ nhớ không khả dụng</string>
+    <string name="err_connection_lost">Mất kết nối</string>
     <string name="err_auth_failed">Xác thực thất bại. Thông tin đăng nhập máy chủ bị từ chối hoặc thiếu.</string>
     <string name="err_tls_handshake_failed">Bắt tay TLS thất bại. Không thể xác minh chứng chỉ máy chủ.</string>
     <string name="err_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
     <string name="err_connection_timeout">Hết thời gian chờ máy chủ. Máy chủ VPN không phản hồi kịp lúc.</string>
-    <string name="err_service_init_failed">Khởi tạo dịch vụ VPN thất bại. Vui lòng thử lại.</string>
-    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, lõi OpenVPN và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
-    <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và cấu hình tạm thời được lưu riêng tư trên thiết bị của bạn.</string>
+    <string name="err_service_init_failed">Khởi tạo OpenVPN thất bại. Vui lòng thử lại.</string>
+    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, nhập tệp .ovpn và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
+    <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và tệp .ovpn được lưu riêng tư trên thiết bị của bạn.</string>
 
     <!-- Content Descriptions -->
     <string name="cd_angkor_logo">Logo Angkor VPN</string>
@@ -134,4 +170,7 @@
     <string name="cd_telegram">Mở hỗ trợ Telegram</string>
     <string name="cd_back">Quay lại</string>
     <string name="cd_server_flag">Cờ quốc gia máy chủ</string>
+    <string name="cd_imported_ovpn_icon">Biểu tượng tệp OpenVPN đã nhập</string>
+    <string name="cd_rename_ovpn">Đổi tên tệp OVPN</string>
+    <string name="cd_delete_ovpn">Xóa tệp OVPN</string>
 </resources>

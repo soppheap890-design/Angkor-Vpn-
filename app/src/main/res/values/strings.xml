@@ -37,6 +37,7 @@
     <string name="label_auto_connect">Auto Connect</string>
     <string name="label_auto_connect_sub">Automatically pick best relay &amp; recover dropped tunnels</string>
     <string name="nav_servers">Select Server</string>
+    <string name="nav_import_ovpn">Import OVPN</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_profile">Profile</string>
     <string name="nav_telegram">Telegram Support</string>
@@ -47,7 +48,12 @@
 
     <!-- Server Selection -->
     <string name="title_servers">Select Server</string>
-    <string name="subtitle_servers">Live VPN Gate public OpenVPN relays with automatic failover</string>
+    <string name="subtitle_servers">Live VPN Gate relays &amp; imported OVPN profiles</string>
+    <string name="tab_free_servers">FREE SERVERS</string>
+    <string name="tab_imported_ovpn">IMPORTED OVPN</string>
+    <string name="hint_search_country">Search country or host…</string>
+    <string name="btn_sort_latency">Sort: Ping</string>
+    <string name="btn_sort_score">Sort: Best</string>
     <string name="btn_auto_best">Auto Best Server</string>
     <string name="btn_refresh_nodes">Refresh Relays</string>
     <string name="btn_select_server">Select</string>
@@ -67,6 +73,29 @@
     <string name="label_vpngate_notice_body">Free volunteer-operated OpenVPN relays for academic &amp; public use. Relay availability may vary and volunteer operators may retain connection logs.</string>
     <string name="label_servers_loading">Discovering live public OpenVPN relays…</string>
     <string name="label_servers_empty">No reachable VPN Gate relays found. Tap Refresh Relays to retry.</string>
+
+    <!-- Import OVPN -->
+    <string name="title_import_ovpn">Import OVPN</string>
+    <string name="subtitle_import_ovpn">Import, manage &amp; connect .ovpn profiles without root</string>
+    <string name="btn_scan_folder">Scan Import Folder</string>
+    <string name="import_folder_label">AUTOMATIC IMPORT FOLDER</string>
+    <string name="import_folder_desc">Place .ovpn files here or tap Import .ovpn Files to select from storage.</string>
+    <string name="btn_import_ovpn_files">Import .ovpn Files</string>
+    <string name="btn_open_folder">Link Folder</string>
+    <string name="import_empty_state">No imported .ovpn files yet. Tap Import .ovpn Files or add profiles into AngkorVpn/import/.</string>
+    <string name="import_date_format">Imported: %s</string>
+    <string name="import_status_valid">Valid OVPN • Ready</string>
+    <string name="btn_connect_profile">Connect</string>
+    <string name="msg_import_success_count">Imported %d OVPN file(s)</string>
+    <string name="msg_folder_scanned">Import folder scanned</string>
+    <string name="msg_profile_selected">Selected %s</string>
+    <string name="msg_profile_deleted">Profile deleted</string>
+    <string name="dialog_rename_title">Rename OVPN Profile</string>
+    <string name="btn_save">Save</string>
+    <string name="err_rename_failed">Unable to rename profile. Enter a valid name.</string>
+    <string name="dialog_delete_title">Delete Profile</string>
+    <string name="dialog_delete_message">Delete %s from Angkor VPN?</string>
+    <string name="btn_delete">Delete</string>
 
     <!-- Settings -->
     <string name="title_settings">Settings</string>
@@ -96,6 +125,9 @@
     <string name="setting_telegram_desc">Community help, updates &amp; troubleshooting</string>
     <string name="setting_about">About Angkor VPN</string>
     <string name="setting_privacy">Privacy Policy</string>
+    <string name="setting_clear_temp">Clear temporary files</string>
+    <string name="setting_clear_temp_desc">Remove cached OpenVPN logs and relay cache (keeps settings &amp; imports)</string>
+    <string name="msg_temp_cleared">Cleared %d temporary file(s)</string>
 
     <!-- Profile -->
     <string name="title_profile">Operator Profile</string>
@@ -118,13 +150,17 @@
     <string name="err_server_unavailable">No available server. All public relays are currently unreachable.</string>
     <string name="err_no_available_server">No available server. All tested relays are currently offline.</string>
     <string name="err_invalid_config">Invalid configuration. Could not load a valid OpenVPN profile.</string>
+    <string name="err_invalid_ovpn_file">Invalid OVPN file</string>
+    <string name="err_missing_certificates">Missing certificates</string>
+    <string name="err_storage_unavailable">Storage unavailable</string>
+    <string name="err_connection_lost">Connection lost</string>
     <string name="err_auth_failed">Authentication failed. Relay credentials were rejected or missing.</string>
     <string name="err_tls_handshake_failed">TLS handshake failed. Could not verify relay certificate.</string>
     <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
     <string name="err_connection_timeout">Server timeout. The VPN relay did not respond in time.</string>
-    <string name="err_service_init_failed">VPN service initialization failed. Please try again.</string>
-    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
-    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and temporary relay configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
+    <string name="err_service_init_failed">OpenVPN initialization failure. Please try again.</string>
+    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, custom .ovpn import, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
+    <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and imported .ovpn configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>
 
     <!-- Content Descriptions -->
@@ -135,4 +171,7 @@
     <string name="cd_telegram">Open Telegram support</string>
     <string name="cd_back">Navigate back</string>
     <string name="cd_server_flag">Server country flag</string>
+    <string name="cd_imported_ovpn_icon">Imported OpenVPN file icon</string>
+    <string name="cd_rename_ovpn">Rename OVPN file</string>
+    <string name="cd_delete_ovpn">Delete OVPN file</string>
 </resources>

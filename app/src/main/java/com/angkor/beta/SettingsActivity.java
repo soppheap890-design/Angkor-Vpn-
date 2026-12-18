@@ -141,6 +141,10 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.row_about).setOnClickListener(v -> showAboutDialog());
         findViewById(R.id.row_privacy).setOnClickListener(v -> showPrivacyDialog());
         findViewById(R.id.row_telegram_settings).setOnClickListener(v -> openTelegramSupport());
+        findViewById(R.id.row_clear_temp).setOnClickListener(v -> {
+            int cleared = FileManager.getInstance(this).clearTemporaryFiles();
+            Toast.makeText(this, getString(R.string.msg_temp_cleared, cleared), Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void showLanguageDialog() {

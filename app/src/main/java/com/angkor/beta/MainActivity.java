@@ -161,6 +161,9 @@ public class MainActivity extends AppCompatActivity implements
         findViewById(R.id.btn_servers_home).setOnClickListener(v ->
                 startActivity(new Intent(this, ServerActivity.class)));
 
+        findViewById(R.id.btn_import_home).setOnClickListener(v ->
+                startActivity(new Intent(this, ImportActivity.class)));
+
         ImageButton btnSettings = findViewById(R.id.btn_settings_top);
         btnSettings.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
@@ -235,10 +238,38 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void connectBestOrSelectedAutomatically() {
+        if (PreferencesManager.MODE_IMPORTED.equals(prefsManager.getConnectionMode())) {
+            ImportedOvpnProfile imported = FileManager.getInstance(this).getSelectedImportedProfile();
+            if (imported != null) {
+                if (!imported.isValid()) {
+                    OpenVpnManager.ErrorCategory cat = imported.getStatus()
+                            == ImportedOvpnProfile.ValidationStatus.MISSING_CERTIFICATES
+                            ? OpenVpnManager.ErrorCategory.MISSING_CERTIFICATES
+                            : OpenVpnManager.ErrorCategory.INVALID_CONFIG;
+                    openVpnManager.markFailed(cat, imported.getStatusDetail());
+                    return;
+                }
+                openVpnManager.connect(imported.toVpnServer());
+                return;
+            }
+            prefsManager.setConnectionMode(PreferencesManager.MODE_FREE);
+        }
         openVpnManager.startOneTapConnection(false, null);
     }
 
     private void refreshServerSummary() {
+        if (PreferencesManager.MODE_IMPORTED.equals(prefsManager.getConnectionMode())) {
+            ImportedOvpnProfile imported = FileManager.getInstance(this).getSelectedImportedProfile();
+            if (imported != null) {
+                ivSelectedFlag.setImageResource(R.drawable.ic_flag_custom);
+                tvCurrentServerName.setText(imported.getDisplayName());
+                tvCurrentServerMeta.setText(imported.getFileName() + " • " + imported.getHostSummary());
+                tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this,
+                        imported.isValid() ? R.color.angkor_neon_blue : R.color.angkor_status_warning));
+                return;
+            }
+        }
+
         VpnServer server = freeServerManager.getSelectedServer();
         if (server == null) {
             ivSelectedFlag.setImageResource(R.drawable.ic_flag_custom);
