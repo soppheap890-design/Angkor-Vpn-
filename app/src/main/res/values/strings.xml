@@ -58,7 +58,7 @@
     <string name="btn_refresh_nodes">Refresh Relays</string>
     <string name="btn_select_server">Select</string>
     <string name="btn_selected_server">Selected</string>
-    <string name="server_status_ready">Online • Ready</string>
+    <string name="server_status_ready">OVPN Ready • Online</string>
     <string name="server_status_active">Connected</string>
     <string name="server_status_standby">Probing Latency</string>
     <string name="server_status_unreachable">Unavailable</string>
@@ -72,7 +72,8 @@
     <string name="label_vpngate_notice_title">VPN Gate Public Relays (Univ. of Tsukuba, Japan)</string>
     <string name="label_vpngate_notice_body">Free volunteer-operated OpenVPN relays for academic &amp; public use. Relay availability may vary and volunteer operators may retain connection logs.</string>
     <string name="label_servers_loading">Discovering live public OpenVPN relays…</string>
-    <string name="label_servers_empty">No reachable VPN Gate relays found. Tap Refresh Relays to retry.</string>
+    <string name="label_servers_empty">No valid VPN Gate relays found. Tap Refresh Relays to retry.</string>
+    <string name="msg_servers_loaded_count">Loaded %d VPN Gate servers</string>
 
     <!-- Import OVPN -->
     <string name="title_import_ovpn">Import OVPN</string>
@@ -81,10 +82,24 @@
     <string name="import_folder_label">AUTOMATIC IMPORT FOLDER</string>
     <string name="import_folder_desc">Place .ovpn files here or tap Import .ovpn Files to select from storage.</string>
     <string name="btn_import_ovpn_files">Import .ovpn Files</string>
-    <string name="btn_open_folder">Link Folder</string>
-    <string name="import_empty_state">No imported .ovpn files yet. Tap Import .ovpn Files or add profiles into AngkorVpn/import/.</string>
+    <string name="btn_open_folder">Allow Folder</string>
+    <string name="btn_allow_folder">Allow Folder</string>
+    <string name="btn_folder_allowed">Folder Allowed</string>
+    <string name="btn_change_folder">Change Folder</string>
+    <string name="btn_revoke_folder">Remove Permission</string>
+    <string name="btn_allow">Allow</string>
+    <string name="folder_permission_status_allowed">Folder permission allowed: %s</string>
+    <string name="folder_permission_status_needed">Folder permission not granted • Tap Allow Folder</string>
+    <string name="msg_folder_permission_granted">Allow Folder permission granted: %s</string>
+    <string name="msg_folder_permission_denied">Folder access permission was not granted</string>
+    <string name="msg_folder_permission_revoked">Folder permission removed</string>
+    <string name="dialog_allow_folder_title">Allow Folder Permission</string>
+    <string name="dialog_allow_folder_message">Grant Angkor VPN permission to access a folder on your device so it can scan and load your .ovpn files automatically.</string>
+    <string name="dialog_manage_folder_title">Folder Access Allowed</string>
+    <string name="dialog_manage_folder_message">Allowed folder: %s\nChoose a different folder or remove folder permission.</string>
+    <string name="import_empty_state">No imported .ovpn files yet. Tap Import .ovpn Files or Allow Folder.</string>
     <string name="import_date_format">Imported: %s</string>
-    <string name="import_status_valid">Valid OVPN • Ready</string>
+    <string name="import_status_valid">OVPN Valid • Ready</string>
     <string name="btn_connect_profile">Connect</string>
     <string name="msg_import_success_count">Imported %d OVPN file(s)</string>
     <string name="msg_folder_scanned">Import folder scanned</string>
@@ -108,6 +123,9 @@
     <string name="setting_launch_connect_desc">Initiate OpenVPN connection immediately at startup</string>
     <string name="setting_notifications">Connection Notifications</string>
     <string name="setting_notifications_desc">Show live OpenVPN status notifications (Android 13+ permission)</string>
+    <string name="setting_allow_folder">Allow Folder Permission</string>
+    <string name="setting_allow_folder_granted_desc">Allowed: %s (tap to manage)</string>
+    <string name="setting_allow_folder_needed_desc">Allow Angkor VPN to read .ovpn files from a device folder</string>
     <string name="setting_api_url_hint">Backend API URL</string>
     <string name="hint_username">VPN username</string>
     <string name="hint_password">VPN password</string>
@@ -159,6 +177,12 @@
     <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
     <string name="err_connection_timeout">Server timeout. The VPN relay did not respond in time.</string>
     <string name="err_service_init_failed">OpenVPN initialization failure. Please try again.</string>
+    <string name="err_vpngate_http">VPN Gate HTTP error %d</string>
+    <string name="err_vpngate_empty">VPN Gate returned an empty response</string>
+    <string name="err_vpngate_malformed_csv">Invalid VPN Gate CSV response</string>
+    <string name="err_vpngate_no_valid_servers">No valid OpenVPN servers found in VPN Gate response</string>
+    <string name="err_vpngate_ssl">SSL/TLS connection error reaching VPN Gate</string>
+    <string name="err_vpngate_network">Network error while contacting VPN Gate</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, custom .ovpn import, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
     <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and imported .ovpn configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>

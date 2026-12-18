@@ -1,6 +1,7 @@
 package com.angkor.beta;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -50,6 +51,7 @@ public class ServerActivity extends AppCompatActivity implements
 
     private EditText etSearchCountry;
     private MaterialButton btnSortLatency;
+    private MaterialButton btnManageImportTab;
     private View layoutStatus;
     private ProgressBar progressBar;
     private TextView tvStatusMsg;
@@ -96,6 +98,23 @@ public class ServerActivity extends AppCompatActivity implements
                 pendingConnectImported = null;
             });
 
+    private final ActivityResultLauncher<Uri> allowFolderLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), treeUri -> {
+                if (treeUri == null) {
+                    Toast.makeText(this, R.string.msg_folder_permission_denied, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                fileManager.grantFolderPermission(treeUri);
+                refreshImportedList();
+                String folderName = fileManager.getAllowedFolderName();
+                Toast.makeText(
+                        this,
+                        getString(R.string.msg_folder_permission_granted,
+                                TextUtils.isEmpty(folderName) ? treeUri.toString() : folderName),
+                        Toast.LENGTH_SHORT
+                ).show();
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
@@ -129,6 +148,7 @@ public class ServerActivity extends AppCompatActivity implements
 
         etSearchCountry = findViewById(R.id.et_search_country);
         btnSortLatency = findViewById(R.id.btn_sort_latency);
+        btnManageImportTab = findViewById(R.id.btn_manage_import_tab);
         layoutStatus = findViewById(R.id.layout_servers_status);
         progressBar = findViewById(R.id.pb_servers_loading);
         tvStatusMsg = findViewById(R.id.tv_servers_status_msg);
@@ -243,8 +263,21 @@ public class ServerActivity extends AppCompatActivity implements
                         "text/plain"
                 }));
 
-        findViewById(R.id.btn_manage_import_tab).setOnClickListener(v ->
-                startActivity(new Intent(this, ImportActivity.class)));
+        btnManageImportTab.setOnClickListener(v -> {
+            if (fileManager.hasFolderPermission()) {
+                startActivity(new Intent(this, ImportActivity.class));
+            } else {
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_allow_folder_title)
+                        .setMessage(R.string.dialog_allow_folder_message)
+                        .setPositiveButton(R.string.btn_allow, (dialog, which) ->
+                                allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                        .setNeutralButton(R.string.nav_import_ovpn, (dialog, which) ->
+                                startActivity(new Intent(this, ImportActivity.class)))
+                        .setNegativeButton(R.string.action_cancel_dialog, null)
+                        .show();
+            }
+        });
     }
 
     private void updateVisiblePane(int tabPosition) {
@@ -261,14 +294,46 @@ public class ServerActivity extends AppCompatActivity implements
         progressBar.setVisibility(View.VISIBLE);
         tvStatusMsg.setText(R.string.label_servers_loading);
 
-        freeServerManager.refreshServersAsync(forceNetworkFetch, servers -> {
-            refreshFreeServerList();
-            if (servers == null || servers.isEmpty()) {
-                layoutStatus.setVisibility(View.VISIBLE);
-                progressBar.setVisibility(View.GONE);
-                tvStatusMsg.setText(R.string.label_servers_empty);
-            } else {
-                layoutStatus.setVisibility(View.GONE);
+        freeServerManager.refreshServersAsync(forceNetworkFetch, new FreeServerManager.ServerListCallback() {
+            @Override
+            public void onServersUpdated(List<VpnServer> servers) {
+                refreshFreeServerList();
+            }
+
+            @Override
+            public void onRefreshCompleted(
+                    boolean success,
+                    List<VpnServer> servers,
+                    String errorMessage,
+                    FreeServerManager.DiscoveryDebugInfo debugInfo) {
+                refreshFreeServerList();
+                if (success && servers != null && !servers.isEmpty()) {
+                    layoutStatus.setVisibility(View.GONE);
+                    if (forceNetworkFetch) {
+                        Toast.makeText(
+                                ServerActivity.this,
+                                getString(R.string.msg_servers_loaded_count, servers.size()),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                } else {
+                    layoutStatus.setVisibility(View.VISIBLE);
+                    progressBar.setVisibility(View.GONE);
+                    String detail = !TextUtils.isEmpty(errorMessage)
+                            ? errorMessage
+                            : getString(R.string.label_servers_empty);
+                    if (debugInfo != null && debugInfo.httpCode > 0) {
+                        detail = detail + " (HTTP " + debugInfo.httpCode
+                                + ", rows=" + debugInfo.totalServerRows
+                                + ", ovpn=" + debugInfo.validOvpnCount + ")";
+                    } else if (debugInfo != null && !TextUtils.isEmpty(debugInfo.apiStatus)) {
+                        detail = detail + " (" + debugInfo.apiStatus + ")";
+                    }
+                    tvStatusMsg.setText(detail);
+                    if (forceNetworkFetch && !success) {
+                        Toast.makeText(ServerActivity.this, detail, Toast.LENGTH_LONG).show();
+                    }
+                }
             }
         });
     }
@@ -301,6 +366,11 @@ public class ServerActivity extends AppCompatActivity implements
                 connected
         );
         tvImportedEmpty.setVisibility(imported.isEmpty() ? View.VISIBLE : View.GONE);
+        if (btnManageImportTab != null) {
+            btnManageImportTab.setText(fileManager.hasFolderPermission()
+                    ? R.string.btn_folder_allowed
+                    : R.string.btn_allow_folder);
+        }
     }
 
     @Override

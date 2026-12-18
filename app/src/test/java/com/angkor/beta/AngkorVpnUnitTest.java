@@ -74,6 +74,8 @@ public class AngkorVpnUnitTest {
     public void testVpnGateCsvParsingAndFiltering() {
         String validOvpn = "client\ndev tun\nproto tcp\nremote 203.0.113.10 443\nauth-user-pass\n";
         String validB64 = Base64.getEncoder().encodeToString(validOvpn.getBytes(StandardCharsets.UTF_8));
+        String udpOvpn = "client\ndev tun\nproto udp\nremote 198.51.100.77 1194\nauth-user-pass\n<ca>\nCERT\n</ca>\n";
+        String udpB64 = Base64.getEncoder().encodeToString(udpOvpn.getBytes(StandardCharsets.UTF_8));
         String noRemoteOvpn = "client\ndev tun\n";
         String noRemoteB64 = Base64.getEncoder().encodeToString(noRemoteOvpn.getBytes(StandardCharsets.UTF_8));
 
@@ -82,15 +84,23 @@ public class AngkorVpnUnitTest {
                 + "public-vpn-bad,203.0.113.20,999999,15,50000000,Japan,JP,10,1000,50,10000,2weeks,Vol,,\n"
                 + "public-vpn-noremote,203.0.113.30,888888,20,40000000,Japan,JP,10,1000,50,10000,2weeks,Vol,," + noRemoteB64 + "\n"
                 + "public-vpn-jp,203.0.113.10,1500000,28,85400000,Japan,JP,120,360000,5000,900000,2weeks,TsukubaRelay,, " + validB64 + "\n"
+                + "public-vpn-kr,198.51.100.77,1200000,-,42000000,\"Korea, Republic of\",KR,85,120000,3000,500000,2weeks,\"Seoul, Academic\",Hello," + udpB64 + "\n"
                 + "*\n";
 
-        List<VpnServer> relays = FreeServerManager.parseVpnGateCsv(csv);
-        assertEquals(1, relays.size());
+        FreeServerManager.VpnGateParseResult parsed = FreeServerManager.parseVpnGateCsvDetailed(csv, null);
+        assertTrue(parsed.csvHeaderFound);
+        assertEquals(4, parsed.totalServerRows);
+        assertEquals(2, parsed.validServerCount);
+        assertEquals(2, parsed.validOvpnCount);
+
+        List<VpnServer> relays = parsed.servers;
+        assertEquals(2, relays.size());
 
         VpnServer relay = relays.get(0);
         assertEquals("JP", relay.getCountryCode());
         assertEquals("Japan", relay.getCountryName());
         assertEquals("public-vpn-jp", relay.getHostname());
+        assertEquals("203.0.113.10", relay.getIp());
         assertEquals("203.0.113.10", relay.getRemoteHost());
         assertEquals(443, relay.getRemotePort());
         assertEquals("TCP", relay.getProtocol());
@@ -98,8 +108,50 @@ public class AngkorVpnUnitTest {
         assertEquals(85_400_000L, relay.getReportedSpeedBps());
         assertTrue(relay.isPublicRelay());
         assertTrue(relay.isRequiresAuth());
+        assertTrue(relay.isAvailable());
         assertEquals("vpn", relay.getUsername());
         assertEquals("vpn", relay.getPassword());
+
+        // Quoted comma fields + missing ping ('-') must still be parsed and retained
+        VpnServer krRelay = relays.get(1);
+        assertEquals("KR", krRelay.getCountryCode());
+        assertEquals("Korea, Republic of", krRelay.getCountryName());
+        assertEquals("198.51.100.77", krRelay.getIp());
+        assertEquals(-1, krRelay.getLatencyMs());
+        assertEquals("UDP", krRelay.getProtocol());
+        assertTrue(krRelay.isAvailable());
+        assertTrue(krRelay.getDisplayHostname().contains("198.51.100.77"));
+    }
+
+    @Test
+    public void testHeaderColumnMatchingWithReorderedColumnsAndMalformedCsv() {
+        String validOvpn = "client\ndev tun\nproto udp\nremote 203.0.113.99 1194\n";
+        String validB64 = Base64.getEncoder().encodeToString(validOvpn.getBytes(StandardCharsets.UTF_8));
+
+        String reorderedCsv = "*vpn_servers\r\n"
+                + "#OpenVPN_ConfigData_Base64,CountryLong,CountryShort,IP,HostName,Ping,Speed,Score\r\n"
+                + validB64 + ",\"Singapore, Central\",SG,203.0.113.99,sg-node-1,0,65000000,9001\r\n"
+                + "*\r\n";
+
+        FreeServerManager.VpnGateParseResult parsed = FreeServerManager.parseVpnGateCsvDetailed(reorderedCsv, null);
+        assertTrue(parsed.csvHeaderFound);
+        assertEquals(1, parsed.totalServerRows);
+        assertEquals(1, parsed.validServerCount);
+        assertEquals(1, parsed.validOvpnCount);
+
+        VpnServer sg = parsed.servers.get(0);
+        assertEquals("Singapore, Central", sg.getCountryName());
+        assertEquals("SG", sg.getCountryCode());
+        assertEquals("203.0.113.99", sg.getIp());
+        assertEquals("sg-node-1", sg.getHostname());
+        assertEquals(-1, sg.getLatencyMs());
+        assertEquals(65_000_000L, sg.getReportedSpeedBps());
+
+        // Missing header yields csvHeaderFound == false and non-empty parserError
+        FreeServerManager.VpnGateParseResult malformed = FreeServerManager.parseVpnGateCsvDetailed("*vpn_servers\n*\n", null);
+        assertFalse(malformed.csvHeaderFound);
+        assertEquals(0, malformed.validServerCount);
+        assertFalse(malformed.parserError.isEmpty());
     }
 
     @Test

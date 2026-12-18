@@ -58,7 +58,7 @@
     <string name="btn_refresh_nodes">Làm mới</string>
     <string name="btn_select_server">Chọn</string>
     <string name="btn_selected_server">Đã chọn</string>
-    <string name="server_status_ready">Trực tuyến • Sẵn sàng</string>
+    <string name="server_status_ready">OVPN Sẵn sàng • Trực tuyến</string>
     <string name="server_status_active">Đã kết nối</string>
     <string name="server_status_standby">Đang kiểm tra Ping</string>
     <string name="server_status_unreachable">Không khả dụng</string>
@@ -72,7 +72,8 @@
     <string name="label_vpngate_notice_title">Mạng VPN Gate Công cộng (ĐH Tsukuba, Nhật Bản)</string>
     <string name="label_vpngate_notice_body">Các máy chủ OpenVPN miễn phí do tình nguyện viên vận hành. Độ ổn định có thể thay đổi và người vận hành có thể lưu nhật ký kết nối.</string>
     <string name="label_servers_loading">Đang tìm máy chủ OpenVPN công cộng khả dụng…</string>
-    <string name="label_servers_empty">Không tìm thấy máy chủ VPN Gate khả dụng. Chạm Làm mới để thử lại.</string>
+    <string name="label_servers_empty">Không tìm thấy máy chủ VPN Gate hợp lệ. Chạm Làm mới để thử lại.</string>
+    <string name="msg_servers_loaded_count">Đã tải %d máy chủ VPN Gate</string>
 
     <!-- Import OVPN -->
     <string name="title_import_ovpn">Nhập OVPN</string>
@@ -81,8 +82,22 @@
     <string name="import_folder_label">THƯ MỤC NHẬP TỰ ĐỘNG</string>
     <string name="import_folder_desc">Đặt tệp .ovpn tại đây hoặc chạm Nhập tệp .ovpn để chọn từ bộ nhớ.</string>
     <string name="btn_import_ovpn_files">Nhập tệp .ovpn</string>
-    <string name="btn_open_folder">Liên kết thư mục</string>
-    <string name="import_empty_state">Chưa có tệp .ovpn nào được nhập. Chạm Nhập tệp .ovpn hoặc thêm vào AngkorVpn/import/.</string>
+    <string name="btn_open_folder">Cho phép thư mục</string>
+    <string name="btn_allow_folder">Cho phép thư mục</string>
+    <string name="btn_folder_allowed">Đã cấp quyền thư mục</string>
+    <string name="btn_change_folder">Đổi thư mục</string>
+    <string name="btn_revoke_folder">Thu hồi quyền</string>
+    <string name="btn_allow">Cho phép</string>
+    <string name="folder_permission_status_allowed">Đã cấp quyền thư mục: %s</string>
+    <string name="folder_permission_status_needed">Chưa cấp quyền thư mục • Chạm Cho phép thư mục</string>
+    <string name="msg_folder_permission_granted">Đã cấp quyền truy cập thư mục: %s</string>
+    <string name="msg_folder_permission_denied">Quyền truy cập thư mục chưa được cấp</string>
+    <string name="msg_folder_permission_revoked">Đã thu hồi quyền thư mục</string>
+    <string name="dialog_allow_folder_title">Cho phép quyền thư mục</string>
+    <string name="dialog_allow_folder_message">Cấp quyền cho Angkor VPN truy cập thư mục trên thiết bị để tự động quét và tải các tệp .ovpn của bạn.</string>
+    <string name="dialog_manage_folder_title">Đã cấp quyền thư mục</string>
+    <string name="dialog_manage_folder_message">Thư mục được phép: %s\nBạn có thể chọn thư mục khác hoặc thu hồi quyền truy cập.</string>
+    <string name="import_empty_state">Chưa có tệp .ovpn nào. Chạm Nhập tệp .ovpn hoặc Cho phép thư mục.</string>
     <string name="import_date_format">Đã nhập: %s</string>
     <string name="import_status_valid">OVPN hợp lệ • Sẵn sàng</string>
     <string name="btn_connect_profile">Kết nối</string>
@@ -108,6 +123,9 @@
     <string name="setting_launch_connect_desc">Tự khởi chạy kết nối OpenVPN ngay khi mở app</string>
     <string name="setting_notifications">Thông báo kết nối</string>
     <string name="setting_notifications_desc">Hiển thị trạng thái OpenVPN trực tiếp (Android 13+)</string>
+    <string name="setting_allow_folder">Cho phép quyền thư mục</string>
+    <string name="setting_allow_folder_granted_desc">Đã cấp quyền: %s (chạm để quản lý)</string>
+    <string name="setting_allow_folder_needed_desc">Cho phép Angkor VPN đọc tệp .ovpn từ thư mục trên thiết bị</string>
     <string name="setting_api_url_hint">URL API máy chủ</string>
     <string name="hint_username">Tên đăng nhập VPN</string>
     <string name="hint_password">Mật khẩu VPN</string>
@@ -159,6 +177,12 @@
     <string name="err_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
     <string name="err_connection_timeout">Hết thời gian chờ máy chủ. Máy chủ VPN không phản hồi kịp lúc.</string>
     <string name="err_service_init_failed">Khởi tạo OpenVPN thất bại. Vui lòng thử lại.</string>
+    <string name="err_vpngate_http">Lỗi HTTP từ VPN Gate (%d)</string>
+    <string name="err_vpngate_empty">VPN Gate trả về dữ liệu trống</string>
+    <string name="err_vpngate_malformed_csv">Dữ liệu CSV từ VPN Gate không hợp lệ</string>
+    <string name="err_vpngate_no_valid_servers">Không tìm thấy máy chủ OpenVPN hợp lệ từ VPN Gate</string>
+    <string name="err_vpngate_ssl">Lỗi kết nối SSL/TLS khi truy cập VPN Gate</string>
+    <string name="err_vpngate_network">Lỗi mạng khi kết nối đến VPN Gate</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, nhập tệp .ovpn và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
     <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và tệp .ovpn được lưu riêng tư trên thiết bị của bạn.</string>
 

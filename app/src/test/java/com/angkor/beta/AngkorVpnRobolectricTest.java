@@ -258,4 +258,52 @@ public class AngkorVpnRobolectricTest {
         assertTrue(fm.deleteProfile(imported.getId()));
         assertTrue(fm.scanImportedProfiles().isEmpty());
     }
+
+    @Test
+    public void testFreeServerManagerValidatesPublicConfigAndRetainsSearchableRelays() {
+        FreeServerManager serverManager = FreeServerManager.getInstance(context);
+        serverManager.clearCachedServerState();
+
+        String caOnlyOvpn = "client\ndev tun\nproto udp\nremote 203.0.113.44 1195\n"
+                + "resolv-retry infinite\nnobind\npersist-key\npersist-tun\n"
+                + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n";
+        assertTrue(serverManager.isValidOvpnConfig(caOnlyOvpn));
+        assertFalse(serverManager.isValidOvpnConfig("not an ovpn profile"));
+
+        String b64 = java.util.Base64.getEncoder().encodeToString(
+                caOnlyOvpn.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+        String csv = "*vpn_servers\n"
+                + "#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\n"
+                + "public-vpn-test,203.0.113.44,500000,-,72000000,\"Japan, Tokyo\",JP,12,1000,100,1000,2weeks,Volunteer,, " + b64 + "\n"
+                + "*\n";
+
+        FreeServerManager.VpnGateParseResult parsed = FreeServerManager.parseVpnGateCsvDetailed(csv, context);
+        assertTrue(parsed.csvHeaderFound);
+        assertEquals(1, parsed.validServerCount);
+        assertEquals(1, parsed.validOvpnCount);
+        assertEquals("Japan, Tokyo", parsed.servers.get(0).getCountryName());
+        assertEquals("203.0.113.44", parsed.servers.get(0).getIp());
+        assertTrue(parsed.servers.get(0).isAvailable());
+    }
+
+    @Test
+    public void testAllowFolderPermissionGrantCheckAndRevoke() {
+        FileManager fm = FileManager.getInstance(context);
+        fm.revokeFolderPermission();
+        assertFalse(fm.hasFolderPermission());
+        assertEquals("", fm.getAllowedFolderName());
+
+        android.net.Uri treeUri = android.net.Uri.parse(
+                "content://com.android.externalstorage.documents/tree/primary%3AAngkorVpn%2Fimport"
+        );
+        assertTrue(fm.grantFolderPermission(treeUri));
+        assertEquals(treeUri.toString(), PreferencesManager.getInstance(context).getImportTreeUri());
+        assertTrue(fm.hasFolderPermission());
+        assertEquals("AngkorVpn/import", fm.getAllowedFolderName());
+
+        fm.revokeFolderPermission();
+        assertFalse(fm.hasFolderPermission());
+        assertEquals("", PreferencesManager.getInstance(context).getImportTreeUri());
+    }
 }

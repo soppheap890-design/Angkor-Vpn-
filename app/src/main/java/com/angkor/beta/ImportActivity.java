@@ -15,12 +15,14 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
@@ -38,6 +40,8 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
     private ConnectionMonitor connectionMonitor;
 
     private TextView tvFolderPath;
+    private TextView tvFolderPermissionStatus;
+    private MaterialButton btnAllowFolder;
     private TextView tvEmpty;
     private ImportedProfileAdapter adapter;
     private ImportedOvpnProfile pendingConnectProfile;
@@ -69,17 +73,19 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
     private final ActivityResultLauncher<Uri> openFolderTreeLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), treeUri -> {
                 if (treeUri == null) {
+                    Toast.makeText(this, R.string.msg_folder_permission_denied, Toast.LENGTH_SHORT).show();
                     return;
                 }
-                try {
-                    int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION;
-                    getContentResolver().takePersistableUriPermission(treeUri, flags);
-                } catch (Exception ignored) {
-                }
-                prefsManager.setImportTreeUri(treeUri.toString());
-                tvFolderPath.setText(fileManager.getDisplayImportFolderPath());
+                fileManager.grantFolderPermission(treeUri);
+                refreshFolderPermissionUi();
                 refreshImportedList();
-                Toast.makeText(this, R.string.msg_folder_scanned, Toast.LENGTH_SHORT).show();
+                String folderName = fileManager.getAllowedFolderName();
+                Toast.makeText(
+                        this,
+                        getString(R.string.msg_folder_permission_granted,
+                                TextUtils.isEmpty(folderName) ? treeUri.toString() : folderName),
+                        Toast.LENGTH_SHORT
+                ).show();
             });
 
     private final ActivityResultLauncher<Intent> vpnConsentLauncher =
@@ -112,18 +118,35 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
     @Override
     protected void onResume() {
         super.onResume();
+        refreshFolderPermissionUi();
         refreshImportedList();
     }
 
     private void bindViews() {
         tvFolderPath = findViewById(R.id.tv_import_folder_path);
+        tvFolderPermissionStatus = findViewById(R.id.tv_folder_permission_status);
+        btnAllowFolder = findViewById(R.id.btn_link_saf_folder);
         tvEmpty = findViewById(R.id.tv_imported_empty);
-        tvFolderPath.setText(fileManager.getDisplayImportFolderPath());
+        refreshFolderPermissionUi();
 
         RecyclerView recycler = findViewById(R.id.recycler_imported_ovpn);
         recycler.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ImportedProfileAdapter(this);
         recycler.setAdapter(adapter);
+    }
+
+    private void refreshFolderPermissionUi() {
+        tvFolderPath.setText(fileManager.getDisplayImportFolderPath());
+        if (fileManager.hasFolderPermission()) {
+            String folderName = fileManager.getAllowedFolderName();
+            tvFolderPermissionStatus.setText(getString(R.string.folder_permission_status_allowed, folderName));
+            tvFolderPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+            btnAllowFolder.setText(R.string.btn_folder_allowed);
+        } else {
+            tvFolderPermissionStatus.setText(R.string.folder_permission_status_needed);
+            tvFolderPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_secondary));
+            btnAllowFolder.setText(R.string.btn_allow_folder);
+        }
     }
 
     private void applyInsets() {
@@ -156,8 +179,34 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
                         "text/plain"
                 }));
 
-        findViewById(R.id.btn_link_saf_folder).setOnClickListener(v ->
-                openFolderTreeLauncher.launch(null));
+        btnAllowFolder.setOnClickListener(v -> handleAllowFolderClick());
+    }
+
+    private void handleAllowFolderClick() {
+        if (fileManager.hasFolderPermission()) {
+            String allowedName = fileManager.getAllowedFolderName();
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_manage_folder_title)
+                    .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
+                    .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
+                            openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                    .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
+                        fileManager.revokeFolderPermission();
+                        refreshFolderPermissionUi();
+                        refreshImportedList();
+                        Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton(R.string.btn_close, null)
+                    .show();
+        } else {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_allow_folder_title)
+                    .setMessage(R.string.dialog_allow_folder_message)
+                    .setPositiveButton(R.string.btn_allow, (dialog, which) ->
+                            openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                    .setNegativeButton(R.string.action_cancel_dialog, null)
+                    .show();
+        }
     }
 
     private void refreshImportedList() {

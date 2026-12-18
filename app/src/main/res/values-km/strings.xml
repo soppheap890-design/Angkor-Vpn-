@@ -58,7 +58,7 @@
     <string name="btn_refresh_nodes">ពិនិត្យម៉ាស៊ីនមេ</string>
     <string name="btn_select_server">ជ្រើសរើស</string>
     <string name="btn_selected_server">បានជ្រើស</string>
-    <string name="server_status_ready">អនឡាញ • រួចរាល់</string>
+    <string name="server_status_ready">OVPN រួចរាល់ • អនឡាញ</string>
     <string name="server_status_active">បានភ្ជាប់</string>
     <string name="server_status_standby">កំពុងពិនិត្យ Ping</string>
     <string name="server_status_unreachable">មិនអាចភ្ជាប់បាន</string>
@@ -72,7 +72,8 @@
     <string name="label_vpngate_notice_title">បណ្តាញ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)</string>
     <string name="label_vpngate_notice_body">ម៉ាស៊ីនមេ OpenVPN សាធារណៈឥតគិតថ្លៃពីអ្នកស្ម័គ្រចិត្ត។ ភាពអាចប្រើបានអាចប្រែប្រួល ហើយអ្នកដំណើរការអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។</string>
     <string name="label_servers_loading">កំពុងស្វែងរកម៉ាស៊ីនមេ OpenVPN សាធារណៈ…</string>
-    <string name="label_servers_empty">រកមិនឃើញម៉ាស៊ីនមេ VPN Gate ដែលអាចភ្ជាប់បានទេ។ ចុចពិនិត្យម៉ាស៊ីនមេម្តងទៀត។</string>
+    <string name="label_servers_empty">រកមិនឃើញម៉ាស៊ីនមេ VPN Gate ដែលត្រឹមត្រូវទេ។ ចុចពិនិត្យម៉ាស៊ីនមេម្តងទៀត។</string>
+    <string name="msg_servers_loaded_count">បានផ្ទុកម៉ាស៊ីនមេ VPN Gate ចំនួន %d</string>
 
     <!-- Import OVPN -->
     <string name="title_import_ovpn">នាំចូល OVPN</string>
@@ -81,8 +82,22 @@
     <string name="import_folder_label">ថតនាំចូលស្វ័យប្រវត្តិ</string>
     <string name="import_folder_desc">ដាក់ឯកសារ .ovpn នៅទីនេះ ឬចុច នាំចូលឯកសារ .ovpn ដើម្បីជ្រើសពីឧបករណ៍។</string>
     <string name="btn_import_ovpn_files">នាំចូលឯកសារ .ovpn</string>
-    <string name="btn_open_folder">ភ្ជាប់ថតឯកសារ</string>
-    <string name="import_empty_state">មិនទាន់មានឯកសារ .ovpn បាននាំចូលទេ។ ចុចនាំចូលឯកសារ .ovpn ឬដាក់ក្នុង AngkorVpn/import/។</string>
+    <string name="btn_open_folder">អនុញ្ញាតថតឯកសារ</string>
+    <string name="btn_allow_folder">អនុញ្ញាតថតឯកសារ</string>
+    <string name="btn_folder_allowed">បានអនុញ្ញាតថត</string>
+    <string name="btn_change_folder">ប្តូរថតឯកសារ</string>
+    <string name="btn_revoke_folder">ដកសិទ្ធិ</string>
+    <string name="btn_allow">អនុញ្ញាត</string>
+    <string name="folder_permission_status_allowed">បានអនុញ្ញាតថតឯកសារ៖ %s</string>
+    <string name="folder_permission_status_needed">មិនទាន់អនុញ្ញាតថតឯកសារ • ចុច អនុញ្ញាតថតឯកសារ</string>
+    <string name="msg_folder_permission_granted">បានអនុញ្ញាតសិទ្ធិចូលប្រើថតឯកសារ៖ %s</string>
+    <string name="msg_folder_permission_denied">មិនបានអនុញ្ញាតសិទ្ធិចូលប្រើថតឯកសារទេ</string>
+    <string name="msg_folder_permission_revoked">បានដកសិទ្ធិចូលប្រើថតឯកសារ</string>
+    <string name="dialog_allow_folder_title">អនុញ្ញាតសិទ្ធិថតឯកសារ</string>
+    <string name="dialog_allow_folder_message">ផ្តល់សិទ្ធិឱ្យ Angkor VPN ចូលប្រើថតឯកសារលើឧបករណ៍របស់អ្នក ដើម្បីស្កេន និងផ្ទុកឯកសារ .ovpn ដោយស្វ័យប្រវត្តិ។</string>
+    <string name="dialog_manage_folder_title">បានអនុញ្ញាតថតឯកសារ</string>
+    <string name="dialog_manage_folder_message">ថតដែលបានអនុញ្ញាត៖ %s\nអ្នកអាចជ្រើសថតផ្សេង ឬដកសិទ្ធិថតឯកសារ។</string>
+    <string name="import_empty_state">មិនទាន់មានឯកសារ .ovpn បាននាំចូលទេ។ ចុចនាំចូលឯកសារ .ovpn ឬ អនុញ្ញាតថតឯកសារ។</string>
     <string name="import_date_format">បាននាំចូល៖ %s</string>
     <string name="import_status_valid">OVPN ត្រឹមត្រូវ • រួចរាល់</string>
     <string name="btn_connect_profile">ភ្ជាប់</string>
@@ -108,6 +123,9 @@
     <string name="setting_launch_connect_desc">ចាប់ផ្តើម OpenVPN ភ្លាមៗពេលបើកកម្មវិធី</string>
     <string name="setting_notifications">ការជូនដំណឹងការតភ្ជាប់</string>
     <string name="setting_notifications_desc">បង្ហាញស្ថានភាព OpenVPN នៅរបារជូនដំណឹង</string>
+    <string name="setting_allow_folder">អនុញ្ញាតសិទ្ធិថតឯកសារ</string>
+    <string name="setting_allow_folder_granted_desc">បានអនុញ្ញាត៖ %s (ចុចដើម្បីគ្រប់គ្រង)</string>
+    <string name="setting_allow_folder_needed_desc">អនុញ្ញាតឱ្យ Angkor VPN អានឯកសារ .ovpn ពីថតឯកសារ</string>
     <string name="setting_api_url_hint">URL API ម៉ាស៊ីនមេ</string>
     <string name="hint_username">ឈ្មោះអ្នកប្រើ VPN</string>
     <string name="hint_password">ពាក្យសម្ងាត់ VPN</string>
@@ -159,6 +177,12 @@
     <string name="err_vpn_permission_denied">ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ។</string>
     <string name="err_connection_timeout">ម៉ាស៊ីនមេអស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
     <string name="err_service_init_failed">ការចាប់ផ្តើម OpenVPN បរាជ័យ។</string>
+    <string name="err_vpngate_http">កំហុស HTTP ពី VPN Gate (%d)</string>
+    <string name="err_vpngate_empty">VPN Gate បានបញ្ជូនទិន្នន័យទទេ</string>
+    <string name="err_vpngate_malformed_csv">ទិន្នន័យ CSV ពី VPN Gate មិនត្រឹមត្រូវទេ</string>
+    <string name="err_vpngate_no_valid_servers">រកមិនឃើញម៉ាស៊ីនមេ OpenVPN ត្រឹមត្រូវពី VPN Gate ទេ</string>
+    <string name="err_vpngate_ssl">កំហុសសុវត្ថិភាព SSL/TLS ពេលភ្ជាប់ទៅ VPN Gate</string>
+    <string name="err_vpngate_network">កំហុសបណ្តាញពេលទាក់ទង VPN Gate</string>
     <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ដោយប្រើ Android VpnService ការនាំចូល .ovpn និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
     <string name="privacy_text">គោលការណ៍ឯកជនភាព Angkor VPN\n\n• ការអ៊ិនគ្រីប៖ ចរាចរណ៍ OpenVPN ត្រូវបានអ៊ិនគ្រីបរវាងឧបករណ៍ និងម៉ាស៊ីនមេ។\n• ម៉ាស៊ីនមេសាធារណៈ៖ ម៉ាស៊ីនមេឥតគិតថ្លៃពី VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន) ត្រូវបានដំណើរការដោយអ្នកស្ម័គ្រចិត្ត ដែលអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។\n• ការផ្ទុកក្នុងឧបករណ៍៖ ការកំណត់ និងឯកសារ .ovpn ត្រូវបានរក្សាទុកជាឯកជនលើឧបករណ៍របស់អ្នក។</string>
 

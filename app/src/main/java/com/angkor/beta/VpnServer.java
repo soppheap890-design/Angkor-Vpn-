@@ -15,6 +15,7 @@ public class VpnServer {
     private final String id;
     private String name;
     private String hostname;
+    private String ip;
     private String countryCode;
     private String countryName;
     private String region;
@@ -63,6 +64,14 @@ public class VpnServer {
 
     public void setHostname(String hostname) {
         this.hostname = hostname;
+    }
+
+    public String getIp() {
+        return ip;
+    }
+
+    public void setIp(String ip) {
+        this.ip = ip;
     }
 
     public String getCountryCode() {
@@ -249,8 +258,12 @@ public class VpnServer {
     }
 
     public String getDisplayHostname() {
-        String base = !isEmpty(hostname) ? hostname : (!isEmpty(remoteHost) ? remoteHost : name);
-        return base + " • " + protocol;
+        String host = !isEmpty(hostname) ? hostname : (!isEmpty(remoteHost) ? remoteHost : name);
+        String displayIp = !isEmpty(ip) ? ip : (!isEmpty(remoteHost) ? remoteHost : "");
+        if (!isEmpty(displayIp) && !displayIp.equalsIgnoreCase(host)) {
+            return host + " (" + displayIp + ") • " + protocol;
+        }
+        return host + " • " + protocol;
     }
 
     public static String formatSpeedMbps(long bps) {

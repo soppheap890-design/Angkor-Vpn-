@@ -3,6 +3,8 @@ package com.angkor.beta;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
+import android.content.UriPermission;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -139,18 +141,124 @@ public final class FileManager {
     }
 
     public String getDisplayImportFolderPath() {
-        String customUri = prefsManager.getImportTreeUri();
-        if (!TextUtils.isEmpty(customUri)) {
-            try {
-                Uri treeUri = Uri.parse(customUri);
-                String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
-                if (!TextUtils.isEmpty(treeDocId)) {
-                    return IMPORT_FOLDER_DISPLAY_PATH + " (" + treeDocId + ")";
+        String allowedName = getAllowedFolderName();
+        if (!TextUtils.isEmpty(allowedName)) {
+            return IMPORT_FOLDER_DISPLAY_PATH + " • Allowed: " + allowedName;
+        }
+        return IMPORT_FOLDER_DISPLAY_PATH;
+    }
+
+    /**
+     * Checks whether a persisted Storage Access Framework folder permission is currently granted.
+     */
+    public boolean hasFolderPermission() {
+        String treeUriStr = prefsManager.getImportTreeUri();
+        if (TextUtils.isEmpty(treeUriStr)) {
+            return false;
+        }
+        try {
+            Uri treeUri = Uri.parse(treeUriStr);
+            List<UriPermission> persisted = appContext.getContentResolver().getPersistedUriPermissions();
+            if (persisted != null) {
+                for (UriPermission perm : persisted) {
+                    if (perm != null && treeUri.equals(perm.getUri()) && perm.isReadPermission()) {
+                        return true;
+                    }
                 }
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Persists SAF folder access permission granted via Android's OpenDocumentTree system prompt.
+     */
+    public boolean grantFolderPermission(Uri treeUri) {
+        if (treeUri == null) {
+            return false;
+        }
+        boolean persisted = false;
+        try {
+            appContext.getContentResolver().takePersistableUriPermission(
+                    treeUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            );
+            persisted = true;
+        } catch (SecurityException | UnsupportedOperationException writeUnsupported) {
+            try {
+                appContext.getContentResolver().takePersistableUriPermission(
+                        treeUri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+                persisted = true;
+            } catch (Exception ignored) {
+            }
+        } catch (Exception ignored) {
+        }
+        prefsManager.setImportTreeUri(treeUri.toString());
+        return persisted || !TextUtils.isEmpty(prefsManager.getImportTreeUri());
+    }
+
+    /**
+     * Releases any persisted SAF folder permission and clears the linked folder URI.
+     */
+    public void revokeFolderPermission() {
+        String treeUriStr = prefsManager.getImportTreeUri();
+        if (!TextUtils.isEmpty(treeUriStr)) {
+            try {
+                Uri treeUri = Uri.parse(treeUriStr);
+                appContext.getContentResolver().releasePersistableUriPermission(
+                        treeUri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                );
+            } catch (Exception ignored) {
+                try {
+                    appContext.getContentResolver().releasePersistableUriPermission(
+                            Uri.parse(treeUriStr),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    );
+                } catch (Exception ignoredInner) {
+                }
+            }
+        }
+        prefsManager.setImportTreeUri("");
+    }
+
+    public String getAllowedFolderName() {
+        if (!hasFolderPermission()) {
+            return "";
+        }
+        String customUri = prefsManager.getImportTreeUri();
+        try {
+            Uri treeUri = Uri.parse(customUri);
+            String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
+            if (!TextUtils.isEmpty(treeDocId)) {
+                int colon = treeDocId.indexOf(':');
+                String clean = colon >= 0 && colon + 1 < treeDocId.length()
+                        ? treeDocId.substring(colon + 1)
+                        : treeDocId;
+                return clean.isEmpty() ? treeDocId : clean;
+            }
+        } catch (Exception ignored) {
+        }
+        return customUri;
+    }
+
+    public Uri getSuggestedInitialFolderUri() {
+        String existing = prefsManager.getImportTreeUri();
+        if (!TextUtils.isEmpty(existing)) {
+            try {
+                return Uri.parse(existing);
             } catch (Exception ignored) {
             }
         }
-        return IMPORT_FOLDER_DISPLAY_PATH;
+        try {
+            return DocumentsContract.buildRootUri("com.android.externalstorage.documents", "primary");
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     /**
@@ -277,7 +385,7 @@ public final class FileManager {
             }
         }
 
-        // 3. Scan persisted SAF tree folder if user granted access
+        // 3. Scan persisted SAF tree folder if user granted Allow Folder permission
         String treeUriStr = prefsManager.getImportTreeUri();
         if (!TextUtils.isEmpty(treeUriStr)) {
             try {
@@ -296,24 +404,35 @@ public final class FileManager {
                             String name = cursor.getString(1);
                             String mime = cursor.getString(2);
                             if (!DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)
-                                    && hasOvpnExtension(name)
-                                    && findByFileName(catalog, name) == null) {
+                                    && hasOvpnExtension(name)) {
                                 Uri docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId);
                                 String content = readUriText(docUri);
+                                ImportedOvpnProfile existing = findByFileName(catalog, name);
                                 ValidationResult validation = validateOvpnContent(appContext, content);
-                                saveOrUpdateProfileLocked(
-                                        catalog,
-                                        name,
-                                        stripOvpnExtension(name),
-                                        content,
-                                        validation,
-                                        false
-                                );
-                                changed = true;
+                                if (existing == null) {
+                                    saveOrUpdateProfileLocked(
+                                            catalog,
+                                            name,
+                                            stripOvpnExtension(name),
+                                            content,
+                                            validation,
+                                            false
+                                    );
+                                    changed = true;
+                                } else if (!TextUtils.equals(existing.getOvpnConfig(), content)) {
+                                    existing.setOvpnContent(content);
+                                    existing.setStatus(validation.status);
+                                    existing.setStatusDetail(validation.detail);
+                                    applyValidationMeta(existing, validation);
+                                    changed = true;
+                                }
                             }
                         }
                     }
                 }
+            } catch (SecurityException secEx) {
+                Log.w(TAG, "Folder permission revoked by system: " + secEx.getMessage());
+                prefsManager.setImportTreeUri("");
             } catch (Exception e) {
                 Log.d(TAG, "SAF tree scan skipped: " + e.getMessage());
             }

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -31,12 +32,15 @@ public class SettingsActivity extends AppCompatActivity {
 
     private PreferencesManager prefsManager;
 
+    private FileManager fileManager;
+
     private MaterialSwitch switchAutoConnect;
     private MaterialSwitch switchAutoReconnect;
     private MaterialSwitch switchLaunchConnect;
     private MaterialSwitch switchNotifications;
     private MaterialSwitch switchDarkTheme;
     private TextView tvCurrentLanguage;
+    private TextView tvAllowFolderStatus;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -47,6 +51,23 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<Uri> allowFolderLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), treeUri -> {
+                if (treeUri == null) {
+                    Toast.makeText(this, R.string.msg_folder_permission_denied, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                fileManager.grantFolderPermission(treeUri);
+                refreshFolderPermissionState();
+                String folderName = fileManager.getAllowedFolderName();
+                Toast.makeText(
+                        this,
+                        getString(R.string.msg_folder_permission_granted,
+                                TextUtils.isEmpty(folderName) ? treeUri.toString() : folderName),
+                        Toast.LENGTH_SHORT
+                ).show();
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
@@ -54,11 +75,18 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_settings);
 
         prefsManager = PreferencesManager.getInstance(this);
+        fileManager = FileManager.getInstance(this);
 
         applyInsets();
         bindViews();
         populateState();
         setupListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshFolderPermissionState();
     }
 
     private void applyInsets() {
@@ -82,6 +110,7 @@ public class SettingsActivity extends AppCompatActivity {
         switchNotifications = findViewById(R.id.switch_setting_notifications);
         switchDarkTheme = findViewById(R.id.switch_setting_dark_theme);
         tvCurrentLanguage = findViewById(R.id.tv_current_language);
+        tvAllowFolderStatus = findViewById(R.id.tv_allow_folder_status);
     }
 
     private void populateState() {
@@ -93,6 +122,21 @@ public class SettingsActivity extends AppCompatActivity {
 
         String currentLang = LanguageManager.getSelectedLanguage(this);
         tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(currentLang));
+        refreshFolderPermissionState();
+    }
+
+    private void refreshFolderPermissionState() {
+        if (tvAllowFolderStatus == null || fileManager == null) {
+            return;
+        }
+        if (fileManager.hasFolderPermission()) {
+            String folderName = fileManager.getAllowedFolderName();
+            tvAllowFolderStatus.setText(getString(R.string.setting_allow_folder_granted_desc, folderName));
+            tvAllowFolderStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+        } else {
+            tvAllowFolderStatus.setText(R.string.setting_allow_folder_needed_desc);
+            tvAllowFolderStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_secondary));
+        }
     }
 
     private void setupListeners() {
@@ -137,6 +181,7 @@ public class SettingsActivity extends AppCompatActivity {
             AngkorVpnApplication.applyTheme(isChecked);
         });
 
+        findViewById(R.id.row_allow_folder).setOnClickListener(v -> handleAllowFolderClick());
         findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.row_about).setOnClickListener(v -> showAboutDialog());
         findViewById(R.id.row_privacy).setOnClickListener(v -> showPrivacyDialog());
@@ -145,6 +190,32 @@ public class SettingsActivity extends AppCompatActivity {
             int cleared = FileManager.getInstance(this).clearTemporaryFiles();
             Toast.makeText(this, getString(R.string.msg_temp_cleared, cleared), Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void handleAllowFolderClick() {
+        if (fileManager.hasFolderPermission()) {
+            String allowedName = fileManager.getAllowedFolderName();
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_manage_folder_title)
+                    .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
+                    .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
+                            allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                    .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
+                        fileManager.revokeFolderPermission();
+                        refreshFolderPermissionState();
+                        Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton(R.string.btn_close, null)
+                    .show();
+        } else {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_allow_folder_title)
+                    .setMessage(R.string.dialog_allow_folder_message)
+                    .setPositiveButton(R.string.btn_allow, (dialog, which) ->
+                            allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                    .setNegativeButton(R.string.action_cancel_dialog, null)
+                    .show();
+        }
     }
 
     private void showLanguageDialog() {
