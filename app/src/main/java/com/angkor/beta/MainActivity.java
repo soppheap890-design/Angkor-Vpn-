@@ -19,9 +19,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -40,6 +37,7 @@ public class MainActivity extends AppCompatActivity implements
     private ConnectionMonitor connectionMonitor;
 
     private View mainContentContainer;
+    private View cardStatus;
     private View btnConnectReactor;
     private View viewStatusIndicator;
     private View viewBadgeDot;
@@ -54,6 +52,10 @@ public class MainActivity extends AppCompatActivity implements
     private ImageView ivSelectedFlag;
     private TextView tvCurrentServerName;
     private TextView tvCurrentServerMeta;
+    private TextView tvInfoSource;
+    private TextView tvInfoIp;
+    private TextView tvInfoProtocol;
+    private TextView tvInfoPingSpeed;
     private MaterialSwitch switchAutoConnect;
     private MaterialSwitch switchAutoReconnect;
 
@@ -89,6 +91,7 @@ public class MainActivity extends AppCompatActivity implements
         connectionMonitor = ConnectionMonitor.getInstance(this);
 
         bindViews();
+        GlassBlurHelper.applySubtleBackgroundBlur(findViewById(R.id.iv_temple_bg));
         applyEdgeToEdgeInsets();
         BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
         setupListeners();
@@ -119,6 +122,7 @@ public class MainActivity extends AppCompatActivity implements
 
     private void bindViews() {
         mainContentContainer = findViewById(R.id.main_content_container);
+        cardStatus = findViewById(R.id.card_status);
         btnConnectReactor = findViewById(R.id.btn_connect_reactor);
         viewStatusIndicator = findViewById(R.id.view_status_indicator);
         viewBadgeDot = findViewById(R.id.view_badge_dot);
@@ -133,39 +137,20 @@ public class MainActivity extends AppCompatActivity implements
         ivSelectedFlag = findViewById(R.id.iv_selected_flag);
         tvCurrentServerName = findViewById(R.id.tv_current_server_name);
         tvCurrentServerMeta = findViewById(R.id.tv_current_server_meta);
+        tvInfoSource = findViewById(R.id.tv_info_source);
+        tvInfoIp = findViewById(R.id.tv_info_ip);
+        tvInfoProtocol = findViewById(R.id.tv_info_protocol);
+        tvInfoPingSpeed = findViewById(R.id.tv_info_ping_speed);
         switchAutoConnect = findViewById(R.id.switch_auto_connect);
         switchAutoReconnect = findViewById(R.id.switch_auto_reconnect);
     }
 
     private void applyEdgeToEdgeInsets() {
-        final View bottomNav = findViewById(R.id.bottom_nav_bar);
-        final int basePadLeft = mainContentContainer.getPaddingLeft();
-        final int basePadTop = mainContentContainer.getPaddingTop();
-        final int basePadRight = mainContentContainer.getPaddingRight();
-        final int basePadBottom = mainContentContainer.getPaddingBottom();
-        final int navPadLeft = bottomNav != null ? bottomNav.getPaddingLeft() : 0;
-        final int navPadTop = bottomNav != null ? bottomNav.getPaddingTop() : 0;
-        final int navPadRight = bottomNav != null ? bottomNav.getPaddingRight() : 0;
-        final int navPadBottom = bottomNav != null ? bottomNav.getPaddingBottom() : 0;
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_main), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            mainContentContainer.setPadding(
-                    basePadLeft + bars.left,
-                    basePadTop + bars.top,
-                    basePadRight + bars.right,
-                    basePadBottom
-            );
-            if (bottomNav != null) {
-                bottomNav.setPadding(
-                        navPadLeft + bars.left,
-                        navPadTop,
-                        navPadRight + bars.right,
-                        navPadBottom + bars.bottom
-                );
-            }
-            return insets;
-        });
+        GlassBlurHelper.applyFloatingNavInsets(
+                findViewById(R.id.root_main),
+                mainContentContainer,
+                findViewById(R.id.bottom_nav_bar)
+        );
     }
 
     private void setupListeners() {
@@ -274,6 +259,14 @@ public class MainActivity extends AppCompatActivity implements
                 tvCurrentServerMeta.setText(imported.getFileName() + " • " + imported.getHostSummary());
                 tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this,
                         imported.isValid() ? R.color.angkor_neon_blue : R.color.angkor_status_warning));
+                updateServerInfoCard(
+                        getString(R.string.label_source_imported),
+                        !TextUtils.isEmpty(imported.getRemoteHost())
+                                ? imported.getRemoteHost()
+                                : getString(R.string.label_value_na),
+                        formatProtocolWithPort(imported.getProtocol(), imported.getRemotePort()),
+                        getString(R.string.latency_na)
+                );
                 return;
             }
         }
@@ -284,6 +277,12 @@ public class MainActivity extends AppCompatActivity implements
             tvCurrentServerName.setText(R.string.no_server_selected);
             tvCurrentServerMeta.setText(R.string.server_meta_auto_best);
             tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+            updateServerInfoCard(
+                    getString(R.string.label_source_vpngate),
+                    getString(R.string.label_value_na),
+                    getString(R.string.label_value_na),
+                    getString(R.string.latency_na)
+            );
             return;
         }
         ivSelectedFlag.setImageResource(server.getFlagDrawableRes());
@@ -294,6 +293,36 @@ public class MainActivity extends AppCompatActivity implements
         String speedLabel = VpnServer.formatSpeedMbps(server.getReportedSpeedBps());
         tvCurrentServerMeta.setText(server.getDisplayHostname() + " • " + pingLabel + " • " + speedLabel);
         tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+
+        String ipOrHost = !TextUtils.isEmpty(server.getDisplayIp())
+                ? server.getDisplayIp()
+                : getString(R.string.label_value_na);
+        updateServerInfoCard(
+                getString(R.string.label_source_vpngate),
+                ipOrHost,
+                formatProtocolWithPort(server.getProtocol(), server.getRemotePort()),
+                pingLabel
+        );
+    }
+
+    private String formatProtocolWithPort(String protocol, int port) {
+        String proto = !TextUtils.isEmpty(protocol) ? protocol.toUpperCase(java.util.Locale.US) : "UDP";
+        return port > 0 ? proto + ":" + port : proto;
+    }
+
+    private void updateServerInfoCard(String source, String ip, String protocol, String ping) {
+        if (tvInfoSource != null) {
+            tvInfoSource.setText(source);
+        }
+        if (tvInfoIp != null) {
+            tvInfoIp.setText(ip);
+        }
+        if (tvInfoProtocol != null) {
+            tvInfoProtocol.setText(protocol);
+        }
+        if (tvInfoPingSpeed != null) {
+            tvInfoPingSpeed.setText(ping);
+        }
     }
 
     private void refreshAutoSwitches() {
@@ -321,6 +350,7 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_disconnect);
                 btnConnectReactor.setSelected(true);
                 btnConnectReactor.setActivated(false);
+                setStatusCardGlow(true);
                 setStatusDotColor(viewStatusIndicator, R.color.angkor_status_connected);
                 updateHeaderBadge(R.string.badge_protected, R.color.angkor_status_connected);
                 refreshServerSummary();
@@ -418,6 +448,7 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
+                setStatusCardGlow(false);
                 updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
                 break;
 
@@ -429,9 +460,16 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
+                setStatusCardGlow(false);
                 setStatusDotColor(viewStatusIndicator, R.color.angkor_status_disconnected);
                 updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
                 break;
+        }
+    }
+
+    private void setStatusCardGlow(boolean glowing) {
+        if (cardStatus != null) {
+            cardStatus.setBackgroundResource(glowing ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card);
         }
     }
 

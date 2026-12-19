@@ -1,35 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Subtle neon blue ambient halo around floating bar -->
     <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1F168BFF" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <!-- Floating dark translucent glass bar (26dp rounded) -->
+    <item
+        android:bottom="1.5dp"
+        android:left="1.5dp"
+        android:right="1.5dp"
+        android:top="1.5dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:endColor="#F205070D"
-                android:startColor="#EB0A1020"
+                android:endColor="#D8060B17"
+                android:startColor="#BE101827"
                 android:type="linear" />
+            <corners android:radius="26dp" />
+            <stroke
+                android:width="1dp"
+                android:color="#6E38BDF8" />
         </shape>
     </item>
-    <!-- Crisp neon blue top hairline -->
-    <item android:gravity="top">
+    <!-- Top ice-blue specular glass reflection line -->
+    <item
+        android:gravity="top"
+        android:left="26dp"
+        android:right="26dp"
+        android:top="2dp">
         <shape android:shape="rectangle">
             <size android:height="1dp" />
             <gradient
                 android:angle="0"
-                android:centerColor="#8838BDF8"
-                android:endColor="#1A168BFF"
-                android:startColor="#1A168BFF"
+                android:centerColor="#A87DD3FC"
+                android:endColor="#007DD3FC"
+                android:startColor="#007DD3FC"
                 android:type="linear" />
         </shape>
     </item>
-    <!-- Tiny centered gold Khmer diamond crest on top edge -->
+    <!-- Delicate centered Khmer soft-gold crest -->
     <item
         android:gravity="top|center_horizontal"
-        android:top="0dp">
+        android:top="1.5dp">
         <shape android:shape="rectangle">
             <size
-                android:width="36dp"
-                android:height="2dp" />
-            <solid android:color="#88D8BD83" />
+                android:width="32dp"
+                android:height="1.6dp" />
+            <solid android:color="#80D8BD83" />
             <corners android:radius="1dp" />
         </shape>
     </item>

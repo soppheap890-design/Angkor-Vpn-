@@ -12,8 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 /**
- * Lightweight animated neon-blue temple halo surrounding the circular Connect button.
- * Includes subtle 12-point Khmer-inspired soft-gold compass ticks and automatic pause when hidden.
+ * Lightweight animated neon-blue & electric-cyan ring surrounding the circular frosted-glass
+ * Connect button. Features connecting loading sweep, cyan pulse wave when connected, subtle
+ * 12-point Khmer soft-gold compass ticks, and automatic pause when hidden.
  */
 public class NeonConnectionRingView extends View {
 
@@ -21,15 +22,19 @@ public class NeonConnectionRingView extends View {
 
     private final Paint outerHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint outerGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint pulseWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint secondaryArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint innerRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
+    private final RectF innerArcBounds = new RectF();
 
     private OpenVpnManager.VpnState vpnState = OpenVpnManager.VpnState.DISCONNECTED;
     private float angle = 0f;
     private float pulsePhase = 0f;
+    private float waveProgress = 0f;
     private long lastFrameNanos = 0L;
     private boolean attached = false;
     private boolean animating = false;
@@ -56,26 +61,33 @@ public class NeonConnectionRingView extends View {
         float density = getResources().getDisplayMetrics().density;
 
         outerHaloPaint.setStyle(Paint.Style.STROKE);
-        outerHaloPaint.setStrokeWidth(24f * density);
+        outerHaloPaint.setStrokeWidth(26f * density);
 
         outerGlowPaint.setStyle(Paint.Style.STROKE);
-        outerGlowPaint.setStrokeWidth(10f * density);
+        outerGlowPaint.setStrokeWidth(11f * density);
+
+        pulseWavePaint.setStyle(Paint.Style.STROKE);
+        pulseWavePaint.setStrokeWidth(2.2f * density);
 
         trackPaint.setStyle(Paint.Style.STROKE);
-        trackPaint.setStrokeWidth(2.4f * density);
-        trackPaint.setColor(0x33168BFF);
+        trackPaint.setStrokeWidth(2.2f * density);
+        trackPaint.setColor(0x38168BFF);
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
         arcPaint.setStrokeWidth(4.8f * density);
 
+        secondaryArcPaint.setStyle(Paint.Style.STROKE);
+        secondaryArcPaint.setStrokeCap(Paint.Cap.ROUND);
+        secondaryArcPaint.setStrokeWidth(2.2f * density);
+
         innerRingPaint.setStyle(Paint.Style.STROKE);
         innerRingPaint.setStrokeWidth(1.2f * density);
-        innerRingPaint.setColor(0x4838BDF8);
+        innerRingPaint.setColor(0x5238BDF8);
 
         tickPaint.setStyle(Paint.Style.STROKE);
         tickPaint.setStrokeCap(Paint.Cap.ROUND);
-        tickPaint.setStrokeWidth(1.5f * density);
+        tickPaint.setStrokeWidth(1.4f * density);
         tickPaint.setColor(0x66D8BD83);
     }
 
@@ -91,12 +103,12 @@ public class NeonConnectionRingView extends View {
         float cy = h / 2f;
         connectingGradient = new SweepGradient(
                 cx, cy,
-                new int[]{0x00168BFF, 0xFF168BFF, 0xFF38BDF8, 0xFFFFFFFF, 0x00168BFF},
-                new float[]{0f, 0.35f, 0.72f, 0.90f, 1f}
+                new int[]{0x00168BFF, 0xFF168BFF, 0xFF38BDF8, 0xFF7DD3FC, 0xFFF8FAFC, 0x00168BFF},
+                new float[]{0f, 0.28f, 0.58f, 0.80f, 0.92f, 1f}
         );
         connectedGradient = new SweepGradient(
                 cx, cy,
-                new int[]{0xFF22C55E, 0xFF38BDF8, 0xFF4ADE80, 0xFF168BFF, 0xFF22C55E},
+                new int[]{0xFF168BFF, 0xFF38BDF8, 0xFF7DD3FC, 0xFF38BDF8, 0xFF168BFF},
                 null
         );
     }
@@ -160,37 +172,51 @@ public class NeonConnectionRingView extends View {
         boolean connected = vpnState == OpenVpnManager.VpnState.CONNECTED;
         boolean errorState = vpnState == OpenVpnManager.VpnState.FAILED;
 
-        angle = (angle + (activeSpinner ? 210f : connected ? 36f : 14f) * dt) % 360f;
-        pulsePhase = (pulsePhase + (activeSpinner ? 3.8f : 1.5f) * dt) % 6.283f;
+        angle = (angle + (activeSpinner ? 225f : connected ? 42f : 14f) * dt) % 360f;
+        pulsePhase = (pulsePhase + (activeSpinner ? 4.2f : connected ? 2.4f : 1.4f) * dt) % 6.283f;
+        if (connected || activeSpinner) {
+            waveProgress = (waveProgress + (activeSpinner ? 0.72f : 0.45f) * dt) % 1f;
+        }
 
         float pulse = 0.5f + 0.5f * (float) Math.sin(pulsePhase);
         float density = getResources().getDisplayMetrics().density;
-        float margin = 22f * density;
+        float margin = 24f * density;
         float radius = Math.min(w, h) / 2f - margin;
         float cx = w / 2f;
         float cy = h / 2f;
 
         arcBounds.set(cx - radius, cy - radius, cx + radius, cy + radius);
+        float innerRadius = radius - 10f * density;
+        innerArcBounds.set(cx - innerRadius, cy - innerRadius, cx + innerRadius, cy + innerRadius);
 
         int glowColor;
         int haloAlpha;
         int glowAlpha;
         if (connected) {
-            glowColor = 0xFF22C55E;
-            haloAlpha = (int) (14 + pulse * 18);
-            glowAlpha = (int) (28 + pulse * 34);
+            glowColor = 0xFF38BDF8; // Electric cyan neon pulse when connected
+            haloAlpha = (int) (20 + pulse * 26);
+            glowAlpha = (int) (38 + pulse * 48);
         } else if (errorState) {
             glowColor = 0xFFEF4444;
             haloAlpha = (int) (12 + pulse * 16);
             glowAlpha = (int) (26 + pulse * 28);
         } else if (activeSpinner) {
-            glowColor = 0xFF38BDF8;
-            haloAlpha = (int) (18 + pulse * 24);
-            glowAlpha = (int) (36 + pulse * 44);
+            glowColor = 0xFF168BFF; // Electric neon blue while connecting
+            haloAlpha = (int) (20 + pulse * 28);
+            glowAlpha = (int) (40 + pulse * 52);
         } else {
             glowColor = 0xFF168BFF;
-            haloAlpha = (int) (12 + pulse * 16);
-            glowAlpha = (int) (22 + pulse * 24);
+            haloAlpha = (int) (10 + pulse * 12);
+            glowAlpha = (int) (20 + pulse * 20);
+        }
+
+        // Expanding subtle cyan/blue pulse wave when connected or connecting
+        if (connected || activeSpinner) {
+            float waveRadius = radius + waveProgress * (16f * density);
+            int waveAlpha = (int) ((1f - waveProgress) * (connected ? 88f : 72f));
+            pulseWavePaint.setColor(connected ? 0xFF7DD3FC : 0xFF38BDF8);
+            pulseWavePaint.setAlpha(waveAlpha);
+            canvas.drawCircle(cx, cy, waveRadius, pulseWavePaint);
         }
 
         outerHaloPaint.setColor(glowColor);
@@ -201,17 +227,16 @@ public class NeonConnectionRingView extends View {
         outerGlowPaint.setAlpha(glowAlpha);
         canvas.drawCircle(cx, cy, radius, outerGlowPaint);
 
-        trackPaint.setColor(connected ? 0x4422C55E : errorState ? 0x44EF4444 : 0x3338BDF8);
+        trackPaint.setColor(connected ? 0x557DD3FC : errorState ? 0x44EF4444 : 0x3338BDF8);
         canvas.drawCircle(cx, cy, radius, trackPaint);
 
-        float innerRadius = radius - 10f * density;
-        innerRingPaint.setColor(connected ? 0x554ADE80 : errorState ? 0x44EF4444 : 0x4838BDF8);
+        innerRingPaint.setColor(connected ? 0x707DD3FC : errorState ? 0x44EF4444 : 0x4838BDF8);
         canvas.drawCircle(cx, cy, innerRadius, innerRingPaint);
 
         // Subtle 12-point Khmer-inspired soft-gold compass tick marks on the inner ring
         float tickInner = innerRadius - 3.5f * density;
         float tickOuter = innerRadius + 2.5f * density;
-        tickPaint.setColor(connected ? 0x88D8BD83 : 0x5CD8BD83);
+        tickPaint.setColor(connected ? 0x99D8BD83 : 0x5AD8BD83);
         for (int i = 0; i < TICK_COUNT; i++) {
             double rad = Math.toRadians(i * (360.0 / TICK_COUNT));
             float cos = (float) Math.cos(rad);
@@ -233,16 +258,26 @@ public class NeonConnectionRingView extends View {
             canvas.drawArc(arcBounds, 0f, 360f, false, arcPaint);
         } else if (activeSpinner) {
             arcPaint.setShader(connectingGradient);
-            canvas.drawArc(arcBounds, 0f, 240f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, 250f, false, arcPaint);
         } else if (errorState) {
             arcPaint.setShader(null);
             arcPaint.setColor(0xFFEF4444);
             canvas.drawArc(arcBounds, 0f, 160f, false, arcPaint);
         } else {
             arcPaint.setShader(connectingGradient);
-            canvas.drawArc(arcBounds, 0f, 115f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, 118f, false, arcPaint);
         }
         canvas.restore();
+
+        // Counter-rotating subtle ice-blue arc during active loading states
+        if (activeSpinner) {
+            canvas.save();
+            canvas.rotate(-angle * 0.68f, cx, cy);
+            secondaryArcPaint.setColor(0xAA7DD3FC);
+            canvas.drawArc(innerArcBounds, 0f, 92f, false, secondaryArcPaint);
+            canvas.drawArc(innerArcBounds, 180f, 92f, false, secondaryArcPaint);
+            canvas.restore();
+        }
 
         if (animating) {
             postInvalidateOnAnimation();

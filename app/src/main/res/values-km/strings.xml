@@ -55,6 +55,14 @@
     <string name="default_timer">00:00:00</string>
     <string name="no_server_selected">ម៉ាស៊ីនមេល្អបំផុត</string>
     <string name="server_meta_auto_best">ជ្រើសម៉ាស៊ីនមេ VPN Gate ល្អបំផុតស្វ័យប្រវត្តិ</string>
+    <string name="label_server_info">ព័ត៌មានម៉ាស៊ីនមេ</string>
+    <string name="label_info_ip">IP / ម៉ាស៊ីន</string>
+    <string name="label_info_protocol">ពិធីការ</string>
+    <string name="label_info_ping_speed">PING</string>
+    <string name="label_info_source">ប្រភព</string>
+    <string name="label_source_vpngate">VPN Gate</string>
+    <string name="label_source_imported">បាននាំចូល</string>
+    <string name="label_value_na">—</string>
 
     <!-- Server Selection -->
     <string name="title_servers">ជ្រើសរើសម៉ាស៊ីនមេ</string>

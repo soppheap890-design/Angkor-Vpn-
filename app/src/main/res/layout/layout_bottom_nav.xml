@@ -4,15 +4,19 @@
     android:id="@+id/bottom_nav_bar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="10dp"
     android:background="@drawable/bg_nav_bar"
     android:baselineAligned="false"
-    android:elevation="12dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:elevation="16dp"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="62dp"
     android:orientation="horizontal"
     android:paddingHorizontal="6dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <!-- 1. Home -->
     <LinearLayout
@@ -31,7 +35,7 @@
 
         <FrameLayout
             android:id="@+id/nav_pill_home"
-            android:layout_width="44dp"
+            android:layout_width="46dp"
             android:layout_height="28dp">
 
             <ImageView
@@ -74,7 +78,7 @@
 
         <FrameLayout
             android:id="@+id/nav_pill_servers"
-            android:layout_width="44dp"
+            android:layout_width="46dp"
             android:layout_height="28dp">
 
             <ImageView
@@ -100,7 +104,7 @@
             android:textSize="10sp" />
     </LinearLayout>
 
-    <!-- 3. Import OVPN -->
+    <!-- 3. Import -->
     <LinearLayout
         android:id="@+id/nav_tab_import"
         android:layout_width="0dp"
@@ -117,7 +121,7 @@
 
         <FrameLayout
             android:id="@+id/nav_pill_import"
-            android:layout_width="44dp"
+            android:layout_width="46dp"
             android:layout_height="28dp">
 
             <ImageView
@@ -160,7 +164,7 @@
 
         <FrameLayout
             android:id="@+id/nav_pill_settings"
-            android:layout_width="44dp"
+            android:layout_width="46dp"
             android:layout_height="28dp">
 
             <ImageView
@@ -203,7 +207,7 @@
 
         <FrameLayout
             android:id="@+id/nav_pill_profile"
-            android:layout_width="44dp"
+            android:layout_width="46dp"
             android:layout_height="28dp">
 
             <ImageView

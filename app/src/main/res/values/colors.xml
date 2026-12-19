@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Premium Khmer Temple: Obsidian Black + Neon Blue + Soft Gold Palette -->
+    <!-- ANGKOR VPN: Glass + Glow + Electric Blue Neon + Khmer Identity Palette -->
     <color name="angkor_bg">#FF05070D</color>
     <color name="angkor_bg_elevated">#FF0A1020</color>
     <color name="angkor_card">#FF101827</color>
-    <color name="angkor_card_glass">#C4101827</color>
-    <color name="angkor_card_glass_bright">#DE132038</color>
-    <color name="angkor_nav_glass">#EA080D1B</color>
+    <color name="angkor_card_glass">#99101827</color>
+    <color name="angkor_card_glass_bright">#B8102242</color>
+    <color name="angkor_nav_glass">#C80B1222</color>
 
     <color name="angkor_primary">#FF168BFF</color>
     <color name="angkor_neon_blue">#FF38BDF8</color>
+    <color name="angkor_ice_blue">#FF7DD3FC</color>
     <color name="angkor_secondary">#FF2563EB</color>
     <color name="angkor_deep_blue">#FF123B75</color>
     <color name="angkor_soft_gold">#FFD8BD83</color>
@@ -22,21 +23,23 @@
     <color name="angkor_secondary_purple">#FF2563EB</color>
     <color name="angkor_deep_purple">#FF123B75</color>
 
-    <color name="angkor_text_primary">#FFFFFFFF</color>
-    <color name="angkor_text_secondary">#FFB0BDD0</color>
-    <color name="angkor_text_muted">#FF6E7F99</color>
-    <color name="angkor_border_neon">#6638BDF8</color>
-    <color name="angkor_border_blue_strong">#AA168BFF</color>
-    <color name="angkor_border_subtle">#2E168BFF</color>
+    <color name="angkor_text_primary">#FFF8FAFC</color>
+    <color name="angkor_text_secondary">#FFB6C5D8</color>
+    <color name="angkor_text_muted">#FF7689A6</color>
+    <color name="angkor_border_neon">#7838BDF8</color>
+    <color name="angkor_border_ice">#997DD3FC</color>
+    <color name="angkor_border_blue_strong">#CC168BFF</color>
+    <color name="angkor_border_subtle">#3638BDF8</color>
 
-    <color name="angkor_status_connected">#FF22C55E</color>
-    <color name="angkor_status_connecting">#FF38BDF8</color>
+    <color name="angkor_status_connected">#FF38BDF8</color>
+    <color name="angkor_status_connected_emerald">#FF22C55E</color>
+    <color name="angkor_status_connecting">#FF7DD3FC</color>
     <color name="angkor_status_disconnected">#FF94A3B8</color>
     <color name="angkor_status_error">#FFEF4444</color>
     <color name="angkor_status_warning">#FFF59E0B</color>
     <color name="angkor_download_cyan">#FF38BDF8</color>
-    <color name="angkor_upload_blue">#FF60A5FA</color>
-    <color name="angkor_upload_magenta">#FF60A5FA</color>
+    <color name="angkor_upload_blue">#FF7DD3FC</color>
+    <color name="angkor_upload_magenta">#FF7DD3FC</color>
     <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">#FFF8FAFC</color>
 </resources>

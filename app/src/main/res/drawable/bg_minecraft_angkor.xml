@@ -1,31 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deep black foundation -->
     <item>
         <color android:color="@color/angkor_bg" />
     </item>
+    <!-- Atmospheric Angkor Wat temple artwork -->
     <item>
         <bitmap
             android:gravity="fill"
             android:src="@drawable/img_khmer_temple_bg_1797655550828" />
     </item>
+    <!-- Dark cinematic vignette for crisp frosted-glass contrast -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#4505070D"
-                android:endColor="#C805070D"
-                android:startColor="#8A05070D"
+                android:centerColor="#4005070D"
+                android:endColor="#D905070D"
+                android:startColor="#9405070D"
                 android:type="linear" />
         </shape>
     </item>
+    <!-- Upper electric blue temple halo reflection -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.42"
-                android:endColor="#3805070D"
-                android:gradientRadius="360dp"
-                android:startColor="#26168BFF"
+                android:centerY="0.33"
+                android:endColor="#0005070D"
+                android:gradientRadius="340dp"
+                android:startColor="#38168BFF"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Lower subtle cyan water/glass reflection behind bottom bar -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.92"
+                android:endColor="#0005070D"
+                android:gradientRadius="260dp"
+                android:startColor="#2438BDF8"
                 android:type="radial" />
         </shape>
     </item>

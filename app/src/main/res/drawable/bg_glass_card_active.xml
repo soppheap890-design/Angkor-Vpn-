@@ -1,40 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer electric cyan/blue neon glow halo for selected/active cards -->
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:centerColor="#E0112242"
-                android:endColor="#E6101827"
-                android:startColor="#E6123B75"
-                android:type="linear" />
-            <corners android:radius="18dp" />
-            <stroke
-                android:width="1.4dp"
-                android:color="@color/angkor_neon_blue" />
+            <solid android:color="#2E168BFF" />
+            <corners android:radius="26dp" />
         </shape>
     </item>
     <item
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#3838BDF8" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <!-- Luminous translucent dark-blue glass body (22dp radius) -->
+    <item
+        android:bottom="3dp"
+        android:left="3dp"
+        android:right="3dp"
+        android:top="3dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:centerColor="#A80F264A"
+                android:endColor="#B50A1426"
+                android:startColor="#B5123B75"
+                android:type="linear" />
+            <corners android:radius="22dp" />
+            <stroke
+                android:width="1.4dp"
+                android:color="@color/angkor_border_ice" />
+        </shape>
+    </item>
+    <!-- Top glass reflection sheen -->
+    <item
+        android:bottom="12dp"
+        android:left="18dp"
+        android:right="18dp"
+        android:top="3.5dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#007DD3FC"
+                android:startColor="#347DD3FC"
+                android:type="linear" />
+            <corners
+                android:topLeftRadius="19dp"
+                android:topRightRadius="19dp" />
+        </shape>
+    </item>
+    <!-- Soft gold corner crests -->
+    <item
         android:gravity="top|start"
-        android:left="14dp"
-        android:top="1dp">
+        android:left="18dp"
+        android:top="3.5dp">
         <shape android:shape="rectangle">
             <size
                 android:width="24dp"
-                android:height="2dp" />
-            <solid android:color="#88D8BD83" />
+                android:height="1.6dp" />
+            <solid android:color="#99D8BD83" />
             <corners android:radius="1dp" />
         </shape>
     </item>
     <item
-        android:bottom="1dp"
+        android:bottom="3.5dp"
         android:gravity="bottom|end"
-        android:right="14dp">
+        android:right="18dp">
         <shape android:shape="rectangle">
             <size
                 android:width="24dp"
-                android:height="2dp" />
-            <solid android:color="#88D8BD83" />
+                android:height="1.6dp" />
+            <solid android:color="#99D8BD83" />
             <corners android:radius="1dp" />
         </shape>
     </item>

@@ -1,39 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Soft outer neon glow around the selected server card -->
     <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#24168BFF" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <!-- Frosted transparent blue-glass surface (24dp radius) -->
+    <item
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="135"
-                android:centerColor="#DE11274D"
-                android:endColor="#E0101827"
-                android:startColor="#E6123B75"
+                android:centerColor="#A00F2547"
+                android:endColor="#AC091120"
+                android:startColor="#AC13356A"
                 android:type="linear" />
-            <corners android:radius="20dp" />
+            <corners android:radius="24dp" />
             <stroke
                 android:width="1.3dp"
-                android:color="#9938BDF8" />
+                android:color="#A838BDF8" />
         </shape>
     </item>
+    <!-- Top cyan/ice-blue specular glass highlight -->
     <item
-        android:bottom="2dp"
-        android:left="18dp"
-        android:right="18dp"
-        android:top="1dp">
+        android:bottom="14dp"
+        android:left="20dp"
+        android:right="20dp"
+        android:top="2.5dp">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:endColor="#0038BDF8"
-                android:startColor="#1E38BDF8"
+                android:endColor="#007DD3FC"
+                android:startColor="#307DD3FC"
                 android:type="linear" />
             <corners
-                android:topLeftRadius="18dp"
-                android:topRightRadius="18dp" />
+                android:topLeftRadius="21dp"
+                android:topRightRadius="21dp" />
         </shape>
     </item>
     <item
         android:gravity="top|start"
-        android:left="14dp"
-        android:top="1dp">
+        android:left="18dp"
+        android:top="2.5dp">
         <shape android:shape="rectangle">
             <size
                 android:width="22dp"

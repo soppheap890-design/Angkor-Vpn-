@@ -1,17 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#44FFFFFF">
+    android:color="#557DD3FC">
     <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:angle="0"
-                android:endColor="@color/angkor_primary"
-                android:startColor="@color/angkor_secondary"
-                android:type="linear" />
-            <corners android:radius="26dp" />
-            <stroke
-                android:width="1dp"
-                android:color="@color/angkor_neon_blue" />
-        </shape>
+        <layer-list>
+            <!-- Soft neon blue outer glow -->
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="26dp" />
+                    <solid android:color="#2E168BFF" />
+                </shape>
+            </item>
+            <!-- Luminous electric blue-to-cyan gradient fill -->
+            <item
+                android:bottom="1dp"
+                android:left="1dp"
+                android:right="1dp"
+                android:top="1dp">
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="0"
+                        android:endColor="@color/angkor_neon_blue"
+                        android:startColor="@color/angkor_primary"
+                        android:type="linear" />
+                    <corners android:radius="25dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/angkor_ice_blue" />
+                </shape>
+            </item>
+            <!-- Subtle specular top highlight -->
+            <item
+                android:height="2dp"
+                android:gravity="top"
+                android:left="14dp"
+                android:right="14dp"
+                android:top="2dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="2dp" />
+                    <gradient
+                        android:angle="0"
+                        android:centerColor="#77F8FAFC"
+                        android:endColor="#007DD3FC"
+                        android:startColor="#007DD3FC"
+                        android:type="linear" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>
