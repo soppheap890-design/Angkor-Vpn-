@@ -88,6 +88,8 @@ public final class OpenVpnManager implements
     private volatile VpnState currentState = VpnState.DISCONNECTED;
     private volatile String currentDetail = "";
     private volatile ErrorCategory lastErrorCategory = ErrorCategory.NONE;
+    private volatile String lastErrorDetail = "";
+    private volatile String lastConfigStatus = "NONE";
     private volatile boolean manualDisconnectRequested = false;
     private volatile String activeServerId = null;
     private volatile VpnServer activeServer = null;
@@ -170,6 +172,31 @@ public final class OpenVpnManager implements
         return lastErrorCategory;
     }
 
+    public String getLastErrorDetail() {
+        return lastErrorDetail;
+    }
+
+    public String getLastConfigStatus() {
+        return lastConfigStatus;
+    }
+
+    public VpnServer getActiveServer() {
+        return activeServer;
+    }
+
+    public boolean isTunnelTransportVerified() {
+        return currentState == VpnState.CONNECTED && connectionMonitor.hasActiveVpnTransport();
+    }
+
+    public String getEngineStatusLabel() {
+        if (currentState == VpnState.CONNECTED) {
+            return connectionMonitor.hasActiveVpnTransport()
+                    ? "CONNECTED (TUN ACTIVE)"
+                    : "CONNECTED (AWAITING TUN)";
+        }
+        return currentState.name() + (TextUtils.isEmpty(currentDetail) ? "" : " (" + currentDetail + ")");
+    }
+
     public boolean isConnectedOrConnecting() {
         return currentState == VpnState.FETCHING_SERVERS
                 || currentState == VpnState.CHECKING_SERVER
@@ -221,6 +248,7 @@ public final class OpenVpnManager implements
 
         manualDisconnectRequested = false;
         lastErrorCategory = ErrorCategory.NONE;
+        lastErrorDetail = "";
         pendingErrorCategory = ErrorCategory.NONE;
         pendingFailureReason = null;
 
@@ -310,6 +338,7 @@ public final class OpenVpnManager implements
             return false;
         }
         if (server == null || TextUtils.isEmpty(server.getOvpnConfig())) {
+            lastConfigStatus = "EMPTY";
             markFailed(ErrorCategory.NO_AVAILABLE_SERVER, appContext.getString(R.string.err_no_available_server));
             return false;
         }
@@ -318,8 +347,10 @@ public final class OpenVpnManager implements
                 freeServerManager.markServerUnavailable(server.getId());
             }
             if (!server.hasTlsDirectives()) {
+                lastConfigStatus = "MISSING_CERTIFICATES";
                 markFailed(ErrorCategory.MISSING_CERTIFICATES, appContext.getString(R.string.err_missing_certificates));
             } else {
+                lastConfigStatus = "INVALID";
                 markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
             }
             return false;
@@ -335,6 +366,7 @@ public final class OpenVpnManager implements
             parser.parseConfig(new StringReader(server.getOvpnConfig()));
             profile = parser.convertProfile();
             if (profile == null) {
+                lastConfigStatus = "INVALID";
                 if (!server.isCustomImported()) {
                     freeServerManager.markServerUnavailable(server.getId());
                 }
@@ -350,14 +382,17 @@ public final class OpenVpnManager implements
                 }
                 if (checkError == de.blinkt.openvpn.R.string.no_ca_cert_selected
                         || checkError == de.blinkt.openvpn.R.string.no_keystore_cert_selected) {
+                    lastConfigStatus = "MISSING_CERTIFICATES";
                     markFailed(ErrorCategory.MISSING_CERTIFICATES, appContext.getString(R.string.err_missing_certificates));
                 } else {
+                    lastConfigStatus = "INVALID";
                     markFailed(ErrorCategory.INVALID_CONFIG, appContext.getString(R.string.err_invalid_ovpn_file));
                 }
                 return false;
             }
         } catch (Exception e) {
             Log.e(TAG, "Invalid OpenVPN configuration", e);
+            lastConfigStatus = "PARSE_ERROR";
             if (!server.isCustomImported()) {
                 freeServerManager.markServerUnavailable(server.getId());
             }
@@ -377,6 +412,7 @@ public final class OpenVpnManager implements
         }
 
         if (profile.isUserPWAuth() && profile.needUserPWInput(null, null) != 0) {
+            lastConfigStatus = "AUTH_REQUIRED";
             freeServerManager.markServerUnavailable(server.getId());
             markFailed(ErrorCategory.AUTH_FAILED, appContext.getString(R.string.err_auth_failed));
             return false;
@@ -389,6 +425,8 @@ public final class OpenVpnManager implements
         pendingFailureReason = null;
         pendingErrorCategory = ErrorCategory.NONE;
         lastErrorCategory = ErrorCategory.NONE;
+        lastErrorDetail = "";
+        lastConfigStatus = useOpenVpn3 ? "VALID (OVPN3)" : "VALID";
 
         AutoConnectManager.getInstance(appContext).recordServerAttempt(server.getId());
         updateInternalState(VpnState.CONNECTING, server.getDisplayHostname());
@@ -426,6 +464,7 @@ public final class OpenVpnManager implements
         cancelConnectTimeout();
         lastErrorCategory = category != null ? category : ErrorCategory.NONE;
         String msg = !TextUtils.isEmpty(reason) ? reason : messageForCategory(lastErrorCategory);
+        lastErrorDetail = msg;
         updateInternalState(VpnState.FAILED, msg);
         notifyError(msg);
     }
@@ -496,6 +535,7 @@ public final class OpenVpnManager implements
             pendingFailureReason = null;
             pendingErrorCategory = ErrorCategory.NONE;
             lastErrorCategory = ErrorCategory.NONE;
+            lastErrorDetail = "";
             AutoConnectManager.getInstance(appContext).onManualDisconnect();
         }
         if (isConnectedOrConnecting() || VpnStatus.isVPNActive()) {
@@ -582,6 +622,7 @@ public final class OpenVpnManager implements
                 pendingFailureReason = null;
                 pendingErrorCategory = ErrorCategory.NONE;
                 lastErrorCategory = ErrorCategory.NONE;
+                lastErrorDetail = "";
                 if (activeServerId != null) {
                     freeServerManager.recordServerSuccess(activeServerId);
                 }

@@ -23,7 +23,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
@@ -43,6 +42,8 @@ public class MainActivity extends AppCompatActivity implements
     private View mainContentContainer;
     private View btnConnectReactor;
     private View viewStatusIndicator;
+    private View viewBadgeDot;
+    private TextView tvPremiumStatusBadge;
     private NeonConnectionRingView neonRingView;
     private TextView tvConnectionStatus;
     private TextView tvStatusDetail;
@@ -54,6 +55,7 @@ public class MainActivity extends AppCompatActivity implements
     private TextView tvCurrentServerName;
     private TextView tvCurrentServerMeta;
     private MaterialSwitch switchAutoConnect;
+    private MaterialSwitch switchAutoReconnect;
 
     private boolean launchAutoConnectAttempted = false;
 
@@ -88,6 +90,7 @@ public class MainActivity extends AppCompatActivity implements
 
         bindViews();
         applyEdgeToEdgeInsets();
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
         setupListeners();
     }
 
@@ -97,7 +100,7 @@ public class MainActivity extends AppCompatActivity implements
         openVpnManager.addObserver(this);
         connectionMonitor.addListener(this);
         refreshServerSummary();
-        refreshAutoConnectSwitch();
+        refreshAutoSwitches();
         freeServerManager.refreshServersAsync(false, servers -> {
             refreshServerSummary();
             if (!launchAutoConnectAttempted) {
@@ -118,6 +121,8 @@ public class MainActivity extends AppCompatActivity implements
         mainContentContainer = findViewById(R.id.main_content_container);
         btnConnectReactor = findViewById(R.id.btn_connect_reactor);
         viewStatusIndicator = findViewById(R.id.view_status_indicator);
+        viewBadgeDot = findViewById(R.id.view_badge_dot);
+        tvPremiumStatusBadge = findViewById(R.id.tv_premium_status_badge);
         neonRingView = findViewById(R.id.neon_ring_view);
         tvConnectionStatus = findViewById(R.id.tv_connection_status);
         tvStatusDetail = findViewById(R.id.tv_status_detail);
@@ -129,13 +134,19 @@ public class MainActivity extends AppCompatActivity implements
         tvCurrentServerName = findViewById(R.id.tv_current_server_name);
         tvCurrentServerMeta = findViewById(R.id.tv_current_server_meta);
         switchAutoConnect = findViewById(R.id.switch_auto_connect);
+        switchAutoReconnect = findViewById(R.id.switch_auto_reconnect);
     }
 
     private void applyEdgeToEdgeInsets() {
+        final View bottomNav = findViewById(R.id.bottom_nav_bar);
         final int basePadLeft = mainContentContainer.getPaddingLeft();
         final int basePadTop = mainContentContainer.getPaddingTop();
         final int basePadRight = mainContentContainer.getPaddingRight();
         final int basePadBottom = mainContentContainer.getPaddingBottom();
+        final int navPadLeft = bottomNav != null ? bottomNav.getPaddingLeft() : 0;
+        final int navPadTop = bottomNav != null ? bottomNav.getPaddingTop() : 0;
+        final int navPadRight = bottomNav != null ? bottomNav.getPaddingRight() : 0;
+        final int navPadBottom = bottomNav != null ? bottomNav.getPaddingBottom() : 0;
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -143,8 +154,16 @@ public class MainActivity extends AppCompatActivity implements
                     basePadLeft + bars.left,
                     basePadTop + bars.top,
                     basePadRight + bars.right,
-                    basePadBottom + bars.bottom
+                    basePadBottom
             );
+            if (bottomNav != null) {
+                bottomNav.setPadding(
+                        navPadLeft + bars.left,
+                        navPadTop,
+                        navPadRight + bars.right,
+                        navPadBottom + bars.bottom
+                );
+            }
             return insets;
         });
     }
@@ -158,25 +177,8 @@ public class MainActivity extends AppCompatActivity implements
         findViewById(R.id.card_server_selector).setOnClickListener(v ->
                 startActivity(new Intent(this, ServerActivity.class)));
 
-        findViewById(R.id.btn_servers_home).setOnClickListener(v ->
-                startActivity(new Intent(this, ServerActivity.class)));
-
-        findViewById(R.id.btn_import_home).setOnClickListener(v ->
-                startActivity(new Intent(this, ImportActivity.class)));
-
-        ImageButton btnSettings = findViewById(R.id.btn_settings_top);
-        btnSettings.setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
-
-        ImageButton btnProfile = findViewById(R.id.btn_profile_top);
-        btnProfile.setOnClickListener(v ->
-                startActivity(new Intent(this, ProfileActivity.class)));
-
         ImageButton btnTelegramTop = findViewById(R.id.btn_telegram_top);
         btnTelegramTop.setOnClickListener(v -> openTelegramSupport());
-
-        MaterialButton btnTelegramHome = findViewById(R.id.btn_telegram_home);
-        btnTelegramHome.setOnClickListener(v -> openTelegramSupport());
 
         switchAutoConnect.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (!buttonView.isPressed()) {
@@ -186,6 +188,12 @@ public class MainActivity extends AppCompatActivity implements
             if (isChecked && !openVpnManager.isConnectedOrConnecting()) {
                 autoConnectManager.resetManualStopForUserConnect();
                 startOneTapConnectFlow();
+            }
+        });
+
+        switchAutoReconnect.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (buttonView.isPressed()) {
+                prefsManager.setAutoReconnectEnabled(isChecked);
             }
         });
     }
@@ -288,8 +296,9 @@ public class MainActivity extends AppCompatActivity implements
         tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
     }
 
-    private void refreshAutoConnectSwitch() {
+    private void refreshAutoSwitches() {
         switchAutoConnect.setChecked(prefsManager.isAutoConnectEnabled());
+        switchAutoReconnect.setChecked(prefsManager.isAutoReconnectEnabled());
     }
 
     private void openTelegramSupport() {
@@ -312,7 +321,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_disconnect);
                 btnConnectReactor.setSelected(true);
                 btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_connected));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_status_connected);
+                updateHeaderBadge(R.string.badge_protected, R.color.angkor_status_connected);
                 refreshServerSummary();
                 break;
 
@@ -323,7 +333,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 break;
 
             case CHECKING_SERVER:
@@ -333,7 +344,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 break;
 
             case DOWNLOADING_CONFIG:
@@ -343,7 +355,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 refreshServerSummary();
                 break;
 
@@ -354,7 +367,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 refreshServerSummary();
                 break;
 
@@ -365,7 +379,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 break;
 
             case RECONNECTING:
@@ -377,7 +392,8 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
+                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
                 refreshServerSummary();
                 break;
 
@@ -386,15 +402,15 @@ public class MainActivity extends AppCompatActivity implements
                 if (cat == OpenVpnManager.ErrorCategory.NO_INTERNET) {
                     tvConnectionStatus.setText(R.string.status_no_network);
                     tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
+                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_warning);
                 } else if (cat == OpenVpnManager.ErrorCategory.AUTH_FAILED) {
                     tvConnectionStatus.setText(R.string.status_auth_failed);
                     tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_error);
                 } else {
                     tvConnectionStatus.setText(R.string.status_error);
                     tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                    viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_error));
+                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_error);
                 }
                 tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage)
                         ? detailMessage
@@ -402,6 +418,7 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
+                updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
                 break;
 
             case DISCONNECTED:
@@ -412,9 +429,29 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
-                viewStatusIndicator.setBackgroundColor(ContextCompat.getColor(this, R.color.angkor_status_disconnected));
+                setStatusDotColor(viewStatusIndicator, R.color.angkor_status_disconnected);
+                updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
                 break;
         }
+    }
+
+    private void updateHeaderBadge(int textRes, int colorRes) {
+        if (tvPremiumStatusBadge != null) {
+            tvPremiumStatusBadge.setText(textRes);
+            tvPremiumStatusBadge.setTextColor(ContextCompat.getColor(this, colorRes));
+        }
+        setStatusDotColor(viewBadgeDot, colorRes);
+    }
+
+    private void setStatusDotColor(View dot, int colorRes) {
+        if (dot == null) {
+            return;
+        }
+        int color = ContextCompat.getColor(this, colorRes);
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        shape.setColor(color);
+        dot.setBackground(shape);
     }
 
     @Override

@@ -1,6 +1,14 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">ម៉ាញក្រាហ្វ • ប្រាសាទសុវត្ថិភាព</string>
+    <string name="brand_subtitle">ប្រាសាទខ្មែរ • សុវត្ថិភាព</string>
+    <string name="badge_standby">រង់ចាំ</string>
+    <string name="badge_connecting">កំពុងភ្ជាប់</string>
+    <string name="badge_protected">បានការពារ</string>
+    <string name="nav_home">ទំព័រដើម</string>
+    <string name="nav_servers_short">ម៉ាស៊ីនមេ</string>
+    <string name="nav_import_short">នាំចូល</string>
+    <string name="nav_settings_short">កំណត់</string>
+    <string name="nav_profile_short">ប្រវត្តិរូប</string>
 
     <!-- Status -->
     <string name="status_disconnected">បានផ្តាច់</string>
@@ -35,7 +43,9 @@
     <string name="label_upload">បញ្ជូនឡើង</string>
     <string name="label_duration">រយៈពេលភ្ជាប់</string>
     <string name="label_auto_connect">ភ្ជាប់ស្វ័យប្រវត្តិ</string>
-    <string name="label_auto_connect_sub">ជ្រើសម៉ាស៊ីនមេល្អបំផុត និងភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ</string>
+    <string name="label_auto_connect_sub">ជ្រើសម៉ាស៊ីនមេល្អបំផុត</string>
+    <string name="label_auto_reconnect">ភ្ជាប់ឡើងវិញស្វ័យប្រវត្តិ</string>
+    <string name="label_auto_reconnect_sub">ភ្ជាប់វិញពេលដាច់</string>
     <string name="nav_servers">ជ្រើសរើសម៉ាស៊ីនមេ</string>
     <string name="nav_import_ovpn">នាំចូល OVPN</string>
     <string name="nav_settings">ការកំណត់</string>
@@ -74,6 +84,32 @@
     <string name="label_servers_loading">កំពុងស្វែងរកម៉ាស៊ីនមេ OpenVPN សាធារណៈ…</string>
     <string name="label_servers_empty">រកមិនឃើញម៉ាស៊ីនមេ VPN Gate ដែលត្រឹមត្រូវទេ។ ចុចពិនិត្យម៉ាស៊ីនមេម្តងទៀត។</string>
     <string name="msg_servers_loaded_count">បានផ្ទុកម៉ាស៊ីនមេ VPN Gate ចំនួន %d</string>
+    <string name="btn_connect_server">ភ្ជាប់</string>
+    <string name="btn_connected_server">បានភ្ជាប់</string>
+    <string name="btn_retry">សាកល្បងម្តងទៀត</string>
+    <string name="server_ip_format">IP៖ %s</string>
+    <string name="server_ovpn_ready_proto">OVPN រួចរាល់ • %s</string>
+    <string name="cd_diagnostics">បើកផ្ទាំងវិភាគបច្ចេកទេស</string>
+    <string name="dialog_diagnostics_title">ផ្ទាំងវិភាគអ្នកអភិវឌ្ឍន៍</string>
+    <string name="btn_copy">ចម្លង</string>
+    <string name="btn_refresh">ផ្ទុកឡើងវិញ</string>
+    <string name="msg_diagnostics_copied">បានចម្លងព័ត៌មានវិភាគរួចរាល់</string>
+    <string name="diag_api_status">ស្ថានភាព API</string>
+    <string name="diag_http_status">ស្ថានភាព HTTP</string>
+    <string name="diag_content_type">ប្រភេទមាតិកា (Content-Type)</string>
+    <string name="diag_response_size">ទំហំទិន្នន័យឆ្លើយតប</string>
+    <string name="diag_csv_header_status">ស្ថានភាពក្បាល CSV</string>
+    <string name="diag_total_server_rows">ចំនួនជួរម៉ាស៊ីនមេសរុប</string>
+    <string name="diag_valid_server_count">ចំនួនម៉ាស៊ីនមេត្រឹមត្រូវ</string>
+    <string name="diag_valid_ovpn_count">ចំនួន OVPN ត្រឹមត្រូវ</string>
+    <string name="diag_selected_server">ម៉ាស៊ីនមេដែលបានជ្រើស</string>
+    <string name="diag_config_status">ស្ថានភាពការកំណត់</string>
+    <string name="diag_engine_status">ស្ថានភាពម៉ាស៊ីន OpenVPN</string>
+    <string name="diag_last_error">កំហុសចុងក្រោយ</string>
+    <string name="diag_none">គ្មាន</string>
+    <string name="diag_found">រកឃើញ</string>
+    <string name="diag_missing">មិនមាន</string>
+    <string name="diag_bytes_format">%d បៃ</string>
 
     <!-- Import OVPN -->
     <string name="title_import_ovpn">នាំចូល OVPN</string>

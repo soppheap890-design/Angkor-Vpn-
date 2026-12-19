@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#F205070D"
+                android:startColor="#EB0A1020"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Crisp neon blue top hairline -->
+    <item android:gravity="top">
+        <shape android:shape="rectangle">
+            <size android:height="1dp" />
+            <gradient
+                android:angle="0"
+                android:centerColor="#8838BDF8"
+                android:endColor="#1A168BFF"
+                android:startColor="#1A168BFF"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Tiny centered gold Khmer diamond crest on top edge -->
+    <item
+        android:gravity="top|center_horizontal"
+        android:top="0dp">
+        <shape android:shape="rectangle">
+            <size
+                android:width="36dp"
+                android:height="2dp" />
+            <solid android:color="#88D8BD83" />
+            <corners android:radius="1dp" />
+        </shape>
+    </item>
+</layer-list>

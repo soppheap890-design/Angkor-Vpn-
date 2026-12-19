@@ -11,485 +11,524 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <ScrollView
-        android:id="@+id/scroll_main"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:scrollbars="none">
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/main_content_container"
+        <ScrollView
+            android:id="@+id/scroll_main"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="24dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
 
-            <!-- Top Header Bar -->
             <LinearLayout
+                android:id="@+id/main_content_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="18dp">
 
-                <ImageView
-                    android:id="@+id/iv_logo"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:contentDescription="@string/cd_angkor_logo"
-                    android:src="@drawable/ic_angkor_vpn" />
-
+                <!-- Top Header: Logo, Brand & Status Pill -->
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_app_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-black"
-                        android:letterSpacing="0.06"
-                        android:text="@string/app_name"
-                        android:textColor="@color/angkor_text_primary"
-                        android:textSize="20sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:letterSpacing="0.14"
-                        android:text="@string/brand_subtitle"
-                        android:textColor="@color/angkor_neon_blue"
-                        android:textSize="10sp" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/btn_telegram_top"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_telegram"
-                    android:padding="12dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_telegram"
-                    app:tint="@color/angkor_neon_blue" />
-
-                <ImageButton
-                    android:id="@+id/btn_profile_top"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_profile"
-                    android:padding="12dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_person"
-                    app:tint="@color/angkor_text_primary" />
-
-                <ImageButton
-                    android:id="@+id/btn_settings_top"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_settings"
-                    android:padding="12dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_settings"
-                    app:tint="@color/angkor_text_primary" />
-            </LinearLayout>
-
-            <!-- Connection Status Glass Card -->
-            <LinearLayout
-                android:id="@+id/card_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_glass_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <View
-                    android:id="@+id/view_status_indicator"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/btn_connect" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_connection_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-black"
-                        android:letterSpacing="0.08"
-                        android:text="@string/status_disconnected"
-                        android:textColor="@color/angkor_text_primary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/tv_status_detail"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:maxLines="3"
-                        android:text="@string/status_desc_disconnected"
-                        android:textColor="@color/angkor_text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:gravity="end"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.1"
-                        android:text="@string/label_duration"
-                        android:textColor="@color/angkor_text_muted"
-                        android:textSize="10sp" />
-
-                    <TextView
-                        android:id="@+id/tv_session_timer"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="@string/default_timer"
-                        android:textColor="@color/angkor_neon_blue"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Central Neon Ring & Circular Connect / Disconnect Reactor -->
-            <FrameLayout
-                android:id="@+id/reactor_container"
-                android:layout_width="224dp"
-                android:layout_height="224dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="12dp">
-
-                <com.angkor.beta.NeonConnectionRingView
-                    android:id="@+id/neon_ring_view"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-
-                <LinearLayout
-                    android:id="@+id/btn_connect_reactor"
-                    android:layout_width="156dp"
-                    android:layout_height="156dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/btn_connect"
-                    android:clickable="true"
-                    android:contentDescription="@string/cd_connect_button"
-                    android:elevation="12dp"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <ImageView
-                        android:id="@+id/iv_power_icon"
+                        android:id="@+id/iv_logo"
                         android:layout_width="42dp"
                         android:layout_height="42dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_power" />
-
-                    <TextView
-                        android:id="@+id/tv_connect_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="sans-serif-black"
-                        android:letterSpacing="0.12"
-                        android:text="@string/action_connect"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </FrameLayout>
-
-            <!-- Download & Upload Speed Telemetry Cards -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_glass_card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="12dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_down" />
+                        android:contentDescription="@string/cd_angkor_logo"
+                        android:src="@drawable/ic_angkor_vpn" />
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
+                        android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tv_app_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.08"
-                            android:text="@string/label_download"
-                            android:textColor="@color/angkor_text_muted"
-                            android:textSize="10sp" />
+                            android:fontFamily="sans-serif-black"
+                            android:letterSpacing="0.06"
+                            android:text="@string/app_name"
+                            android:textColor="@color/angkor_text_primary"
+                            android:textSize="19sp" />
 
                         <TextView
-                            android:id="@+id/tv_download_speed"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="@string/default_speed"
-                            android:textColor="@color/angkor_text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.14"
+                            android:text="@string/brand_subtitle"
+                            android:textColor="@color/angkor_soft_gold"
+                            android:textSize="9sp" />
                     </LinearLayout>
-                </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_glass_card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="12dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_up" />
-
+                    <!-- Live Status Badge -->
                     <LinearLayout
+                        android:id="@+id/badge_premium_status"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:orientation="vertical">
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_status_badge"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp">
+
+                        <View
+                            android:id="@+id/view_badge_dot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:background="@drawable/btn_connect" />
 
                         <TextView
+                            android:id="@+id/tv_premium_status_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="sans-serif-bold"
                             android:letterSpacing="0.08"
-                            android:text="@string/label_upload"
-                            android:textColor="@color/angkor_text_muted"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tv_upload_speed"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="@string/default_speed"
-                            android:textColor="@color/angkor_text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:text="@string/badge_standby"
+                            android:textColor="@color/angkor_soft_gold"
+                            android:textSize="9sp" />
                     </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
 
-            <!-- Server Selection Card -->
-            <LinearLayout
-                android:id="@+id/card_server_selector"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_glass_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:minHeight="68dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="12dp">
-
-                <ImageView
-                    android:id="@+id/iv_selected_flag"
-                    android:layout_width="38dp"
-                    android:layout_height="26dp"
-                    android:contentDescription="@string/cd_server_flag"
-                    android:src="@drawable/ic_flag_kh" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:text="@string/label_active_node"
-                        android:textColor="@color/angkor_text_muted"
-                        android:textSize="10sp" />
-
-                    <TextView
-                        android:id="@+id/tv_current_server_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-black"
-                        android:text="ANGKOR KHMER 01"
-                        android:textColor="@color/angkor_text_primary"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/tv_current_server_meta"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/server_status_standby"
-                        android:textColor="@color/angkor_neon_blue"
-                        android:textSize="12sp" />
+                    <ImageButton
+                        android:id="@+id/btn_telegram_top"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="2dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_telegram"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_telegram"
+                        app:tint="@color/angkor_neon_blue" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tv_change_server_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_pill_outline"
-                    android:gravity="center"
-                    android:paddingHorizontal="14dp"
-                    android:text="@string/label_change_server"
-                    android:textColor="@color/angkor_neon_blue"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Auto Connect Toggle Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_glass_card"
-                android:gravity="center_vertical"
-                android:minHeight="60dp"
-                android:orientation="horizontal"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp">
-
+                <!-- Subtle Khmer Kbach Ornamental Divider -->
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="210dp"
+                    android:layout_height="12dp"
+                    android:layout_marginTop="8dp"
+                    android:alpha="0.82"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_bolt"
-                    app:tint="@color/angkor_neon_blue" />
+                    android:src="@drawable/bg_khmer_ornament_line" />
 
+                <!-- Centerpiece: Large Circular Neon-Blue Connect Button over Temple Silhouette -->
+                <FrameLayout
+                    android:id="@+id/reactor_container"
+                    android:layout_width="238dp"
+                    android:layout_height="238dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="10dp">
+
+                    <com.angkor.beta.NeonConnectionRingView
+                        android:id="@+id/neon_ring_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_connect_reactor"
+                        android:layout_width="156dp"
+                        android:layout_height="156dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/btn_connect"
+                        android:clickable="true"
+                        android:contentDescription="@string/cd_connect_button"
+                        android:elevation="12dp"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/iv_power_icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_power" />
+
+                        <TextView
+                            android:id="@+id/tv_connect_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="sans-serif-black"
+                            android:letterSpacing="0.12"
+                            android:text="@string/action_connect"
+                            android:textColor="@color/white"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- Connection Status Glass Card -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/card_status"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp">
 
-                    <TextView
+                    <View
+                        android:id="@+id/view_status_indicator"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:background="@drawable/btn_connect" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_connection_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-black"
+                            android:letterSpacing="0.08"
+                            android:text="@string/status_disconnected"
+                            android:textColor="@color/angkor_text_primary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tv_status_detail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="@string/status_desc_disconnected"
+                            android:textColor="@color/angkor_text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/label_auto_connect"
-                        android:textColor="@color/angkor_text_primary"
-                        android:textSize="14sp" />
+                        android:layout_marginStart="8dp"
+                        android:gravity="end"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/label_auto_connect_sub"
-                        android:textColor="@color/angkor_text_secondary"
-                        android:textSize="11sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="@string/label_duration"
+                            android:textColor="@color/angkor_text_muted"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tv_session_timer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="@string/default_timer"
+                            android:textColor="@color/angkor_neon_blue"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_auto_connect"
-                    android:layout_width="wrap_content"
+                <!-- Download & Upload Speed Telemetry Cards -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/angkor_primary" />
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_glass_card"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_arrow_down" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="@string/label_download"
+                                android:textColor="@color/angkor_text_muted"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:id="@+id/tv_download_speed"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="@string/default_speed"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_glass_card"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_arrow_up" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.08"
+                                android:text="@string/label_upload"
+                                android:textColor="@color/angkor_text_muted"
+                                android:textSize="9sp" />
+
+                            <TextView
+                                android:id="@+id/tv_upload_speed"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="@string/default_speed"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Blue-Glass Server Selection Card -->
+                <LinearLayout
+                    android:id="@+id/card_server_selector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_server_glass_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="70dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="12dp">
+
+                    <ImageView
+                        android:id="@+id/iv_selected_flag"
+                        android:layout_width="38dp"
+                        android:layout_height="26dp"
+                        android:contentDescription="@string/cd_server_flag"
+                        android:src="@drawable/ic_flag_kh" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="@string/label_active_node"
+                            android:textColor="@color/angkor_soft_gold"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tv_current_server_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-black"
+                            android:maxLines="1"
+                            android:text="@string/no_server_selected"
+                            android:textColor="@color/angkor_text_primary"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/tv_current_server_meta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/server_meta_auto_best"
+                            android:textColor="@color/angkor_neon_blue"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_change_server_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_pill_outline"
+                        android:gravity="center"
+                        android:paddingHorizontal="14dp"
+                        android:text="@string/label_change_server"
+                        android:textColor="@color/angkor_neon_blue"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Auto Connect & Auto Reconnect Glass Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="52dp"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_bolt"
+                            app:tint="@color/angkor_neon_blue" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/label_auto_connect"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/label_auto_connect_sub"
+                                android:textColor="@color/angkor_text_secondary"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_auto_connect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="48dp"
+                            android:minHeight="48dp"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/angkor_primary" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/angkor_border_subtle" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="52dp"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_refresh"
+                            app:tint="@color/angkor_soft_gold" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/label_auto_reconnect"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/label_auto_reconnect_sub"
+                                android:textColor="@color/angkor_text_secondary"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_auto_reconnect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="48dp"
+                            android:minHeight="48dp"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/angkor_primary" />
+                    </LinearLayout>
+                </LinearLayout>
+
             </LinearLayout>
+        </ScrollView>
 
-            <!-- Bottom Quick Actions: Select Server, Import OVPN & Telegram Support -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_servers_home"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_pill_outline"
-                    android:text="@string/nav_servers"
-                    android:textColor="@color/angkor_text_primary"
-                    android:textSize="12sp"
-                    app:backgroundTint="@null"
-                    app:icon="@drawable/ic_server"
-                    app:iconTint="@color/angkor_neon_blue"
-                    app:strokeWidth="0dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_import_home"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_pill_outline"
-                    android:text="@string/nav_import_ovpn"
-                    android:textColor="@color/angkor_text_primary"
-                    android:textSize="12sp"
-                    app:backgroundTint="@null"
-                    app:icon="@drawable/ic_upload_file"
-                    app:iconTint="@color/angkor_neon_blue"
-                    app:strokeWidth="0dp" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_telegram_home"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_pill_button"
-                android:text="@string/nav_telegram"
-                android:textColor="@color/white"
-                android:textSize="12sp"
-                app:backgroundTint="@null"
-                app:icon="@drawable/ic_telegram"
-                app:iconTint="@color/white" />
-
-        </LinearLayout>
-    </ScrollView>
+        <include layout="@layout/layout_bottom_nav" />
+    </LinearLayout>
 </FrameLayout>

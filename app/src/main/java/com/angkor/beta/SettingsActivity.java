@@ -78,6 +78,7 @@ public class SettingsActivity extends AppCompatActivity {
         fileManager = FileManager.getInstance(this);
 
         applyInsets();
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.SETTINGS);
         bindViews();
         populateState();
         setupListeners();
@@ -91,14 +92,22 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void applyInsets() {
         View container = findViewById(R.id.settings_content_container);
+        final View bottomNav = findViewById(R.id.bottom_nav_bar);
         final int l = container.getPaddingLeft();
         final int t = container.getPaddingTop();
         final int r = container.getPaddingRight();
         final int b = container.getPaddingBottom();
+        final int nl = bottomNav != null ? bottomNav.getPaddingLeft() : 0;
+        final int nt = bottomNav != null ? bottomNav.getPaddingTop() : 0;
+        final int nr = bottomNav != null ? bottomNav.getPaddingRight() : 0;
+        final int nb = bottomNav != null ? bottomNav.getPaddingBottom() : 0;
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_settings), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            container.setPadding(l + bars.left, t + bars.top, r + bars.right, b + bars.bottom);
+            container.setPadding(l + bars.left, t + bars.top, r + bars.right, b);
+            if (bottomNav != null) {
+                bottomNav.setPadding(nl + bars.left, nt, nr + bars.right, nb + bars.bottom);
+            }
             return insets;
         });
     }

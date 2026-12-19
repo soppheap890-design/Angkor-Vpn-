@@ -24,6 +24,10 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
 
     public interface OnServerActionListener {
         void onServerSelected(VpnServer server);
+
+        default void onServerConnect(VpnServer server) {
+            onServerSelected(server);
+        }
     }
 
     private final List<VpnServer> items = new ArrayList<>();
@@ -69,7 +73,15 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
 
         holder.ivFlag.setImageResource(server.getFlagDrawableRes());
         holder.tvName.setText(server.getDisplayCountry());
-        holder.tvRegion.setText(server.getDisplayHostname());
+        holder.tvRegion.setText(server.getHostOnlyLabel());
+
+        String displayIp = server.getDisplayIp();
+        if (displayIp != null && !displayIp.isEmpty()) {
+            holder.tvIp.setVisibility(View.VISIBLE);
+            holder.tvIp.setText(ctx.getString(R.string.server_ip_format, displayIp));
+        } else {
+            holder.tvIp.setVisibility(View.GONE);
+        }
 
         if (isActive) {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
@@ -77,7 +89,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
         } else if (server.hasConfig() && server.isAvailable()) {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
-            holder.tvStatus.setText(R.string.server_status_ready);
+            holder.tvStatus.setText(ctx.getString(R.string.server_ovpn_ready_proto, server.getProtocol()));
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
         } else if (!server.hasConfig()) {
             holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
@@ -96,11 +108,11 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
         holder.tvLatency.setText(ctx.getString(R.string.server_ping_speed_format, pingText, speedText));
 
         holder.cardContainer.setBackgroundResource(
-                isSelected ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card
+                (isSelected || isActive) ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card
         );
 
-        holder.btnSelect.setText(isSelected ? R.string.btn_selected_server : R.string.btn_select_server);
-        holder.btnSelect.setOnClickListener(v -> listener.onServerSelected(server));
+        holder.btnSelect.setText(isActive ? R.string.btn_connected_server : R.string.btn_connect_server);
+        holder.btnSelect.setOnClickListener(v -> listener.onServerConnect(server));
         holder.cardContainer.setOnClickListener(v -> listener.onServerSelected(server));
     }
 
@@ -114,6 +126,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
         final ImageView ivFlag;
         final TextView tvName;
         final TextView tvRegion;
+        final TextView tvIp;
         final View statusDot;
         final TextView tvStatus;
         final TextView tvLatency;
@@ -125,6 +138,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
             ivFlag = itemView.findViewById(R.id.iv_server_flag);
             tvName = itemView.findViewById(R.id.tv_server_name);
             tvRegion = itemView.findViewById(R.id.tv_server_region);
+            tvIp = itemView.findViewById(R.id.tv_server_ip);
             statusDot = itemView.findViewById(R.id.view_availability_dot);
             tvStatus = itemView.findViewById(R.id.tv_server_status);
             tvLatency = itemView.findViewById(R.id.tv_server_latency);

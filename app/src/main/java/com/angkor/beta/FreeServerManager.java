@@ -10,6 +10,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.io.StringReader;
@@ -21,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -59,24 +63,41 @@ public final class FreeServerManager {
     private static final long BASE_COOLDOWN_MS = 30_000L;
     private static final long MAX_COOLDOWN_MS = 5 * 60 * 1000L;
 
-    private static final String STORE_KEY_VPNGATE_INDEX = "vpngate_relay_index";
-    private static final String STORE_KEY_CFG_PREFIX = "vg_cfg_";
-    private static final String STORE_KEY_USER_PREFIX = "vg_usr_";
-    private static final String STORE_KEY_PASS_PREFIX = "vg_pwd_";
+    private static final String CACHE_DIR_NAME = "vpngate_cache";
+    private static final String CACHE_INDEX_FILE = "index.json";
+    private static final String CACHE_OVPN_EXT = ".ovpn";
 
     public static final class DiscoveryDebugInfo {
         public String apiStatus = "IDLE";
         public int httpCode = 0;
+        public String contentType = "";
         public int responseSize = 0;
         public boolean csvHeaderFound = false;
         public int totalServerRows = 0;
         public int validServerCount = 0;
         public int validOvpnCount = 0;
         public String parserError = "";
+        public long lastFetchTimeMs = 0L;
+
+        public DiscoveryDebugInfo copy() {
+            DiscoveryDebugInfo c = new DiscoveryDebugInfo();
+            c.apiStatus = this.apiStatus;
+            c.httpCode = this.httpCode;
+            c.contentType = this.contentType;
+            c.responseSize = this.responseSize;
+            c.csvHeaderFound = this.csvHeaderFound;
+            c.totalServerRows = this.totalServerRows;
+            c.validServerCount = this.validServerCount;
+            c.validOvpnCount = this.validOvpnCount;
+            c.parserError = this.parserError;
+            c.lastFetchTimeMs = this.lastFetchTimeMs;
+            return c;
+        }
 
         public void logAll() {
             Log.d(TAG, "API_STATUS=" + apiStatus
                     + " HTTP_CODE=" + httpCode
+                    + " CONTENT_TYPE=" + (contentType == null ? "" : contentType)
                     + " RESPONSE_SIZE=" + responseSize
                     + " CSV_HEADER_FOUND=" + csvHeaderFound
                     + " TOTAL_SERVER_ROWS=" + totalServerRows
@@ -88,6 +109,7 @@ public final class FreeServerManager {
         public String toSummaryString() {
             return "API_STATUS=" + apiStatus
                     + ", HTTP_CODE=" + httpCode
+                    + (TextUtils.isEmpty(contentType) ? "" : ", CONTENT_TYPE=" + contentType)
                     + ", RESPONSE_SIZE=" + responseSize
                     + ", CSV_HEADER_FOUND=" + csvHeaderFound
                     + ", TOTAL_SERVER_ROWS=" + totalServerRows
@@ -136,7 +158,7 @@ public final class FreeServerManager {
 
     private final Context appContext;
     private final PreferencesManager prefsManager;
-    private final SecureConfigStore secureStore;
+    private final File cacheDir;
     private final ServerConfigApiClient backendClient;
     private final OkHttpClient httpClient;
     private final ExecutorService executor = Executors.newCachedThreadPool();
@@ -149,6 +171,7 @@ public final class FreeServerManager {
     private final Map<String, Long> failureCooldownUntil = new ConcurrentHashMap<>();
     private final AtomicLong activeTaskGeneration = new AtomicLong(0L);
     private final Object networkFetchLock = new Object();
+    private final Object cacheIoLock = new Object();
 
     private volatile long lastRefreshTimestampMs = 0L;
     private volatile boolean refreshInFlight = false;
@@ -157,11 +180,11 @@ public final class FreeServerManager {
     private FreeServerManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefsManager = PreferencesManager.getInstance(appContext);
-        this.secureStore = new SecureConfigStore(appContext);
+        this.cacheDir = new File(appContext.getCacheDir(), CACHE_DIR_NAME);
         this.backendClient = new ServerConfigApiClient();
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(25, TimeUnit.SECONDS)
+                .readTimeout(20, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
                 .callTimeout(35, TimeUnit.SECONDS)
                 .followRedirects(true)
@@ -194,82 +217,166 @@ public final class FreeServerManager {
     }
 
     private void loadCachedRelays() {
-        String indexJson = secureStore.getDecrypted(STORE_KEY_VPNGATE_INDEX);
-        if (TextUtils.isEmpty(indexJson)) {
-            return;
-        }
-        try {
-            JSONArray array = new JSONArray(indexJson);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.getJSONObject(i);
-                String id = obj.getString("id");
-                String cfg = secureStore.getDecrypted(STORE_KEY_CFG_PREFIX + id);
-                if (!isValidOvpnConfig(cfg)) {
-                    continue;
-                }
-                String name = obj.optString("name", id);
-                String cc = obj.optString("countryCode", "ZZ");
-                String region = obj.optString("region", cc);
-                VpnServer server = new VpnServer(id, name, cc, region);
-                server.setHostname(obj.optString("hostname", name));
-                server.setIp(obj.optString("ip", ""));
-                server.setCountryName(obj.optString("countryName", region));
-                server.setReportedSpeedBps(obj.optLong("speedBps", 0L));
-                server.setLatencyMs(obj.optInt("latencyMs", -1));
-                server.setScore(obj.optLong("score", 0L));
-                server.setOperator(obj.optString("operator", ""));
-                server.setLogType(obj.optString("logType", ""));
-                server.setPublicRelay(obj.optBoolean("publicRelay", true));
-                server.setOvpnConfig(cfg);
-                server.setUsername(secureStore.getDecrypted(STORE_KEY_USER_PREFIX + id));
-                server.setPassword(secureStore.getDecrypted(STORE_KEY_PASS_PREFIX + id));
-                server.setAvailable(obj.optBoolean("available", true));
-                if (server.hasConfig()) {
-                    addOrUpdateServer(server);
-                }
+        synchronized (cacheIoLock) {
+            File indexFile = new File(cacheDir, CACHE_INDEX_FILE);
+            if (!indexFile.exists() || !indexFile.isFile()) {
+                return;
             }
-        } catch (Exception e) {
-            Log.w(TAG, "Failed to restore cached relays: " + e.getMessage());
+            try {
+                String indexJson = readTextFile(indexFile);
+                if (TextUtils.isEmpty(indexJson)) {
+                    return;
+                }
+                JSONArray array = new JSONArray(indexJson);
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject obj = array.getJSONObject(i);
+                    String id = obj.getString("id");
+                    File ovpnFile = new File(cacheDir, sanitizeCacheFileName(id) + CACHE_OVPN_EXT);
+                    if (!ovpnFile.exists()) {
+                        continue;
+                    }
+                    String cfg = readTextFile(ovpnFile);
+                    if (!isValidOvpnConfig(cfg)) {
+                        continue;
+                    }
+                    String name = obj.optString("name", id);
+                    String cc = obj.optString("countryCode", "ZZ");
+                    String region = obj.optString("region", cc);
+                    VpnServer server = new VpnServer(id, name, cc, region);
+                    server.setHostname(obj.optString("hostname", name));
+                    server.setIp(obj.optString("ip", ""));
+                    server.setCountryName(obj.optString("countryName", region));
+                    server.setReportedSpeedBps(obj.optLong("speedBps", 0L));
+                    server.setLatencyMs(obj.optInt("latencyMs", -1));
+                    server.setScore(obj.optLong("score", 0L));
+                    server.setNumVpnSessions(obj.optInt("sessions", 0));
+                    server.setUptimeMs(obj.optLong("uptimeMs", 0L));
+                    server.setOperator(obj.optString("operator", ""));
+                    server.setLogType(obj.optString("logType", ""));
+                    server.setPublicRelay(obj.optBoolean("publicRelay", true));
+                    server.setOvpnConfig(cfg);
+                    String usr = obj.optString("username", "");
+                    String pwd = obj.optString("password", "");
+                    if (!usr.isEmpty()) {
+                        server.setUsername(usr);
+                    }
+                    if (!pwd.isEmpty()) {
+                        server.setPassword(pwd);
+                    }
+                    server.setAvailable(obj.optBoolean("available", true));
+                    if (server.hasConfig()) {
+                        addOrUpdateServer(server);
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to restore cached relays: " + e.getMessage());
+            }
         }
     }
 
-    private synchronized void persistRelaysCache() {
-        JSONArray array = new JSONArray();
-        int count = 0;
-        for (VpnServer server : servers) {
-            if (!server.hasConfig() || !server.isAvailable() || count >= MAX_CACHED_RELAYS) {
-                continue;
+    private void persistRelaysCache() {
+        List<VpnServer> snapshot = getRawServersSnapshot();
+        synchronized (cacheIoLock) {
+            if (!cacheDir.exists() && !cacheDir.mkdirs()) {
+                Log.w(TAG, "Unable to create relay cache directory");
+                return;
+            }
+            Set<String> keepFiles = new HashSet<>();
+            keepFiles.add(CACHE_INDEX_FILE);
+            JSONArray array = new JSONArray();
+            int count = 0;
+            for (VpnServer server : snapshot) {
+                if (!server.hasConfig() || !server.isAvailable() || count >= MAX_CACHED_RELAYS) {
+                    continue;
+                }
+                try {
+                    String safeFile = sanitizeCacheFileName(server.getId()) + CACHE_OVPN_EXT;
+                    writeTextFile(new File(cacheDir, safeFile), server.getOvpnConfig());
+                    keepFiles.add(safeFile);
+
+                    JSONObject obj = new JSONObject();
+                    obj.put("id", server.getId());
+                    obj.put("name", server.getName());
+                    obj.put("hostname", server.getHostname() != null ? server.getHostname() : "");
+                    obj.put("ip", server.getIp() != null ? server.getIp() : "");
+                    obj.put("countryCode", server.getCountryCode() != null ? server.getCountryCode() : "");
+                    obj.put("countryName", server.getCountryName() != null ? server.getCountryName() : "");
+                    obj.put("region", server.getRegion() != null ? server.getRegion() : "");
+                    obj.put("speedBps", server.getReportedSpeedBps());
+                    obj.put("latencyMs", server.getLatencyMs());
+                    obj.put("score", server.getScore());
+                    obj.put("sessions", server.getNumVpnSessions());
+                    obj.put("uptimeMs", server.getUptimeMs());
+                    obj.put("operator", server.getOperator() != null ? server.getOperator() : "");
+                    obj.put("logType", server.getLogType() != null ? server.getLogType() : "");
+                    obj.put("publicRelay", server.isPublicRelay());
+                    obj.put("available", server.isAvailable());
+                    if (!TextUtils.isEmpty(server.getUsername())) {
+                        obj.put("username", server.getUsername());
+                    }
+                    if (!TextUtils.isEmpty(server.getPassword())) {
+                        obj.put("password", server.getPassword());
+                    }
+                    array.put(obj);
+                    count++;
+                } catch (Exception ignored) {
+                }
             }
             try {
-                JSONObject obj = new JSONObject();
-                obj.put("id", server.getId());
-                obj.put("name", server.getName());
-                obj.put("hostname", server.getHostname() != null ? server.getHostname() : "");
-                obj.put("ip", server.getIp() != null ? server.getIp() : "");
-                obj.put("countryCode", server.getCountryCode() != null ? server.getCountryCode() : "");
-                obj.put("countryName", server.getCountryName() != null ? server.getCountryName() : "");
-                obj.put("region", server.getRegion() != null ? server.getRegion() : "");
-                obj.put("speedBps", server.getReportedSpeedBps());
-                obj.put("latencyMs", server.getLatencyMs());
-                obj.put("score", server.getScore());
-                obj.put("operator", server.getOperator() != null ? server.getOperator() : "");
-                obj.put("logType", server.getLogType() != null ? server.getLogType() : "");
-                obj.put("publicRelay", server.isPublicRelay());
-                obj.put("available", server.isAvailable());
-                array.put(obj);
-
-                secureStore.putEncrypted(STORE_KEY_CFG_PREFIX + server.getId(), server.getOvpnConfig());
-                if (!TextUtils.isEmpty(server.getUsername())) {
-                    secureStore.putEncrypted(STORE_KEY_USER_PREFIX + server.getId(), server.getUsername());
+                writeTextFile(new File(cacheDir, CACHE_INDEX_FILE), array.toString());
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to persist relay cache index: " + e.getMessage());
+            }
+            File[] existing = cacheDir.listFiles();
+            if (existing != null) {
+                for (File f : existing) {
+                    if (f.isFile() && !keepFiles.contains(f.getName())) {
+                        //noinspection ResultOfMethodCallIgnored
+                        f.delete();
+                    }
                 }
-                if (!TextUtils.isEmpty(server.getPassword())) {
-                    secureStore.putEncrypted(STORE_KEY_PASS_PREFIX + server.getId(), server.getPassword());
-                }
-                count++;
-            } catch (Exception ignored) {
             }
         }
-        secureStore.putEncrypted(STORE_KEY_VPNGATE_INDEX, array.toString());
+    }
+
+    private void deleteDiskCache() {
+        synchronized (cacheIoLock) {
+            File[] files = cacheDir.listFiles();
+            if (files != null) {
+                for (File f : files) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        }
+    }
+
+    private static String sanitizeCacheFileName(String id) {
+        if (id == null || id.isEmpty()) {
+            return "relay";
+        }
+        return id.replaceAll("[^A-Za-z0-9_\\-]", "_");
+    }
+
+    private static String readTextFile(File file) throws IOException {
+        try (FileInputStream fis = new FileInputStream(file);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = fis.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static void writeTextFile(File file, String content) throws IOException {
+        if (content == null) {
+            return;
+        }
+        try (FileOutputStream fos = new FileOutputStream(file, false)) {
+            fos.write(content.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     private synchronized void addOrUpdateServer(VpnServer incoming) {
@@ -328,6 +435,7 @@ public final class FreeServerManager {
         failureCounts.clear();
         failureCooldownUntil.clear();
         servers.clear();
+        deleteDiskCache();
     }
 
     public synchronized VpnServer getServerById(String id) {
@@ -465,21 +573,17 @@ public final class FreeServerManager {
                 });
             }
 
-            synchronized (networkFetchLock) {
-                probeSubsetSync(getRawServersSnapshot());
+            probeSubsetSync(getRawServersSnapshot());
+            synchronized (this) {
                 sortServersByQuality(servers);
-                persistRelaysCache();
             }
+            persistRelaysCache();
 
             if (isTaskObsolete(taskToken)) {
                 return;
             }
 
             VpnServer chosen = selectNextAvailableServer(excludedIds);
-            if (chosen == null) {
-                chosen = selectNextAvailableServer(Collections.emptySet());
-            }
-
             if (chosen != null && callback != null) {
                 final VpnServer candidate = chosen;
                 mainHandler.post(() -> {
@@ -536,19 +640,34 @@ public final class FreeServerManager {
                 if (forceNetworkFetch || !cacheFresh || servers.isEmpty()) {
                     outcome = fetchServersIntoPoolSync(forceNetworkFetch);
                 } else {
-                    outcome.success = !servers.isEmpty();
-                    outcome.debugInfo.apiStatus = "CACHED";
-                    outcome.debugInfo.validServerCount = servers.size();
-                    outcome.debugInfo.validOvpnCount = servers.size();
-                    outcome.debugInfo.csvHeaderFound = true;
+                    DiscoveryDebugInfo cached = lastDebugInfo.copy();
+                    cached.apiStatus = "CACHED";
+                    cached.validServerCount = getAllServers().size();
+                    if (cached.validOvpnCount <= 0) {
+                        cached.validOvpnCount = cached.validServerCount;
+                    }
+                    if (cached.httpCode > 0) {
+                        cached.csvHeaderFound = true;
+                    }
+                    outcome.success = cached.validServerCount > 0;
+                    outcome.debugInfo.apiStatus = cached.apiStatus;
+                    outcome.debugInfo.httpCode = cached.httpCode;
+                    outcome.debugInfo.contentType = cached.contentType;
+                    outcome.debugInfo.responseSize = cached.responseSize;
+                    outcome.debugInfo.csvHeaderFound = cached.csvHeaderFound;
+                    outcome.debugInfo.totalServerRows = cached.totalServerRows;
+                    outcome.debugInfo.validServerCount = cached.validServerCount;
+                    outcome.debugInfo.validOvpnCount = cached.validOvpnCount;
+                    outcome.debugInfo.parserError = cached.parserError;
+                    outcome.debugInfo.lastFetchTimeMs = cached.lastFetchTimeMs;
                     outcome.debugInfo.logAll();
                 }
 
-                synchronized (networkFetchLock) {
-                    probeSubsetSync(getRawServersSnapshot());
+                probeSubsetSync(getRawServersSnapshot());
+                synchronized (this) {
                     sortServersByQuality(servers);
-                    persistRelaysCache();
                 }
+                persistRelaysCache();
             } finally {
                 List<ServerListCallback> toNotify;
                 synchronized (pendingListCallbacks) {
@@ -582,11 +701,18 @@ public final class FreeServerManager {
             FetchOutcome outcome = new FetchOutcome();
             boolean cacheFresh = (System.currentTimeMillis() - lastRefreshTimestampMs) < CACHE_TTL_MS;
             if (!forceRefresh && cacheFresh && !servers.isEmpty()) {
+                DiscoveryDebugInfo cached = lastDebugInfo.copy();
                 outcome.success = true;
                 outcome.debugInfo.apiStatus = "CACHED";
-                outcome.debugInfo.csvHeaderFound = true;
-                outcome.debugInfo.validServerCount = servers.size();
-                outcome.debugInfo.validOvpnCount = servers.size();
+                outcome.debugInfo.httpCode = cached.httpCode;
+                outcome.debugInfo.contentType = cached.contentType;
+                outcome.debugInfo.responseSize = cached.responseSize;
+                outcome.debugInfo.csvHeaderFound = cached.csvHeaderFound || cached.httpCode > 0;
+                outcome.debugInfo.totalServerRows = cached.totalServerRows;
+                outcome.debugInfo.validServerCount = getAllServers().size();
+                outcome.debugInfo.validOvpnCount = cached.validOvpnCount > 0 ? cached.validOvpnCount : outcome.debugInfo.validServerCount;
+                outcome.debugInfo.parserError = cached.parserError;
+                outcome.debugInfo.lastFetchTimeMs = cached.lastFetchTimeMs;
                 outcome.debugInfo.logAll();
                 return outcome;
             }
@@ -627,6 +753,9 @@ public final class FreeServerManager {
 
             try (Response response = httpClient.newCall(request).execute()) {
                 outcome.debugInfo.httpCode = response.code();
+                outcome.debugInfo.lastFetchTimeMs = System.currentTimeMillis();
+                String contentTypeHeader = response.header("Content-Type", "");
+                outcome.debugInfo.contentType = contentTypeHeader != null ? contentTypeHeader : "";
                 if (!response.isSuccessful()) {
                     outcome.debugInfo.apiStatus = "HTTP_ERROR";
                     outcome.debugInfo.parserError = "HTTP " + response.code();
@@ -647,6 +776,19 @@ public final class FreeServerManager {
                     outcome.debugInfo.logAll();
                     lastDebugInfo = outcome.debugInfo;
                     return outcome;
+                }
+
+                String lowerCt = outcome.debugInfo.contentType.toLowerCase(Locale.US);
+                if (lowerCt.contains("text/html") || lowerCt.contains("application/json")) {
+                    Log.w(TAG, "Unexpected VPN Gate Content-Type: " + outcome.debugInfo.contentType);
+                    if (!csv.contains("*vpn_servers") && !csv.contains("#HostName")) {
+                        outcome.debugInfo.apiStatus = "UNEXPECTED_CONTENT_TYPE";
+                        outcome.debugInfo.parserError = "Unexpected Content-Type: " + outcome.debugInfo.contentType;
+                        outcome.errorMessage = appContext.getString(R.string.err_vpngate_malformed_csv);
+                        outcome.debugInfo.logAll();
+                        lastDebugInfo = outcome.debugInfo;
+                        return outcome;
+                    }
                 }
 
                 VpnGateParseResult parsed = parseVpnGateCsvDetailed(csv, appContext);
@@ -898,6 +1040,7 @@ public final class FreeServerManager {
 
         boolean skippedFirstMetadataLine = false;
         Map<String, Integer> headerIndex = null;
+        Set<String> seenIds = new HashSet<>();
 
         for (List<String> record : records) {
             if (isBlankRecord(record)) {
@@ -962,12 +1105,20 @@ public final class FreeServerManager {
             }
 
             String displayHost = !hostName.isEmpty() ? hostName : ip;
-            if (displayHost.isEmpty()) {
+            if (displayHost.isEmpty() || !VpnServer.isValidRemoteHost(displayHost)) {
                 continue;
             }
 
-            String idSeed = (!ip.isEmpty() ? ip : displayHost) + "_" + countryShort + "_" + result.totalServerRows;
-            String id = "vg_" + idSeed.replaceAll("[^A-Za-z0-9_]", "_");
+            String baseIdSeed = (!ip.isEmpty() ? ip : displayHost) + "_" + countryShort;
+            String id = "vg_" + baseIdSeed.replaceAll("[^A-Za-z0-9_]", "_");
+            if (!seenIds.add(id)) {
+                int suffix = 2;
+                while (!seenIds.add(id + "_" + suffix)) {
+                    suffix++;
+                }
+                id = id + "_" + suffix;
+            }
+
             String displayName = !countryLong.isEmpty()
                     ? countryLong + " • " + displayHost
                     : displayHost;
@@ -985,6 +1136,15 @@ public final class FreeServerManager {
             server.setOperator(operator);
             server.setPublicRelay(true);
             server.setOvpnConfig(ovpnConfig);
+
+            // Fall back to remoteHost if CSV IP was blank and config contains a valid IP literal
+            if (!VpnServer.isValidIpAddress(server.getIp())) {
+                if (VpnServer.isValidIpAddress(server.getRemoteHost())) {
+                    server.setIp(server.getRemoteHost());
+                } else {
+                    continue;
+                }
+            }
 
             if (!server.hasConfig() || !canParseOvpnSyntax(ovpnConfig)) {
                 continue;

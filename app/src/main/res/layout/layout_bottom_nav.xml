@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_nav_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_nav_bar"
+    android:baselineAligned="false"
+    android:elevation="12dp"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="6dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <!-- 1. Home -->
+    <LinearLayout
+        android:id="@+id/nav_tab_home"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/nav_home"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingVertical="2dp">
+
+        <FrameLayout
+            android:id="@+id/nav_pill_home"
+            android:layout_width="44dp"
+            android:layout_height="28dp">
+
+            <ImageView
+                android:id="@+id/nav_icon_home"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_home"
+                app:tint="@color/angkor_text_muted" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/nav_label_home"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nav_home"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- 2. Servers -->
+    <LinearLayout
+        android:id="@+id/nav_tab_servers"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/nav_servers"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingVertical="2dp">
+
+        <FrameLayout
+            android:id="@+id/nav_pill_servers"
+            android:layout_width="44dp"
+            android:layout_height="28dp">
+
+            <ImageView
+                android:id="@+id/nav_icon_servers"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_server"
+                app:tint="@color/angkor_text_muted" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/nav_label_servers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nav_servers_short"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- 3. Import OVPN -->
+    <LinearLayout
+        android:id="@+id/nav_tab_import"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/nav_import_ovpn"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingVertical="2dp">
+
+        <FrameLayout
+            android:id="@+id/nav_pill_import"
+            android:layout_width="44dp"
+            android:layout_height="28dp">
+
+            <ImageView
+                android:id="@+id/nav_icon_import"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_upload_file"
+                app:tint="@color/angkor_text_muted" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/nav_label_import"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nav_import_short"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- 4. Settings -->
+    <LinearLayout
+        android:id="@+id/nav_tab_settings"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/nav_settings"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingVertical="2dp">
+
+        <FrameLayout
+            android:id="@+id/nav_pill_settings"
+            android:layout_width="44dp"
+            android:layout_height="28dp">
+
+            <ImageView
+                android:id="@+id/nav_icon_settings"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/angkor_text_muted" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/nav_label_settings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nav_settings_short"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- 5. Profile -->
+    <LinearLayout
+        android:id="@+id/nav_tab_profile"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/nav_profile"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:orientation="vertical"
+        android:paddingVertical="2dp">
+
+        <FrameLayout
+            android:id="@+id/nav_pill_profile"
+            android:layout_width="44dp"
+            android:layout_height="28dp">
+
+            <ImageView
+                android:id="@+id/nav_icon_profile"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_person"
+                app:tint="@color/angkor_text_muted" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/nav_label_profile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/nav_profile_short"
+            android:textColor="@color/angkor_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>

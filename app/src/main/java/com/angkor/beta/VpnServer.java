@@ -266,6 +266,18 @@ public class VpnServer {
         return host + " • " + protocol;
     }
 
+    public String getHostOnlyLabel() {
+        String host = !isEmpty(hostname) ? hostname : (!isEmpty(remoteHost) ? remoteHost : name);
+        return host + " • " + protocol;
+    }
+
+    public String getDisplayIp() {
+        if (!isEmpty(ip)) {
+            return ip;
+        }
+        return !isEmpty(remoteHost) ? remoteHost : "";
+    }
+
     public static String formatSpeedMbps(long bps) {
         if (bps <= 0L) {
             return "-- Mbps";
@@ -319,9 +331,12 @@ public class VpnServer {
             if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) {
                 continue;
             }
-            String lower = line.toLowerCase(Locale.US);
-            if (lower.startsWith("remote ") && remoteHost == null) {
-                String[] parts = line.split("\\s+");
+            String[] parts = line.split("\\s+");
+            if (parts.length == 0) {
+                continue;
+            }
+            String directive = parts[0].toLowerCase(Locale.US);
+            if ("remote".equals(directive) && remoteHost == null) {
                 if (parts.length >= 2 && isValidRemoteHost(parts[1].trim())) {
                     this.remoteHost = parts[1].trim();
                 }
@@ -341,26 +356,24 @@ public class VpnServer {
                         this.protocol = "UDP";
                     }
                 }
-            } else if (lower.startsWith("proto ")) {
-                String[] parts = line.split("\\s+");
+            } else if ("proto".equals(directive)) {
                 if (parts.length >= 2) {
                     String protoArg = parts[1].trim().toLowerCase(Locale.US);
                     this.protocol = protoArg.startsWith("tcp") ? "TCP" : "UDP";
                 }
-            } else if (lower.equals("auth-user-pass") || lower.startsWith("auth-user-pass ")) {
+            } else if ("auth-user-pass".equals(directive)) {
                 this.requiresAuth = true;
-            } else if (lower.startsWith("dhcp-option ")) {
-                String[] parts = line.split("\\s+");
+            } else if ("dhcp-option".equals(directive)) {
                 if (parts.length >= 3 && "dns".equalsIgnoreCase(parts[1])) {
                     if (!isValidDnsAddress(parts[2].trim())) {
                         this.validDnsDirectives = false;
                     }
                 }
-            } else if (lower.equals("<ca>") || lower.startsWith("ca ")) {
+            } else if ("<ca>".equals(directive) || "ca".equals(directive)) {
                 sawCa = true;
-            } else if (lower.equals("tls-client") || lower.startsWith("remote-cert-tls")
-                    || lower.equals("<tls-auth>") || lower.equals("<tls-crypt>")
-                    || lower.equals("<cert>")) {
+            } else if ("tls-client".equals(directive) || "remote-cert-tls".equals(directive)
+                    || "<tls-auth>".equals(directive) || "<tls-crypt>".equals(directive)
+                    || "<cert>".equals(directive)) {
                 sawTlsClient = true;
             }
         }
@@ -375,6 +388,17 @@ public class VpnServer {
             return false;
         }
         return host.matches("^[A-Za-z0-9._:\\-]+$");
+    }
+
+    public static boolean isValidIpAddress(String ip) {
+        if (ip == null || ip.trim().isEmpty()) {
+            return false;
+        }
+        String trimmed = ip.trim();
+        if (IPV4_PATTERN.matcher(trimmed).matches()) {
+            return true;
+        }
+        return trimmed.contains(":") && trimmed.matches("^[0-9A-Fa-f:.]+$");
     }
 
     public static boolean isValidDnsAddress(String dns) {

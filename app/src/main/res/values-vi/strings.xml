@@ -1,6 +1,14 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">MINECRAFT EDITION • ĐỀN THÁP MẠNG</string>
+    <string name="brand_subtitle">PHIÊN BẢN ĐỀN KHMER</string>
+    <string name="badge_standby">SẴN SÀNG</string>
+    <string name="badge_connecting">ĐANG BẢO VỆ</string>
+    <string name="badge_protected">ĐÃ BẢO VỆ</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_servers_short">Máy chủ</string>
+    <string name="nav_import_short">Nhập OVPN</string>
+    <string name="nav_settings_short">Cài đặt</string>
+    <string name="nav_profile_short">Hồ sơ</string>
 
     <!-- Status -->
     <string name="status_disconnected">ĐÃ NGẮT KẾT NỐI</string>
@@ -35,7 +43,9 @@
     <string name="label_upload">TẢI LÊN</string>
     <string name="label_duration">THỜI GIAN PHIÊN</string>
     <string name="label_auto_connect">Tự động kết nối</string>
-    <string name="label_auto_connect_sub">Tự chọn máy chủ tốt nhất &amp; khôi phục khi mất kết nối</string>
+    <string name="label_auto_connect_sub">Tự chọn máy chủ tốt nhất</string>
+    <string name="label_auto_reconnect">Tự kết nối lại</string>
+    <string name="label_auto_reconnect_sub">Khôi phục khi rớt mạng</string>
     <string name="nav_servers">Chọn máy chủ</string>
     <string name="nav_import_ovpn">Nhập OVPN</string>
     <string name="nav_settings">Cài đặt</string>
@@ -74,6 +84,32 @@
     <string name="label_servers_loading">Đang tìm máy chủ OpenVPN công cộng khả dụng…</string>
     <string name="label_servers_empty">Không tìm thấy máy chủ VPN Gate hợp lệ. Chạm Làm mới để thử lại.</string>
     <string name="msg_servers_loaded_count">Đã tải %d máy chủ VPN Gate</string>
+    <string name="btn_connect_server">Kết nối</string>
+    <string name="btn_connected_server">Đã kết nối</string>
+    <string name="btn_retry">Thử lại</string>
+    <string name="server_ip_format">IP: %s</string>
+    <string name="server_ovpn_ready_proto">OVPN Sẵn sàng • %s</string>
+    <string name="cd_diagnostics">Mở chẩn đoán kỹ thuật</string>
+    <string name="dialog_diagnostics_title">Chẩn đoán nhà phát triển</string>
+    <string name="btn_copy">Sao chép</string>
+    <string name="btn_refresh">Làm mới</string>
+    <string name="msg_diagnostics_copied">Đã sao chép thông tin chẩn đoán</string>
+    <string name="diag_api_status">Trạng thái API</string>
+    <string name="diag_http_status">Trạng thái HTTP</string>
+    <string name="diag_content_type">Content-Type</string>
+    <string name="diag_response_size">Kích thước phản hồi</string>
+    <string name="diag_csv_header_status">Trạng thái tiêu đề CSV</string>
+    <string name="diag_total_server_rows">Tổng số dòng máy chủ</string>
+    <string name="diag_valid_server_count">Số máy chủ hợp lệ</string>
+    <string name="diag_valid_ovpn_count">Số cấu hình OVPN hợp lệ</string>
+    <string name="diag_selected_server">Máy chủ đã chọn</string>
+    <string name="diag_config_status">Trạng thái cấu hình</string>
+    <string name="diag_engine_status">Trạng thái OpenVPN Engine</string>
+    <string name="diag_last_error">Lỗi gần nhất</string>
+    <string name="diag_none">Không có</string>
+    <string name="diag_found">TÌM THẤY</string>
+    <string name="diag_missing">THIẾU</string>
+    <string name="diag_bytes_format">%d byte</string>
 
     <!-- Import OVPN -->
     <string name="title_import_ovpn">Nhập OVPN</string>

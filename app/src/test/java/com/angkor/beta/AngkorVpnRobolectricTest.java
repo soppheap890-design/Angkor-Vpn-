@@ -44,6 +44,12 @@ public class AngkorVpnRobolectricTest {
     @Before
     public void setUp() {
         context = ApplicationProvider.getApplicationContext();
+        try {
+            java.lang.reflect.Field fmInstance = FileManager.class.getDeclaredField("instance");
+            fmInstance.setAccessible(true);
+            fmInstance.set(null, null);
+        } catch (Exception ignored) {
+        }
         connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         shadowCm = Shadows.shadowOf(connectivityManager);
         ShadowVpnService.setPrepareResult(null);
@@ -305,5 +311,109 @@ public class AngkorVpnRobolectricTest {
         fm.revokeFolderPermission();
         assertFalse(fm.hasFolderPermission());
         assertEquals("", PreferencesManager.getInstance(context).getImportTreeUri());
+    }
+
+    @Test
+    public void testStableIdsTabDirectivesIpValidationAndDiagnosticsStatus() {
+        String tabConfig = "client\n"
+                + "dev\ttun\n"
+                + "proto\ttcp\n"
+                + "remote\t198.51.100.22\t443\n"
+                + "resolv-retry infinite\n"
+                + "nobind\n"
+                + "persist-key\n"
+                + "persist-tun\n"
+                + "cipher AES-128-CBC\n"
+                + "data-ciphers AES-128-CBC\n"
+                + "auth SHA1\n"
+                + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n"
+                + "<cert>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</cert>\n"
+                + "<key>\n-----BEGIN PRIVATE KEY-----\nMIIBVQIBADANBgkqhkiG9w0BAQEFAASCAT8wggE7AgEA\n-----END PRIVATE KEY-----\n</key>\n";
+        String b64 = java.util.Base64.getEncoder().encodeToString(
+                tabConfig.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+        String csv = "*vpn_servers\n"
+                + "#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\n"
+                + "relay-a,198.51.100.22,900000,15,50000000,Japan,JP,10,1000,50,100,2weeks,OpA,, " + b64 + "\n"
+                + "relay-b,,800000,-,40000000,Japan,JP,8,900,40,90,2weeks,OpB,, " + b64 + "\n"
+                + "relay-a-dup,198.51.100.22,700000,22,30000000,Japan,JP,6,800,30,80,2weeks,OpC,, " + b64 + "\n"
+                + "*\n";
+
+        FreeServerManager.VpnGateParseResult parsed = FreeServerManager.parseVpnGateCsvDetailed(csv, context);
+        assertTrue(parsed.csvHeaderFound);
+        assertEquals(3, parsed.totalServerRows);
+        assertEquals(3, parsed.validServerCount);
+        assertEquals(3, parsed.validOvpnCount);
+
+        VpnServer first = parsed.servers.get(0);
+        assertEquals("vg_198_51_100_22_JP", first.getId());
+        assertEquals("TCP", first.getProtocol());
+        assertEquals("198.51.100.22", first.getIp());
+        assertEquals("relay-a • TCP", first.getHostOnlyLabel());
+
+        // Blank CSV IP falls back to remoteHost IP literal
+        assertEquals("198.51.100.22", parsed.servers.get(1).getIp());
+        // Duplicate IP+country gets stable collision suffix instead of row index
+        assertEquals("vg_198_51_100_22_JP_2", parsed.servers.get(2).getId());
+
+        assertTrue(VpnServer.isValidIpAddress("198.51.100.22"));
+        assertTrue(VpnServer.isValidIpAddress("2001:db8::1"));
+        assertFalse(VpnServer.isValidIpAddress("not-an-ip"));
+
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        assertFalse(vpnManager.getEngineStatusLabel().isEmpty());
+        assertFalse(vpnManager.getLastConfigStatus().isEmpty());
+
+        FreeServerManager.DiscoveryDebugInfo dbg = new FreeServerManager.DiscoveryDebugInfo();
+        dbg.apiStatus = "SUCCESS";
+        dbg.httpCode = 200;
+        dbg.contentType = "text/plain; charset=utf-8";
+        dbg.responseSize = 1234;
+        dbg.csvHeaderFound = true;
+        dbg.totalServerRows = 95;
+        dbg.validServerCount = 95;
+        dbg.validOvpnCount = 95;
+        FreeServerManager.DiscoveryDebugInfo copy = dbg.copy();
+        assertEquals("text/plain; charset=utf-8", copy.contentType);
+        assertEquals(200, copy.httpCode);
+        assertEquals(95, copy.validOvpnCount);
+    }
+
+    @Test
+    public void testRealVpnGateSnapshotIfPresent() throws Exception {
+        java.io.File snapshot = new java.io.File("/tmp/vpngate_test.csv");
+        if (!snapshot.exists()) {
+            return;
+        }
+        String csv = new String(java.nio.file.Files.readAllBytes(snapshot.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        FreeServerManager.VpnGateParseResult parsed = FreeServerManager.parseVpnGateCsvDetailed(csv, context);
+        assertTrue("Expected header found in real VPN Gate CSV", parsed.csvHeaderFound);
+        assertTrue("Expected >50 real servers, got " + parsed.validServerCount, parsed.validServerCount > 50);
+        assertEquals(parsed.validServerCount, parsed.validOvpnCount);
+
+        int profileOk = 0;
+        int profileFail = 0;
+        String firstFail = "";
+        for (VpnServer s : parsed.servers) {
+            de.blinkt.openvpn.core.ConfigParser cp = new de.blinkt.openvpn.core.ConfigParser();
+            cp.parseConfig(new java.io.StringReader(s.getOvpnConfig()));
+            de.blinkt.openvpn.VpnProfile profile = cp.convertProfile();
+            int err = profile.checkProfile(context, false);
+            if (err == de.blinkt.openvpn.R.string.no_error_found) {
+                profileOk++;
+            } else {
+                profileFail++;
+                if (firstFail.isEmpty()) {
+                    firstFail = s.getHostname() + ": " + context.getString(err);
+                }
+            }
+        }
+        System.out.println("REAL_VPNGATE_CHECK rows=" + parsed.totalServerRows
+                + " valid=" + parsed.validServerCount
+                + " profileOk=" + profileOk
+                + " profileFail=" + profileFail
+                + (firstFail.isEmpty() ? "" : " firstFail=" + firstFail));
+        assertEquals("Expected all real VPN Gate profiles to pass checkProfile, firstFail=" + firstFail,
+                0, profileFail);
     }
 }

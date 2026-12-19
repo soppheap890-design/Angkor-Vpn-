@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#44FFFFFF">
+    android:color="#4438BDF8">
     <item>
         <selector>
             <item android:state_selected="true">
                 <shape android:shape="oval">
                     <gradient
-                        android:angle="135"
-                        android:centerColor="#FF22C55E"
-                        android:endColor="#FF15803D"
-                        android:startColor="#FF4ADE80"
-                        android:type="linear" />
+                        android:centerX="0.45"
+                        android:centerY="0.35"
+                        android:endColor="#FF0E5E33"
+                        android:gradientRadius="96dp"
+                        android:startColor="#FF34D399"
+                        android:type="radial" />
                     <stroke
                         android:width="2.5dp"
                         android:color="#FF86EFAC" />
@@ -19,11 +20,12 @@
             <item android:state_activated="true">
                 <shape android:shape="oval">
                     <gradient
-                        android:angle="135"
-                        android:centerColor="#FF168BFF"
-                        android:endColor="#FF1D4ED8"
+                        android:centerX="0.45"
+                        android:centerY="0.35"
+                        android:endColor="#FF123B75"
+                        android:gradientRadius="96dp"
                         android:startColor="#FF38BDF8"
-                        android:type="linear" />
+                        android:type="radial" />
                     <stroke
                         android:width="2.5dp"
                         android:color="#FFBAE6FD" />
@@ -32,14 +34,15 @@
             <item>
                 <shape android:shape="oval">
                     <gradient
-                        android:angle="135"
-                        android:centerColor="#FF14357A"
-                        android:endColor="#FF091632"
+                        android:centerX="0.45"
+                        android:centerY="0.32"
+                        android:endColor="#FF0A1633"
+                        android:gradientRadius="98dp"
                         android:startColor="#FF168BFF"
-                        android:type="linear" />
+                        android:type="radial" />
                     <stroke
                         android:width="2dp"
-                        android:color="@color/angkor_neon_blue" />
+                        android:color="#CC38BDF8" />
                 </shape>
             </item>
         </selector>

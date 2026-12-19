@@ -1,6 +1,10 @@
 package com.angkor.beta;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -11,6 +15,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +23,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -55,6 +61,7 @@ public class ServerActivity extends AppCompatActivity implements
     private View layoutStatus;
     private ProgressBar progressBar;
     private TextView tvStatusMsg;
+    private MaterialButton btnRetryDiscovery;
     private TextView tvImportedEmpty;
 
     private ServerAdapter serverAdapter;
@@ -63,6 +70,7 @@ public class ServerActivity extends AppCompatActivity implements
     private boolean sortByLatency = true;
     private String currentSearchQuery = "";
     private ImportedOvpnProfile pendingConnectImported;
+    private VpnServer pendingConnectFree;
 
     private final ActivityResultLauncher<String[]> quickImportLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
@@ -90,12 +98,17 @@ public class ServerActivity extends AppCompatActivity implements
 
     private final ActivityResultLauncher<Intent> vpnConsentLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK && pendingConnectImported != null) {
-                    launchImportedConnection(pendingConnectImported);
+                if (result.getResultCode() == RESULT_OK) {
+                    if (pendingConnectImported != null) {
+                        launchImportedConnection(pendingConnectImported);
+                    } else if (pendingConnectFree != null) {
+                        launchFreeServerConnection(pendingConnectFree);
+                    }
                 } else {
                     Toast.makeText(this, R.string.err_vpn_permission_denied, Toast.LENGTH_LONG).show();
                 }
                 pendingConnectImported = null;
+                pendingConnectFree = null;
             });
 
     private final ActivityResultLauncher<Uri> allowFolderLauncher =
@@ -129,6 +142,7 @@ public class ServerActivity extends AppCompatActivity implements
 
         bindViews();
         applyInsets();
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.SERVERS);
         setupRecyclers();
         setupTabsAndActions();
     }
@@ -152,19 +166,28 @@ public class ServerActivity extends AppCompatActivity implements
         layoutStatus = findViewById(R.id.layout_servers_status);
         progressBar = findViewById(R.id.pb_servers_loading);
         tvStatusMsg = findViewById(R.id.tv_servers_status_msg);
+        btnRetryDiscovery = findViewById(R.id.btn_retry_discovery);
         tvImportedEmpty = findViewById(R.id.tv_server_imported_empty);
     }
 
     private void applyInsets() {
         View container = findViewById(R.id.server_content_container);
+        final View bottomNav = findViewById(R.id.bottom_nav_bar);
         final int l = container.getPaddingLeft();
         final int t = container.getPaddingTop();
         final int r = container.getPaddingRight();
         final int b = container.getPaddingBottom();
+        final int nl = bottomNav != null ? bottomNav.getPaddingLeft() : 0;
+        final int nt = bottomNav != null ? bottomNav.getPaddingTop() : 0;
+        final int nr = bottomNav != null ? bottomNav.getPaddingRight() : 0;
+        final int nb = bottomNav != null ? bottomNav.getPaddingBottom() : 0;
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_server), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            container.setPadding(l + bars.left, t + bars.top, r + bars.right, b + bars.bottom);
+            container.setPadding(l + bars.left, t + bars.top, r + bars.right, b);
+            if (bottomNav != null) {
+                bottomNav.setPadding(nl + bars.left, nt, nr + bars.right, nb + bars.bottom);
+            }
             return insets;
         });
     }
@@ -238,11 +261,13 @@ public class ServerActivity extends AppCompatActivity implements
                 triggerDiscovery(true);
             }
         };
+        findViewById(R.id.btn_diagnostics).setOnClickListener(v -> showDiagnosticsDialog());
         findViewById(R.id.btn_refresh_pings).setOnClickListener(refreshClick);
         findViewById(R.id.btn_refresh_nodes_action).setOnClickListener(v -> {
             Toast.makeText(this, R.string.btn_refresh_nodes, Toast.LENGTH_SHORT).show();
             triggerDiscovery(true);
         });
+        btnRetryDiscovery.setOnClickListener(v -> triggerDiscovery(true));
 
         findViewById(R.id.btn_auto_best_server).setOnClickListener(v -> {
             VpnServer best = freeServerManager.selectBestAvailableServer();
@@ -292,6 +317,7 @@ public class ServerActivity extends AppCompatActivity implements
     private void triggerDiscovery(boolean forceNetworkFetch) {
         layoutStatus.setVisibility(View.VISIBLE);
         progressBar.setVisibility(View.VISIBLE);
+        btnRetryDiscovery.setVisibility(View.GONE);
         tvStatusMsg.setText(R.string.label_servers_loading);
 
         freeServerManager.refreshServersAsync(forceNetworkFetch, new FreeServerManager.ServerListCallback() {
@@ -309,6 +335,7 @@ public class ServerActivity extends AppCompatActivity implements
                 refreshFreeServerList();
                 if (success && servers != null && !servers.isEmpty()) {
                     layoutStatus.setVisibility(View.GONE);
+                    btnRetryDiscovery.setVisibility(View.GONE);
                     if (forceNetworkFetch) {
                         Toast.makeText(
                                 ServerActivity.this,
@@ -319,6 +346,7 @@ public class ServerActivity extends AppCompatActivity implements
                 } else {
                     layoutStatus.setVisibility(View.VISIBLE);
                     progressBar.setVisibility(View.GONE);
+                    btnRetryDiscovery.setVisibility(View.VISIBLE);
                     String detail = !TextUtils.isEmpty(errorMessage)
                             ? errorMessage
                             : getString(R.string.label_servers_empty);
@@ -379,6 +407,44 @@ public class ServerActivity extends AppCompatActivity implements
         switchOrSelectFreeServer(server);
     }
 
+    @Override
+    public void onServerConnect(VpnServer server) {
+        if (server == null || !server.hasConfig()) {
+            Toast.makeText(this, R.string.err_invalid_ovpn_file, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!connectionMonitor.refreshNetworkAvailability()) {
+            Toast.makeText(this, R.string.err_no_internet, Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefsManager.setConnectionMode(PreferencesManager.MODE_FREE);
+        freeServerManager.selectServer(server.getId());
+
+        if (openVpnManager.getCurrentState() == OpenVpnManager.VpnState.CONNECTED
+                && server.getId().equals(openVpnManager.getActiveServerId())) {
+            finish();
+            return;
+        }
+
+        Intent consent = openVpnManager.prepareVpnIntent(this);
+        if (consent != null) {
+            pendingConnectFree = server;
+            vpnConsentLauncher.launch(consent);
+            return;
+        }
+        launchFreeServerConnection(server);
+    }
+
+    private void launchFreeServerConnection(VpnServer server) {
+        AutoConnectManager.getInstance(this).resetManualStopForUserConnect();
+        if (openVpnManager.isConnectedOrConnecting()
+                && !server.getId().equals(openVpnManager.getActiveServerId())) {
+            openVpnManager.disconnect(false);
+        }
+        openVpnManager.connect(server);
+        finish();
+    }
+
     private void switchOrSelectFreeServer(VpnServer server) {
         freeServerManager.selectServer(server.getId());
         if (server.hasConfig()
@@ -389,6 +455,87 @@ public class ServerActivity extends AppCompatActivity implements
             openVpnManager.connect(server);
         }
         finish();
+    }
+
+    private void showDiagnosticsDialog() {
+        String report = buildDiagnosticsReport();
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout wrapper = new LinearLayout(this);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setPadding(pad, pad / 2, pad, 0);
+
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setBackgroundResource(R.drawable.bg_glass_card);
+        scrollView.setPadding(pad, pad, pad, pad);
+
+        TextView tv = new TextView(this);
+        tv.setText(report);
+        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setTextSize(12f);
+        tv.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_primary));
+        tv.setTextIsSelectable(true);
+        tv.setLineSpacing(4f, 1.15f);
+        scrollView.addView(tv);
+        wrapper.addView(scrollView);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_diagnostics_title)
+                .setView(wrapper)
+                .setPositiveButton(R.string.btn_refresh, (dialog, which) -> triggerDiscovery(true))
+                .setNeutralButton(R.string.btn_copy, (dialog, which) -> {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("AngkorVPN Diagnostics", report));
+                        Toast.makeText(this, R.string.msg_diagnostics_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(R.string.btn_close, null)
+                .show();
+    }
+
+    private String buildDiagnosticsReport() {
+        FreeServerManager.DiscoveryDebugInfo info = freeServerManager.getLastDebugInfo();
+        VpnServer active = openVpnManager.getActiveServer();
+        VpnServer selected = active != null ? active : freeServerManager.getSelectedServer();
+        String none = getString(R.string.diag_none);
+        String selectedLabel = selected != null
+                ? selected.getDisplayCountry() + "\n  " + selected.getDisplayHostname()
+                : none;
+
+        String lastErr = openVpnManager.getLastErrorDetail();
+        if (TextUtils.isEmpty(lastErr) && info != null) {
+            lastErr = info.parserError;
+        }
+        if (TextUtils.isEmpty(lastErr)) {
+            lastErr = none;
+        }
+
+        String apiStatus = info != null && !TextUtils.isEmpty(info.apiStatus) ? info.apiStatus : "IDLE";
+        String httpStatus = info != null && info.httpCode > 0 ? String.valueOf(info.httpCode) : none;
+        String contentType = info != null && !TextUtils.isEmpty(info.contentType) ? info.contentType : none;
+        int respSize = info != null ? info.responseSize : 0;
+        String csvHeader = info != null && info.csvHeaderFound
+                ? getString(R.string.diag_found)
+                : getString(R.string.diag_missing);
+        int totalRows = info != null ? info.totalServerRows : 0;
+        int validServers = info != null ? info.validServerCount : freeServerManager.getAllServers().size();
+        int validOvpn = info != null ? info.validOvpnCount : validServers;
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(getString(R.string.diag_api_status)).append(": ").append(apiStatus).append('\n');
+        sb.append(getString(R.string.diag_http_status)).append(": ").append(httpStatus).append('\n');
+        sb.append(getString(R.string.diag_content_type)).append(": ").append(contentType).append('\n');
+        sb.append(getString(R.string.diag_response_size)).append(": ")
+                .append(getString(R.string.diag_bytes_format, respSize)).append('\n');
+        sb.append(getString(R.string.diag_csv_header_status)).append(": ").append(csvHeader).append('\n');
+        sb.append(getString(R.string.diag_total_server_rows)).append(": ").append(totalRows).append('\n');
+        sb.append(getString(R.string.diag_valid_server_count)).append(": ").append(validServers).append('\n');
+        sb.append(getString(R.string.diag_valid_ovpn_count)).append(": ").append(validOvpn).append('\n');
+        sb.append(getString(R.string.diag_selected_server)).append(": ").append(selectedLabel).append('\n');
+        sb.append(getString(R.string.diag_config_status)).append(": ").append(openVpnManager.getLastConfigStatus()).append('\n');
+        sb.append(getString(R.string.diag_engine_status)).append(": ").append(openVpnManager.getEngineStatusLabel()).append('\n');
+        sb.append(getString(R.string.diag_last_error)).append(": ").append(lastErr);
+        return sb.toString();
     }
 
     @Override
