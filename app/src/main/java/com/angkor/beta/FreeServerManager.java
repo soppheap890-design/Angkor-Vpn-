@@ -9,12 +9,16 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.InterruptedIOException;
+import java.io.Reader;
 import java.io.StringReader;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -183,10 +187,11 @@ public final class FreeServerManager {
         this.cacheDir = new File(appContext.getCacheDir(), CACHE_DIR_NAME);
         this.backendClient = new ServerConfigApiClient();
         this.httpClient = new OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(20, TimeUnit.SECONDS)
+                .connectTimeout(20, TimeUnit.SECONDS)
+                .readTimeout(45, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
-                .callTimeout(35, TimeUnit.SECONDS)
+                .callTimeout(120, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(true)
                 .followRedirects(true)
                 .followSslRedirects(true)
                 .build();
@@ -743,123 +748,260 @@ public final class FreeServerManager {
                 }
             }
 
-            // Official VPN Gate Public Relay API (HTTPS GET)
-            Request request = new Request.Builder()
-                    .url(VPNGATE_API_URL)
-                    .header("User-Agent", "AngkorVPN/" + BuildConfig.VERSION_NAME + " (Android)")
-                    .header("Accept", "text/csv, text/plain, */*")
-                    .get()
-                    .build();
-
-            try (Response response = httpClient.newCall(request).execute()) {
-                outcome.debugInfo.httpCode = response.code();
-                outcome.debugInfo.lastFetchTimeMs = System.currentTimeMillis();
-                String contentTypeHeader = response.header("Content-Type", "");
-                outcome.debugInfo.contentType = contentTypeHeader != null ? contentTypeHeader : "";
-                if (!response.isSuccessful()) {
-                    outcome.debugInfo.apiStatus = "HTTP_ERROR";
-                    outcome.debugInfo.parserError = "HTTP " + response.code();
-                    outcome.errorMessage = appContext.getString(R.string.err_vpngate_http, response.code());
-                    outcome.debugInfo.logAll();
-                    lastDebugInfo = outcome.debugInfo;
-                    return outcome;
+            // Official VPN Gate Public Relay API (HTTPS GET, streaming with 1x retry on empty failure)
+            final int maxAttempts = 2;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                boolean isRetry = attempt > 1;
+                Request.Builder reqBuilder = new Request.Builder()
+                        .url(VPNGATE_API_URL)
+                        .header("User-Agent", "AngkorVPN/" + BuildConfig.VERSION_NAME + " (Android)")
+                        .header("Accept", "text/csv, text/plain, */*")
+                        .get();
+                if (isRetry) {
+                    reqBuilder.header("Cache-Control", "no-cache");
+                    reqBuilder.header("Connection", "close");
                 }
+                Request request = reqBuilder.build();
 
-                ResponseBody body = response.body();
-                String csv = body != null ? body.string() : "";
-                outcome.debugInfo.responseSize = csv.length();
+                VpnGateParseResult parsed = new VpnGateParseResult();
+                CountingInputStream countingStream = null;
+                boolean shouldRetry = false;
+                try (Response response = httpClient.newCall(request).execute()) {
+                    outcome.debugInfo.httpCode = response.code();
+                    outcome.debugInfo.lastFetchTimeMs = System.currentTimeMillis();
+                    String contentTypeHeader = response.header("Content-Type", "");
+                    outcome.debugInfo.contentType = contentTypeHeader != null ? contentTypeHeader : "";
+                    if (!response.isSuccessful()) {
+                        outcome.debugInfo.apiStatus = "HTTP_ERROR";
+                        outcome.debugInfo.parserError = "HTTP " + response.code();
+                        outcome.errorMessage = appContext.getString(R.string.err_vpngate_http, response.code());
+                        shouldRetry = (response.code() >= 500 && response.code() <= 599) && attempt < maxAttempts;
+                        if (!shouldRetry) {
+                            outcome.debugInfo.logAll();
+                            lastDebugInfo = outcome.debugInfo;
+                            return outcome;
+                        }
+                    } else {
+                        ResponseBody body = response.body();
+                        if (body == null) {
+                            outcome.debugInfo.apiStatus = "EMPTY_RESPONSE";
+                            outcome.debugInfo.parserError = "Empty response body from VPN Gate";
+                            outcome.errorMessage = appContext.getString(R.string.err_vpngate_empty);
+                            shouldRetry = attempt < maxAttempts;
+                        } else {
+                            countingStream = new CountingInputStream(new BufferedInputStream(body.byteStream(), 16384));
+                            Reader reader = new InputStreamReader(countingStream, StandardCharsets.UTF_8);
+                            final int[] lastPublishedCount = {0};
+                            final long[] lastPublishTimeMs = {0L};
+                            final CountingInputStream streamRef = countingStream;
+                            final List<VpnServer> baseDiscovered = new ArrayList<>(discovered);
 
-                if (TextUtils.isEmpty(csv.trim())) {
-                    outcome.debugInfo.apiStatus = "EMPTY_RESPONSE";
-                    outcome.debugInfo.parserError = "Empty response body from VPN Gate";
-                    outcome.errorMessage = appContext.getString(R.string.err_vpngate_empty);
-                    outcome.debugInfo.logAll();
-                    lastDebugInfo = outcome.debugInfo;
-                    return outcome;
-                }
+                            try {
+                                parseVpnGateCsvStream(reader, appContext, parsed, currentCount -> {
+                                    outcome.debugInfo.responseSize = streamRef.getBytesRead();
+                                    outcome.debugInfo.csvHeaderFound = parsed.csvHeaderFound;
+                                    outcome.debugInfo.totalServerRows = parsed.totalServerRows;
+                                    outcome.debugInfo.validOvpnCount = parsed.validOvpnCount;
+                                    outcome.debugInfo.validServerCount = currentCount;
 
-                String lowerCt = outcome.debugInfo.contentType.toLowerCase(Locale.US);
-                if (lowerCt.contains("text/html") || lowerCt.contains("application/json")) {
-                    Log.w(TAG, "Unexpected VPN Gate Content-Type: " + outcome.debugInfo.contentType);
-                    if (!csv.contains("*vpn_servers") && !csv.contains("#HostName")) {
-                        outcome.debugInfo.apiStatus = "UNEXPECTED_CONTENT_TYPE";
-                        outcome.debugInfo.parserError = "Unexpected Content-Type: " + outcome.debugInfo.contentType;
-                        outcome.errorMessage = appContext.getString(R.string.err_vpngate_malformed_csv);
-                        outcome.debugInfo.logAll();
-                        lastDebugInfo = outcome.debugInfo;
-                        return outcome;
+                                    long now = System.currentTimeMillis();
+                                    boolean firstBatch = lastPublishedCount[0] == 0 && currentCount >= 3;
+                                    boolean periodicBatch = currentCount - lastPublishedCount[0] >= 15
+                                            && (now - lastPublishTimeMs[0]) >= 800L;
+                                    if (firstBatch || periodicBatch) {
+                                        lastPublishedCount[0] = currentCount;
+                                        lastPublishTimeMs[0] = now;
+                                        publishProgressiveServers(baseDiscovered, parsed.servers);
+                                    }
+                                });
+                            } catch (IOException streamEx) {
+                                outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                                outcome.debugInfo.csvHeaderFound = parsed.csvHeaderFound;
+                                outcome.debugInfo.totalServerRows = parsed.totalServerRows;
+                                outcome.debugInfo.validOvpnCount = parsed.validOvpnCount;
+                                if (!parsed.servers.isEmpty()) {
+                                    // Preserve already-downloaded valid relays instead of discarding on slow-link timeout
+                                    String err = streamEx.getMessage() != null ? streamEx.getMessage() : "Stream interrupted";
+                                    parsed.parserError = "Partial stream (" + parsed.servers.size() + " relays): " + err;
+                                    Log.w(TAG, "VPN Gate stream ended early, keeping " + parsed.servers.size() + " valid relays: " + err);
+                                } else {
+                                    throw streamEx;
+                                }
+                            }
+
+                            outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                            outcome.debugInfo.csvHeaderFound = parsed.csvHeaderFound;
+                            outcome.debugInfo.totalServerRows = parsed.totalServerRows;
+                            outcome.debugInfo.validOvpnCount = parsed.validOvpnCount;
+                            outcome.debugInfo.parserError = parsed.parserError;
+
+                            if (outcome.debugInfo.responseSize == 0 && parsed.totalServerRows == 0) {
+                                outcome.debugInfo.apiStatus = "EMPTY_RESPONSE";
+                                outcome.debugInfo.parserError = "Empty response body from VPN Gate";
+                                outcome.errorMessage = appContext.getString(R.string.err_vpngate_empty);
+                                shouldRetry = attempt < maxAttempts;
+                            } else if (!parsed.csvHeaderFound) {
+                                String lowerCt = outcome.debugInfo.contentType.toLowerCase(Locale.US);
+                                if (lowerCt.contains("text/html") || lowerCt.contains("application/json")) {
+                                    outcome.debugInfo.apiStatus = "UNEXPECTED_CONTENT_TYPE";
+                                    outcome.debugInfo.parserError = "Unexpected Content-Type: " + outcome.debugInfo.contentType;
+                                } else {
+                                    outcome.debugInfo.apiStatus = "MALFORMED_CSV";
+                                }
+                                outcome.errorMessage = appContext.getString(R.string.err_vpngate_malformed_csv);
+                                shouldRetry = false;
+                            } else if (parsed.servers.isEmpty()) {
+                                outcome.debugInfo.apiStatus = "NO_VALID_SERVERS";
+                                outcome.errorMessage = appContext.getString(R.string.err_vpngate_no_valid_servers);
+                                shouldRetry = false;
+                            } else {
+                                parsed.servers.sort((a, b) -> Long.compare(b.getScore(), a.getScore()));
+                                for (VpnServer relay : parsed.servers) {
+                                    relay.setAvailable(true);
+                                    discovered.add(relay);
+                                }
+                                outcome.debugInfo.validServerCount = discovered.size();
+                                outcome.debugInfo.apiStatus = TextUtils.isEmpty(parsed.parserError) ? "SUCCESS" : "PARTIAL_OK";
+                                outcome.debugInfo.logAll();
+                                lastDebugInfo = outcome.debugInfo;
+
+                                synchronized (this) {
+                                    servers.clear();
+                                    servers.addAll(discovered);
+                                }
+                                lastRefreshTimestampMs = System.currentTimeMillis();
+                                outcome.success = true;
+                                return outcome;
+                            }
+                        }
                     }
-                }
-
-                VpnGateParseResult parsed = parseVpnGateCsvDetailed(csv, appContext);
-                outcome.debugInfo.csvHeaderFound = parsed.csvHeaderFound;
-                outcome.debugInfo.totalServerRows = parsed.totalServerRows;
-                outcome.debugInfo.validOvpnCount = parsed.validOvpnCount;
-                outcome.debugInfo.parserError = parsed.parserError;
-
-                if (!parsed.csvHeaderFound) {
-                    outcome.debugInfo.apiStatus = "MALFORMED_CSV";
+                } catch (SSLException sslEx) {
+                    if (countingStream != null) {
+                        outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                    }
+                    outcome.debugInfo.apiStatus = "SSL_ERROR";
+                    outcome.debugInfo.parserError = sslEx.getMessage() != null ? sslEx.getMessage() : "SSL failure";
+                    outcome.errorMessage = appContext.getString(R.string.err_vpngate_ssl);
+                    Log.e(TAG, "VPN Gate SSL failure (attempt " + attempt + ")", sslEx);
+                    shouldRetry = false;
+                } catch (SocketTimeoutException timeoutEx) {
+                    if (countingStream != null) {
+                        outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                    }
+                    outcome.debugInfo.apiStatus = "TIMEOUT";
+                    outcome.debugInfo.parserError = timeoutEx.getMessage() != null ? timeoutEx.getMessage() : "Timed out";
+                    outcome.errorMessage = appContext.getString(R.string.err_connection_timeout);
+                    Log.e(TAG, "VPN Gate request timed out (attempt " + attempt + ")", timeoutEx);
+                    shouldRetry = attempt < maxAttempts;
+                } catch (InterruptedIOException ioInterrupt) {
+                    if (countingStream != null) {
+                        outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                    }
+                    outcome.debugInfo.apiStatus = "TIMEOUT";
+                    outcome.debugInfo.parserError = ioInterrupt.getMessage() != null ? ioInterrupt.getMessage() : "Call timeout";
+                    outcome.errorMessage = appContext.getString(R.string.err_connection_timeout);
+                    Log.e(TAG, "VPN Gate request interrupted (attempt " + attempt + ")", ioInterrupt);
+                    shouldRetry = attempt < maxAttempts;
+                } catch (IOException ioEx) {
+                    if (countingStream != null) {
+                        outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                    }
+                    outcome.debugInfo.apiStatus = "NETWORK_ERROR";
+                    outcome.debugInfo.parserError = ioEx.getMessage() != null ? ioEx.getMessage() : "Network error";
+                    outcome.errorMessage = appContext.getString(R.string.err_vpngate_network);
+                    Log.e(TAG, "VPN Gate network failure (attempt " + attempt + ")", ioEx);
+                    shouldRetry = attempt < maxAttempts;
+                } catch (Exception ex) {
+                    if (countingStream != null) {
+                        outcome.debugInfo.responseSize = countingStream.getBytesRead();
+                    }
+                    outcome.debugInfo.apiStatus = "PARSER_ERROR";
+                    outcome.debugInfo.parserError = ex.getMessage() != null ? ex.getMessage() : "Unexpected error";
                     outcome.errorMessage = appContext.getString(R.string.err_vpngate_malformed_csv);
-                    outcome.debugInfo.logAll();
-                    lastDebugInfo = outcome.debugInfo;
-                    return outcome;
+                    Log.e(TAG, "VPN Gate discovery failure (attempt " + attempt + ")", ex);
+                    shouldRetry = false;
                 }
 
-                for (VpnServer relay : parsed.servers) {
-                    relay.setAvailable(true);
-                    discovered.add(relay);
+                if (!shouldRetry) {
+                    break;
                 }
-
-                outcome.debugInfo.validServerCount = discovered.size();
-                if (discovered.isEmpty()) {
-                    outcome.debugInfo.apiStatus = "NO_VALID_SERVERS";
-                    outcome.errorMessage = appContext.getString(R.string.err_vpngate_no_valid_servers);
-                    outcome.debugInfo.logAll();
-                    lastDebugInfo = outcome.debugInfo;
-                    return outcome;
+                try {
+                    Thread.sleep(600L);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    break;
                 }
-
-                outcome.debugInfo.apiStatus = "SUCCESS";
-                outcome.debugInfo.logAll();
-                lastDebugInfo = outcome.debugInfo;
-
-                synchronized (this) {
-                    servers.clear();
-                    servers.addAll(discovered);
-                }
-                lastRefreshTimestampMs = System.currentTimeMillis();
-                outcome.success = true;
-                return outcome;
-            } catch (SSLException sslEx) {
-                outcome.debugInfo.apiStatus = "SSL_ERROR";
-                outcome.debugInfo.parserError = sslEx.getMessage() != null ? sslEx.getMessage() : "SSL failure";
-                outcome.errorMessage = appContext.getString(R.string.err_vpngate_ssl);
-                Log.e(TAG, "VPN Gate SSL failure", sslEx);
-            } catch (SocketTimeoutException timeoutEx) {
-                outcome.debugInfo.apiStatus = "TIMEOUT";
-                outcome.debugInfo.parserError = timeoutEx.getMessage() != null ? timeoutEx.getMessage() : "Timed out";
-                outcome.errorMessage = appContext.getString(R.string.err_connection_timeout);
-                Log.e(TAG, "VPN Gate request timed out", timeoutEx);
-            } catch (InterruptedIOException ioInterrupt) {
-                outcome.debugInfo.apiStatus = "TIMEOUT";
-                outcome.debugInfo.parserError = ioInterrupt.getMessage() != null ? ioInterrupt.getMessage() : "Call timeout";
-                outcome.errorMessage = appContext.getString(R.string.err_connection_timeout);
-                Log.e(TAG, "VPN Gate request interrupted", ioInterrupt);
-            } catch (IOException ioEx) {
-                outcome.debugInfo.apiStatus = "NETWORK_ERROR";
-                outcome.debugInfo.parserError = ioEx.getMessage() != null ? ioEx.getMessage() : "Network error";
-                outcome.errorMessage = appContext.getString(R.string.err_vpngate_network);
-                Log.e(TAG, "VPN Gate network failure", ioEx);
-            } catch (Exception ex) {
-                outcome.debugInfo.apiStatus = "PARSER_ERROR";
-                outcome.debugInfo.parserError = ex.getMessage() != null ? ex.getMessage() : "Unexpected error";
-                outcome.errorMessage = appContext.getString(R.string.err_vpngate_malformed_csv);
-                Log.e(TAG, "VPN Gate discovery failure", ex);
             }
 
             outcome.debugInfo.logAll();
             lastDebugInfo = outcome.debugInfo;
             return outcome;
+        }
+    }
+
+    private void publishProgressiveServers(List<VpnServer> baseDiscovered, List<VpnServer> streamedRelays) {
+        List<VpnServer> merged = new ArrayList<>(baseDiscovered);
+        for (VpnServer s : streamedRelays) {
+            if (s != null && s.hasConfig()) {
+                s.setAvailable(true);
+                merged.add(s);
+            }
+        }
+        if (merged.isEmpty()) {
+            return;
+        }
+        merged.sort((a, b) -> Long.compare(b.getScore(), a.getScore()));
+        synchronized (this) {
+            servers.clear();
+            servers.addAll(merged);
+        }
+        final List<ServerListCallback> listeners;
+        synchronized (pendingListCallbacks) {
+            listeners = new ArrayList<>(pendingListCallbacks);
+        }
+        if (!listeners.isEmpty()) {
+            final List<VpnServer> snapshot = getAllServers();
+            mainHandler.post(() -> {
+                for (ServerListCallback cb : listeners) {
+                    cb.onServersUpdated(snapshot);
+                }
+            });
+        }
+    }
+
+    private static final class CountingInputStream extends InputStream {
+        private final InputStream delegate;
+        private int bytesRead = 0;
+
+        CountingInputStream(InputStream delegate) {
+            this.delegate = delegate;
+        }
+
+        int getBytesRead() {
+            return bytesRead;
+        }
+
+        @Override
+        public int read() throws IOException {
+            int b = delegate.read();
+            if (b >= 0) {
+                bytesRead++;
+            }
+            return b;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            int n = delegate.read(b, off, len);
+            if (n > 0) {
+                bytesRead += n;
+            }
+            return n;
+        }
+
+        @Override
+        public void close() throws IOException {
+            delegate.close();
         }
     }
 
@@ -1023,140 +1165,122 @@ public final class FreeServerManager {
      * 4. Decodes `OpenVPN_ConfigData_Base64` and validates decoded OpenVPN config directives.
      * 5. Keeps all valid relays even when CSV `Ping` is missing (`-` / empty / 0).
      */
+    interface StreamProgressListener {
+        void onValidServerParsed(int validCount);
+    }
+
     public static VpnGateParseResult parseVpnGateCsvDetailed(String csvContent, Context contextForConfigParser) {
         VpnGateParseResult result = new VpnGateParseResult();
         if (csvContent == null || csvContent.trim().isEmpty()) {
             result.parserError = "Empty CSV payload";
             return result;
         }
-
-        // Strip UTF-8 BOM if present
-        String cleanCsv = csvContent.startsWith("\uFEFF") ? csvContent.substring(1) : csvContent;
-        List<List<String>> records = parseCsvRecords(cleanCsv);
-        if (records.isEmpty()) {
-            result.parserError = "No CSV records found";
-            return result;
+        try {
+            parseVpnGateCsvStream(new StringReader(csvContent), contextForConfigParser, result, null);
+        } catch (IOException ioEx) {
+            result.parserError = ioEx.getMessage() != null ? ioEx.getMessage() : "CSV read error";
         }
+        return result;
+    }
 
-        boolean skippedFirstMetadataLine = false;
-        Map<String, Integer> headerIndex = null;
+    /**
+     * Streaming RFC-4180 CSV parser reading directly from a Reader so slow connections parse
+     * valid VPN Gate relays incrementally and preserve already-received servers if the stream
+     * times out before EOF.
+     */
+    static void parseVpnGateCsvStream(
+            Reader reader,
+            Context contextForConfigParser,
+            VpnGateParseResult result,
+            StreamProgressListener progressListener) throws IOException {
+        boolean[] skippedFirstMetadataLine = {false};
+        Map<String, Integer>[] headerIndexHolder = new Map[]{null};
         Set<String> seenIds = new HashSet<>();
 
-        for (List<String> record : records) {
-            if (isBlankRecord(record)) {
-                continue;
-            }
-            String firstCell = record.get(0).trim();
+        List<String> currentRecord = new ArrayList<>();
+        StringBuilder currentField = new StringBuilder();
+        boolean inQuotes = false;
+        boolean pendingQuote = false;
+        boolean pendingCarriageReturn = false;
+        boolean checkedBom = false;
 
-            // Skip only leading metadata line (*vpn_servers) and trailing end-of-feed (*)
-            if (firstCell.startsWith("*")) {
-                if (!skippedFirstMetadataLine && !result.csvHeaderFound) {
-                    skippedFirstMetadataLine = true;
-                }
-                continue;
-            }
-
-            // Locate & parse the header line (#HostName,IP,Score,...) without discarding it
-            if (!result.csvHeaderFound) {
-                if (firstCell.startsWith("#")) {
-                    firstCell = firstCell.substring(1).trim();
-                }
-                if (record.size() >= 3 && (firstCell.equalsIgnoreCase("HostName") || containsHeaderColumn(record, "OpenVPN_ConfigData_Base64"))) {
-                    headerIndex = buildHeaderIndexMap(record, firstCell);
-                    result.csvHeaderFound = headerIndex.containsKey("openvpn_configdata_base64")
-                            && (headerIndex.containsKey("ip") || headerIndex.containsKey("hostname"));
-                    if (!result.csvHeaderFound) {
-                        result.parserError = "Header missing required OpenVPN or host columns";
-                        return result;
+        char[] buf = new char[8192];
+        int n;
+        while ((n = reader.read(buf)) != -1) {
+            for (int i = 0; i < n; i++) {
+                char c = buf[i];
+                if (!checkedBom) {
+                    checkedBom = true;
+                    if (c == '\uFEFF') {
+                        continue;
                     }
-                    continue;
                 }
-                // Wait for header line if another metadata line appeared before header
-                continue;
-            }
 
-            // Skip accidental duplicate comment lines after header
-            if (firstCell.startsWith("#")) {
-                continue;
-            }
-
-            result.totalServerRows++;
-
-            String hostName = getColByName(record, headerIndex, "hostname");
-            String ip = getColByName(record, headerIndex, "ip");
-            long score = parseLongSafe(getColByName(record, headerIndex, "score"), 0L);
-            int ping = (int) parseLongSafe(getColByName(record, headerIndex, "ping"), -1L);
-            long speedBps = parseLongSafe(getColByName(record, headerIndex, "speed"), 0L);
-            String countryLong = getColByName(record, headerIndex, "countrylong");
-            String countryShort = getColByName(record, headerIndex, "countryshort").toUpperCase(Locale.US);
-            int sessions = (int) parseLongSafe(getColByName(record, headerIndex, "numvpnsessions"), 0L);
-            long uptime = parseLongSafe(getColByName(record, headerIndex, "uptime"), 0L);
-            String logType = getColByName(record, headerIndex, "logtype");
-            String operator = getColByName(record, headerIndex, "operator");
-            String base64Config = getColByName(record, headerIndex, "openvpn_configdata_base64");
-
-            if (base64Config.isEmpty()) {
-                continue;
-            }
-
-            String ovpnConfig = decodeBase64ToUtf8(base64Config);
-            if (ovpnConfig == null || ovpnConfig.trim().isEmpty()) {
-                continue;
-            }
-
-            String displayHost = !hostName.isEmpty() ? hostName : ip;
-            if (displayHost.isEmpty() || !VpnServer.isValidRemoteHost(displayHost)) {
-                continue;
-            }
-
-            String baseIdSeed = (!ip.isEmpty() ? ip : displayHost) + "_" + countryShort;
-            String id = "vg_" + baseIdSeed.replaceAll("[^A-Za-z0-9_]", "_");
-            if (!seenIds.add(id)) {
-                int suffix = 2;
-                while (!seenIds.add(id + "_" + suffix)) {
-                    suffix++;
+                if (pendingCarriageReturn) {
+                    pendingCarriageReturn = false;
+                    if (c == '\n') {
+                        continue;
+                    }
                 }
-                id = id + "_" + suffix;
-            }
 
-            String displayName = !countryLong.isEmpty()
-                    ? countryLong + " • " + displayHost
-                    : displayHost;
+                if (pendingQuote) {
+                    pendingQuote = false;
+                    if (c == '"') {
+                        currentField.append('"');
+                        continue;
+                    } else {
+                        inQuotes = false;
+                        // Fall through to process current char outside quotes
+                    }
+                }
 
-            VpnServer server = new VpnServer(id, displayName, countryShort, countryLong);
-            server.setHostname(displayHost);
-            server.setIp(ip);
-            server.setCountryName(countryLong);
-            server.setScore(score);
-            server.setLatencyMs(ping > 0 ? ping : -1);
-            server.setReportedSpeedBps(speedBps);
-            server.setNumVpnSessions(sessions);
-            server.setUptimeMs(uptime);
-            server.setLogType(logType);
-            server.setOperator(operator);
-            server.setPublicRelay(true);
-            server.setOvpnConfig(ovpnConfig);
-
-            // Fall back to remoteHost if CSV IP was blank and config contains a valid IP literal
-            if (!VpnServer.isValidIpAddress(server.getIp())) {
-                if (VpnServer.isValidIpAddress(server.getRemoteHost())) {
-                    server.setIp(server.getRemoteHost());
+                if (inQuotes) {
+                    if (c == '"') {
+                        pendingQuote = true;
+                    } else {
+                        currentField.append(c);
+                    }
                 } else {
-                    continue;
+                    if (c == '"') {
+                        inQuotes = true;
+                    } else if (c == ',') {
+                        currentRecord.add(currentField.toString());
+                        currentField.setLength(0);
+                    } else if (c == '\r' || c == '\n') {
+                        if (c == '\r') {
+                            pendingCarriageReturn = true;
+                        }
+                        currentRecord.add(currentField.toString());
+                        currentField.setLength(0);
+                        processVpnGateRecord(
+                                currentRecord,
+                                result,
+                                skippedFirstMetadataLine,
+                                headerIndexHolder,
+                                seenIds,
+                                progressListener
+                        );
+                        currentRecord.clear();
+                    } else {
+                        currentField.append(c);
+                    }
                 }
             }
+        }
 
-            if (!server.hasConfig() || !canParseOvpnSyntax(ovpnConfig)) {
-                continue;
-            }
-
-            result.validOvpnCount++;
-            if (server.isRequiresAuth() && !server.hasCredentials()) {
-                server.setUsername("vpn");
-                server.setPassword("vpn");
-            }
-            server.setAvailable(true);
-            result.servers.add(server);
+        if (pendingQuote) {
+            inQuotes = false;
+        }
+        if (currentField.length() > 0 || !currentRecord.isEmpty()) {
+            currentRecord.add(currentField.toString());
+            processVpnGateRecord(
+                    currentRecord,
+                    result,
+                    skippedFirstMetadataLine,
+                    headerIndexHolder,
+                    seenIds,
+                    progressListener
+            );
         }
 
         if (!result.csvHeaderFound) {
@@ -1164,10 +1288,136 @@ public final class FreeServerManager {
         } else if (result.servers.isEmpty()) {
             result.parserError = "No valid OpenVPN server rows decoded";
         }
-
         result.validServerCount = result.servers.size();
         result.servers.sort((a, b) -> Long.compare(b.getScore(), a.getScore()));
-        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void processVpnGateRecord(
+            List<String> record,
+            VpnGateParseResult result,
+            boolean[] skippedFirstMetadataLine,
+            Map<String, Integer>[] headerIndexHolder,
+            Set<String> seenIds,
+            StreamProgressListener progressListener) {
+        if (isBlankRecord(record)) {
+            return;
+        }
+        String firstCell = record.get(0).trim();
+
+        // Skip only leading metadata line (*vpn_servers) and trailing end-of-feed (*)
+        if (firstCell.startsWith("*")) {
+            if (!skippedFirstMetadataLine[0] && !result.csvHeaderFound) {
+                skippedFirstMetadataLine[0] = true;
+            }
+            return;
+        }
+
+        // Locate & parse the header line (#HostName,IP,Score,...) without discarding it
+        if (!result.csvHeaderFound) {
+            if (firstCell.startsWith("#")) {
+                firstCell = firstCell.substring(1).trim();
+            }
+            if (record.size() >= 3 && (firstCell.equalsIgnoreCase("HostName") || containsHeaderColumn(record, "OpenVPN_ConfigData_Base64"))) {
+                Map<String, Integer> headerIndex = buildHeaderIndexMap(record, firstCell);
+                headerIndexHolder[0] = headerIndex;
+                result.csvHeaderFound = headerIndex.containsKey("openvpn_configdata_base64")
+                        && (headerIndex.containsKey("ip") || headerIndex.containsKey("hostname"));
+                if (!result.csvHeaderFound) {
+                    result.parserError = "Header missing required OpenVPN or host columns";
+                }
+            }
+            return;
+        }
+
+        // Skip accidental duplicate comment lines after header
+        if (firstCell.startsWith("#")) {
+            return;
+        }
+
+        Map<String, Integer> headerIndex = headerIndexHolder[0];
+        result.totalServerRows++;
+
+        String hostName = getColByName(record, headerIndex, "hostname");
+        String ip = getColByName(record, headerIndex, "ip");
+        long score = parseLongSafe(getColByName(record, headerIndex, "score"), 0L);
+        int ping = (int) parseLongSafe(getColByName(record, headerIndex, "ping"), -1L);
+        long speedBps = parseLongSafe(getColByName(record, headerIndex, "speed"), 0L);
+        String countryLong = getColByName(record, headerIndex, "countrylong");
+        String countryShort = getColByName(record, headerIndex, "countryshort").toUpperCase(Locale.US);
+        int sessions = (int) parseLongSafe(getColByName(record, headerIndex, "numvpnsessions"), 0L);
+        long uptime = parseLongSafe(getColByName(record, headerIndex, "uptime"), 0L);
+        String logType = getColByName(record, headerIndex, "logtype");
+        String operator = getColByName(record, headerIndex, "operator");
+        String base64Config = getColByName(record, headerIndex, "openvpn_configdata_base64");
+
+        if (base64Config.isEmpty()) {
+            return;
+        }
+
+        String ovpnConfig = decodeBase64ToUtf8(base64Config);
+        if (ovpnConfig == null || ovpnConfig.trim().isEmpty()) {
+            return;
+        }
+
+        String displayHost = !hostName.isEmpty() ? hostName : ip;
+        if (displayHost.isEmpty() || !VpnServer.isValidRemoteHost(displayHost)) {
+            return;
+        }
+
+        String baseIdSeed = (!ip.isEmpty() ? ip : displayHost) + "_" + countryShort;
+        String id = "vg_" + baseIdSeed.replaceAll("[^A-Za-z0-9_]", "_");
+        if (!seenIds.add(id)) {
+            int suffix = 2;
+            while (!seenIds.add(id + "_" + suffix)) {
+                suffix++;
+            }
+            id = id + "_" + suffix;
+        }
+
+        String displayName = !countryLong.isEmpty()
+                ? countryLong + " • " + displayHost
+                : displayHost;
+
+        VpnServer server = new VpnServer(id, displayName, countryShort, countryLong);
+        server.setHostname(displayHost);
+        server.setIp(ip);
+        server.setCountryName(countryLong);
+        server.setScore(score);
+        server.setLatencyMs(ping > 0 ? ping : -1);
+        server.setReportedSpeedBps(speedBps);
+        server.setNumVpnSessions(sessions);
+        server.setUptimeMs(uptime);
+        server.setLogType(logType);
+        server.setOperator(operator);
+        server.setPublicRelay(true);
+        server.setOvpnConfig(ovpnConfig);
+
+        // Fall back to remoteHost if CSV IP was blank and config contains a valid IP literal
+        if (!VpnServer.isValidIpAddress(server.getIp())) {
+            if (VpnServer.isValidIpAddress(server.getRemoteHost())) {
+                server.setIp(server.getRemoteHost());
+            } else {
+                return;
+            }
+        }
+
+        if (!server.hasConfig() || !canParseOvpnSyntax(ovpnConfig)) {
+            return;
+        }
+
+        result.validOvpnCount++;
+        if (server.isRequiresAuth() && !server.hasCredentials()) {
+            server.setUsername("vpn");
+            server.setPassword("vpn");
+        }
+        server.setAvailable(true);
+        result.servers.add(server);
+        result.validServerCount = result.servers.size();
+
+        if (progressListener != null) {
+            progressListener.onValidServerParsed(result.validServerCount);
+        }
     }
 
     private static boolean canParseOvpnSyntax(String ovpnContent) {

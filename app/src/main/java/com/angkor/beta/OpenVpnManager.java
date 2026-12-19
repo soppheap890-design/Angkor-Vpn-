@@ -42,7 +42,7 @@ public final class OpenVpnManager implements
 
     private static final String TAG = "OpenVpnManager";
     private static final String ACTION_VPN_STATUS = "de.blinkt.openvpn.VPN_STATUS";
-    private static final long CONNECT_TIMEOUT_MS = 20_000L;
+    private static final long CONNECT_TIMEOUT_MS = 30_000L;
 
     public enum VpnState {
         DISCONNECTED,
@@ -97,6 +97,9 @@ public final class OpenVpnManager implements
     private volatile String pendingFailureReason = null;
     private volatile ErrorCategory pendingErrorCategory = ErrorCategory.NONE;
     private volatile boolean receiverRegistered = false;
+    private volatile long suppressStaleDisconnectUntilMs = 0L;
+    private volatile long lastStateListenerEventMs = 0L;
+    private Runnable pendingSwitchRunnable = null;
 
     private final Runnable connectTimeoutRunnable = this::onConnectTimeout;
 
@@ -104,6 +107,11 @@ public final class OpenVpnManager implements
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent == null || !ACTION_VPN_STATUS.equals(intent.getAction())) {
+                return;
+            }
+            // OpenVPNService runs in the same process, so VpnStatus.StateListener already delivers live updates.
+            // Ignore delayed duplicate broadcasts to prevent stale NONETWORK/NOPROCESS from aborting a new attempt.
+            if (System.currentTimeMillis() - lastStateListenerEventMs < 5_000L) {
                 return;
             }
             String statusStr = intent.getStringExtra("status");
@@ -312,10 +320,58 @@ public final class OpenVpnManager implements
     }
 
     public boolean connect(VpnServer server) {
+        cancelPendingSwitch();
         manualDisconnectRequested = false;
         long token = freeServerManager.startNewTaskGeneration();
         activeAttemptToken.set(token);
         return connectInternal(server, false, token);
+    }
+
+    /**
+     * Smoothly switches from an active/connecting tunnel to a new server, pausing briefly
+     * after stopping OpenVPNService so stale NOPROCESS callbacks cannot abort the new attempt.
+     */
+    public synchronized boolean switchToServer(VpnServer server) {
+        if (server == null) {
+            return false;
+        }
+        cancelPendingSwitch();
+        manualDisconnectRequested = false;
+        final long token = freeServerManager.startNewTaskGeneration();
+        activeAttemptToken.set(token);
+
+        if (isConnectedOrConnecting() || VpnStatus.isVPNActive()) {
+            cancelConnectTimeout();
+            suppressStaleDisconnectUntilMs = System.currentTimeMillis() + 3_000L;
+            pendingFailureReason = null;
+            pendingErrorCategory = ErrorCategory.NONE;
+            lastErrorCategory = ErrorCategory.NONE;
+            lastErrorDetail = "";
+            activeServer = server;
+            activeServerId = server.getId();
+            updateInternalState(VpnState.RECONNECTING, server.getDisplayHostname());
+            stopOpenVpnServiceOnly();
+
+            final Runnable switchTask = () -> {
+                synchronized (OpenVpnManager.this) {
+                    pendingSwitchRunnable = null;
+                }
+                if (isCurrentAttempt(token)) {
+                    connectInternal(server, false, token);
+                }
+            };
+            pendingSwitchRunnable = switchTask;
+            mainHandler.postDelayed(switchTask, 350L);
+            return true;
+        }
+        return connectInternal(server, false, token);
+    }
+
+    private synchronized void cancelPendingSwitch() {
+        if (pendingSwitchRunnable != null) {
+            mainHandler.removeCallbacks(pendingSwitchRunnable);
+            pendingSwitchRunnable = null;
+        }
     }
 
     private boolean isCurrentAttempt(long token) {
@@ -429,6 +485,7 @@ public final class OpenVpnManager implements
         lastConfigStatus = useOpenVpn3 ? "VALID (OVPN3)" : "VALID";
 
         AutoConnectManager.getInstance(appContext).recordServerAttempt(server.getId());
+        suppressStaleDisconnectUntilMs = Math.max(suppressStaleDisconnectUntilMs, System.currentTimeMillis() + 1_800L);
         updateInternalState(VpnState.CONNECTING, server.getDisplayHostname());
         scheduleConnectTimeout();
 
@@ -526,17 +583,21 @@ public final class OpenVpnManager implements
     }
 
     public void disconnect(boolean userInitiated) {
+        cancelPendingSwitch();
         cancelConnectTimeout();
         activeAttemptToken.incrementAndGet();
         freeServerManager.cancelObsoleteTasks();
 
         if (userInitiated) {
             manualDisconnectRequested = true;
+            suppressStaleDisconnectUntilMs = 0L;
             pendingFailureReason = null;
             pendingErrorCategory = ErrorCategory.NONE;
             lastErrorCategory = ErrorCategory.NONE;
             lastErrorDetail = "";
             AutoConnectManager.getInstance(appContext).onManualDisconnect();
+        } else {
+            suppressStaleDisconnectUntilMs = System.currentTimeMillis() + 2_500L;
         }
         if (isConnectedOrConnecting() || VpnStatus.isVPNActive()) {
             stopOpenVpnServiceOnly();
@@ -553,6 +614,7 @@ public final class OpenVpnManager implements
             int localizedResId,
             ConnectionStatus level,
             Intent intent) {
+        lastStateListenerEventMs = System.currentTimeMillis();
         String detail = !TextUtils.isEmpty(logmessage) ? logmessage : state;
         handleConnectionStatus(level, detail);
     }
@@ -647,6 +709,26 @@ public final class OpenVpnManager implements
                 break;
 
             case LEVEL_NONETWORK:
+                if (manualDisconnectRequested) {
+                    return;
+                }
+                if (currentState == VpnState.CONNECTING
+                        || currentState == VpnState.AUTHENTICATING
+                        || currentState == VpnState.RECONNECTING) {
+                    // com.fleetvpn:openvpn routinely emits NONETWORK ~50-150ms after VPN_GENERATE_CONFIG
+                    // right before TCP_CONNECT -> WAIT -> AUTH -> CONNECTED. Never abort an active handshake here.
+                    Log.d(TAG, "Ignoring transient NONETWORK during active handshake (" + currentState + ")");
+                    scheduleConnectTimeout();
+                    break;
+                }
+                if (connectionMonitor.refreshNetworkAvailability()) {
+                    Log.d(TAG, "Ignoring transient NONETWORK while device network is available");
+                    if (currentState == VpnState.CONNECTED) {
+                        scheduleConnectTimeout();
+                        updateInternalState(VpnState.RECONNECTING, detail != null ? detail : "");
+                    }
+                    break;
+                }
                 cancelConnectTimeout();
                 connectionMonitor.onSessionEnded();
                 markNoInternet();
@@ -673,6 +755,18 @@ public final class OpenVpnManager implements
             case LEVEL_NOTCONNECTED:
             case UNKNOWN_LEVEL:
             default:
+                boolean isStaleTeardownEvent = (detail == null || detail.isEmpty() || "NOPROCESS".equalsIgnoreCase(detail));
+                if (!manualDisconnectRequested
+                        && isStaleTeardownEvent
+                        && pendingErrorCategory == ErrorCategory.NONE
+                        && TextUtils.isEmpty(pendingFailureReason)
+                        && System.currentTimeMillis() < suppressStaleDisconnectUntilMs
+                        && (currentState == VpnState.CONNECTING
+                        || currentState == VpnState.AUTHENTICATING
+                        || currentState == VpnState.RECONNECTING)) {
+                    Log.d(TAG, "Ignoring stale NOPROCESS/NOTCONNECTED from previous tunnel teardown");
+                    break;
+                }
                 cancelConnectTimeout();
                 boolean wasConnecting = (currentState == VpnState.CONNECTING
                         || currentState == VpnState.AUTHENTICATING

@@ -351,7 +351,11 @@ public class ServerActivity extends AppCompatActivity implements
                             ? errorMessage
                             : getString(R.string.label_servers_empty);
                     if (debugInfo != null && debugInfo.httpCode > 0) {
+                        String sizePart = debugInfo.responseSize > 0
+                                ? ", " + Math.max(1, debugInfo.responseSize / 1024) + "KB"
+                                : "";
                         detail = detail + " (HTTP " + debugInfo.httpCode
+                                + sizePart
                                 + ", rows=" + debugInfo.totalServerRows
                                 + ", ovpn=" + debugInfo.validOvpnCount + ")";
                     } else if (debugInfo != null && !TextUtils.isEmpty(debugInfo.apiStatus)) {
@@ -437,11 +441,7 @@ public class ServerActivity extends AppCompatActivity implements
 
     private void launchFreeServerConnection(VpnServer server) {
         AutoConnectManager.getInstance(this).resetManualStopForUserConnect();
-        if (openVpnManager.isConnectedOrConnecting()
-                && !server.getId().equals(openVpnManager.getActiveServerId())) {
-            openVpnManager.disconnect(false);
-        }
-        openVpnManager.connect(server);
+        openVpnManager.switchToServer(server);
         finish();
     }
 
@@ -451,8 +451,7 @@ public class ServerActivity extends AppCompatActivity implements
                 && openVpnManager.isConnectedOrConnecting()
                 && !server.getId().equals(openVpnManager.getActiveServerId())
                 && openVpnManager.prepareVpnIntent(this) == null) {
-            openVpnManager.disconnect(false);
-            openVpnManager.connect(server);
+            openVpnManager.switchToServer(server);
         }
         finish();
     }
@@ -582,10 +581,7 @@ public class ServerActivity extends AppCompatActivity implements
 
     private void launchImportedConnection(ImportedOvpnProfile profile) {
         AutoConnectManager.getInstance(this).resetManualStopForUserConnect();
-        if (openVpnManager.isConnectedOrConnecting()) {
-            openVpnManager.disconnect(false);
-        }
-        openVpnManager.connect(profile.toVpnServer());
+        openVpnManager.switchToServer(profile.toVpnServer());
         finish();
     }
 

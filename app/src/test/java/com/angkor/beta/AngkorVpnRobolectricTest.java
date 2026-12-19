@@ -416,4 +416,134 @@ public class AngkorVpnRobolectricTest {
         assertEquals("Expected all real VPN Gate profiles to pass checkProfile, firstFail=" + firstFail,
                 0, profileFail);
     }
+
+    @Test
+    public void testStreamingCsvChunkBoundariesAndMidStreamTimeoutSurvival() {
+        String sampleConfig = "client\ndev tun\nproto tcp\nremote 203.0.113.55 443\n"
+                + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n"
+                + "<cert>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</cert>\n"
+                + "<key>\n-----BEGIN PRIVATE KEY-----\nMIIBVQIBADANBgkqhkiG9w0BAQEFAASCAT8wggE7AgEA\n-----END PRIVATE KEY-----\n</key>\n";
+        String b64 = java.util.Base64.getEncoder().encodeToString(
+                sampleConfig.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+        String payload = "\uFEFF*vpn_servers\r\n"
+                + "#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64\r\n"
+                + "stream-1,203.0.113.55,950000,18,80000000,Japan,JP,12,1000,50,100,2weeks,\"Op, \"\"One\"\"\",hello," + b64 + "\r\n"
+                + "stream-2,203.0.113.56,850000,25,60000000,Singapore,SG,5,900,40,90,2weeks,OpTwo,msg," + b64 + "\r\n";
+
+        // Simulate a network stream that delivers row 1 cleanly and then times out during row 2
+        int cutAt = payload.indexOf("stream-2,") + 20;
+        String truncated = payload.substring(0, cutAt);
+        java.io.Reader failingReader = new java.io.Reader() {
+            int pos = 0;
+
+            @Override
+            public int read(char[] cbuf, int off, int len) throws java.io.IOException {
+                if (pos >= truncated.length()) {
+                    throw new java.net.SocketTimeoutException("Read timed out mid-stream");
+                }
+                int take = Math.min(3, Math.min(len, truncated.length() - pos)); // Force tiny chunk splits across \r\n & ""
+                truncated.getChars(pos, pos + take, cbuf, off);
+                pos += take;
+                return take;
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+
+        FreeServerManager.VpnGateParseResult result = new FreeServerManager.VpnGateParseResult();
+        boolean threw = false;
+        try {
+            FreeServerManager.parseVpnGateCsvStream(failingReader, context, result, null);
+        } catch (java.net.SocketTimeoutException expected) {
+            threw = true;
+        } catch (java.io.IOException unexpected) {
+            throw new AssertionError("Unexpected IO exception", unexpected);
+        }
+
+        assertTrue("Expected simulated mid-stream timeout", threw);
+        assertTrue("Expected header found before timeout", result.csvHeaderFound);
+        assertEquals("Expected valid server from row 1 to survive timeout", 1, result.servers.size());
+        assertEquals("Op, \"One\"", result.servers.get(0).getOperator());
+        assertEquals("203.0.113.55", result.servers.get(0).getIp());
+    }
+
+    @Test
+    public void testTransientNoNetworkStateDoesNotFailActiveHandshake() throws Exception {
+        OpenVpnManager manager = OpenVpnManager.getInstance(context);
+        java.lang.reflect.Field stateField = OpenVpnManager.class.getDeclaredField("currentState");
+        stateField.setAccessible(true);
+        java.lang.reflect.Field manualField = OpenVpnManager.class.getDeclaredField("manualDisconnectRequested");
+        manualField.setAccessible(true);
+        java.lang.reflect.Field errorCatField = OpenVpnManager.class.getDeclaredField("lastErrorCategory");
+        errorCatField.setAccessible(true);
+
+        stateField.set(manager, OpenVpnManager.VpnState.CONNECTING);
+        manualField.setBoolean(manager, false);
+        errorCatField.set(manager, OpenVpnManager.ErrorCategory.NONE);
+
+        // Ensure Robolectric ConnectivityManager reports an active internet network
+        android.net.ConnectivityManager cm =
+                (android.net.ConnectivityManager) context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            org.robolectric.shadows.ShadowConnectivityManager shadowCm = org.robolectric.Shadows.shadowOf(cm);
+            android.net.Network activeNet = cm.getActiveNetwork();
+            if (activeNet != null) {
+                android.net.NetworkCapabilities caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance();
+                org.robolectric.Shadows.shadowOf(caps).addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI);
+                org.robolectric.Shadows.shadowOf(caps).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                org.robolectric.Shadows.shadowOf(caps).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                shadowCm.setNetworkCapabilities(activeNet, caps);
+            }
+        }
+
+        // Replay the exact startup sequence from the device logcat:
+        // VPN_GENERATE_CONFIG -> NONETWORK -> TCP_CONNECT -> WAIT -> AUTH
+        manager.updateState("VPN_GENERATE_CONFIG", "", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_START, null);
+        manager.updateState("NONETWORK", "", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NONETWORK, null);
+        assertEquals("Transient NONETWORK must not fail handshake when online",
+                OpenVpnManager.VpnState.CONNECTING, manager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.NONE, manager.getLastErrorCategory());
+
+        manager.updateState("TCP_CONNECT", "", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET, null);
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, manager.getCurrentState());
+
+        manager.updateState("AUTH", "", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED, null);
+        assertEquals(OpenVpnManager.VpnState.AUTHENTICATING, manager.getCurrentState());
+
+        // Reset cleanly
+        manager.disconnect(true);
+    }
+
+    @Test
+    public void testStaleNoProcessDuringServerSwitchIsIgnored() throws Exception {
+        OpenVpnManager manager = OpenVpnManager.getInstance(context);
+        java.lang.reflect.Field stateField = OpenVpnManager.class.getDeclaredField("currentState");
+        stateField.setAccessible(true);
+        java.lang.reflect.Field manualField = OpenVpnManager.class.getDeclaredField("manualDisconnectRequested");
+        manualField.setAccessible(true);
+        java.lang.reflect.Field suppressField = OpenVpnManager.class.getDeclaredField("suppressStaleDisconnectUntilMs");
+        suppressField.setAccessible(true);
+        java.lang.reflect.Field errCatField = OpenVpnManager.class.getDeclaredField("lastErrorCategory");
+        errCatField.setAccessible(true);
+
+        stateField.set(manager, OpenVpnManager.VpnState.CONNECTING);
+        manualField.setBoolean(manager, false);
+        errCatField.set(manager, OpenVpnManager.ErrorCategory.NONE);
+        suppressField.setLong(manager, System.currentTimeMillis() + 3000L);
+
+        // Stale NOPROCESS from previous tunnel teardown must not kill or fail the new handshake
+        manager.updateState("NOPROCESS", "NOPROCESS", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NOTCONNECTED, null);
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, manager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.NONE, manager.getLastErrorCategory());
+
+        // Subsequent NONETWORK startup blip during handshake must also stay CONNECTING
+        manager.updateState("NONETWORK", "NONETWORK", 0, de.blinkt.openvpn.core.ConnectionStatus.LEVEL_NONETWORK, null);
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, manager.getCurrentState());
+
+        // Clean disconnect
+        manager.disconnect(true);
+    }
 }

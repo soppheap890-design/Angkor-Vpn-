@@ -274,10 +274,7 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
 
     private void launchConnection(ImportedOvpnProfile profile) {
         AutoConnectManager.getInstance(this).resetManualStopForUserConnect();
-        if (openVpnManager.isConnectedOrConnecting()) {
-            openVpnManager.disconnect(false);
-        }
-        openVpnManager.connect(profile.toVpnServer());
+        openVpnManager.switchToServer(profile.toVpnServer());
         finish();
     }
 
