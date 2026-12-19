@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Clean alabaster white gradient foundation -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#FFF4F7FB"
+                android:endColor="#FFEBF0F7"
+                android:startColor="#FFFFFFFF"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Soft sky-mist radial light behind Connect orb -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.30"
+                android:endColor="#00FFFFFF"
+                android:gradientRadius="340dp"
+                android:startColor="#300EA5E9"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Gentle lower frosted wash -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.92"
+                android:endColor="#00FFFFFF"
+                android:gradientRadius="260dp"
+                android:startColor="#2438BDF8"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

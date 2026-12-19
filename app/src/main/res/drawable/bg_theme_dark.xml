@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Pure black foundation -->
+    <item>
+        <color android:color="#FF000000" />
+    </item>
+    <!-- Whisper-subtle Angkor Wat silhouette -->
+    <item>
+        <bitmap
+            android:alpha="0.22"
+            android:gravity="fill"
+            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+    </item>
+    <!-- Deep obsidian minimal vignette -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#A8000000"
+                android:endColor="#F2000000"
+                android:startColor="#CC000000"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Minimal soft silver halo behind centerpiece -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.33"
+                android:endColor="#00000000"
+                android:gradientRadius="300dp"
+                android:startColor="#1CE5E7EB"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

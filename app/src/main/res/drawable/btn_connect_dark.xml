@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40E5E7EB">
+    <item>
+        <selector>
+            <!-- Connected: Frosted silver-white minimal glow -->
+            <item android:state_selected="true">
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.30"
+                                android:endColor="#EB18181B"
+                                android:gradientRadius="104dp"
+                                android:startColor="#EB52525B"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2.5dp"
+                                android:color="#FFF8FAFC" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="76dp"
+                        android:left="26dp"
+                        android:right="26dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#48FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <!-- Connecting -->
+            <item android:state_activated="true">
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.32"
+                                android:endColor="#E6121216"
+                                android:gradientRadius="104dp"
+                                android:startColor="#E03F3F46"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2.2dp"
+                                android:color="#FFD4D4D8" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="78dp"
+                        android:left="28dp"
+                        android:right="28dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#34FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <!-- Disconnected: Minimal obsidian glass with subtle gray rim -->
+            <item>
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.28"
+                                android:endColor="#F0000000"
+                                android:gradientRadius="104dp"
+                                android:startColor="#E027272A"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2dp"
+                                android:color="#CC71717A" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="80dp"
+                        android:left="30dp"
+                        android:right="30dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#26FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
+    </item>
+</ripple>

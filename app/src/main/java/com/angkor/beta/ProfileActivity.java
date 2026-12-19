@@ -39,6 +39,13 @@ public class ProfileActivity extends AppCompatActivity implements ConnectionMoni
         BottomNavHelper.setup(this, BottomNavHelper.Tab.PROFILE);
         bindViews();
         setupListeners();
+        ThemeManager.applyToActivity(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeManager.applyToActivityIfChanged(this);
     }
 
     @Override

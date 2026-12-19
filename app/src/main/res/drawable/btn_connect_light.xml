@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#330284C7">
+    <item>
+        <selector>
+            <!-- Connected: Luminous ocean cyan orb -->
+            <item android:state_selected="true">
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.30"
+                                android:endColor="#F20369A1"
+                                android:gradientRadius="104dp"
+                                android:startColor="#F538BDF8"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2.5dp"
+                                android:color="#FF0284C7" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="76dp"
+                        android:left="26dp"
+                        android:right="26dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#5CFFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <!-- Connecting: Crisp sky-blue glass orb -->
+            <item android:state_activated="true">
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.32"
+                                android:endColor="#EE0284C7"
+                                android:gradientRadius="104dp"
+                                android:startColor="#F27DD3FC"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2.2dp"
+                                android:color="#FF0EA5E9" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="78dp"
+                        android:left="28dp"
+                        android:right="28dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#48FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+            <!-- Disconnected: Elegant frosted white orb with soft slate-blue rim -->
+            <item>
+                <layer-list>
+                    <item>
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.45"
+                                android:centerY="0.28"
+                                android:endColor="#F2E2E8F0"
+                                android:gradientRadius="104dp"
+                                android:startColor="#FFFFFFFF"
+                                android:type="radial" />
+                            <stroke
+                                android:width="2dp"
+                                android:color="#FF0284C7" />
+                        </shape>
+                    </item>
+                    <item
+                        android:bottom="80dp"
+                        android:left="30dp"
+                        android:right="30dp"
+                        android:top="10dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="270"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#60FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
+    </item>
+</ripple>

@@ -74,6 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_glass_card"
+                android:tag="theme_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp">
@@ -328,51 +329,73 @@
                 android:background="@drawable/bg_glass_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="8dp"
+                android:tag="theme_card">
 
+                <!-- App Theme Selector Row (opens ThemeActivity) -->
                 <LinearLayout
+                    android:id="@+id/row_app_theme"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:minHeight="60dp"
                     android:orientation="horizontal"
                     android:paddingVertical="6dp">
 
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_palette"
+                        android:tag="theme_icon_accent"
+                        app:tint="@color/angkor_neon_blue" />
+
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/setting_dark_theme"
+                            android:text="@string/setting_app_theme"
                             android:textColor="@color/angkor_text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tv_current_theme"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/setting_dark_theme_desc"
-                            android:textColor="@color/angkor_text_secondary"
-                            android:textSize="11sp" />
+                            android:text="@string/theme_neon_name"
+                            android:textColor="@color/angkor_neon_blue"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switch_setting_dark_theme"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        app:trackTint="@color/angkor_primary" />
+                    <View
+                        android:id="@+id/view_theme_swatch"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tag="theme_icon_neutral" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/angkor_border_subtle" />
+                    android:background="@color/angkor_border_subtle"
+                    android:tag="theme_divider" />
 
                 <LinearLayout
                     android:id="@+id/row_language"
@@ -441,6 +464,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_glass_card"
+                android:tag="theme_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="6dp">

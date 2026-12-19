@@ -68,37 +68,41 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
         VpnServer server = items.get(position);
         Context ctx = holder.itemView.getContext();
 
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(ctx);
         boolean isSelected = server.getId().equals(selectedServerId);
         boolean isActive = vpnConnected && server.getId().equals(connectedServerId);
 
         holder.ivFlag.setImageResource(server.getFlagDrawableRes());
         holder.tvName.setText(server.getDisplayCountry());
+        holder.tvName.setTextColor(theme.textPrimary);
         holder.tvRegion.setText(server.getHostOnlyLabel());
+        holder.tvRegion.setTextColor(theme.textSecondary);
 
         String displayIp = server.getDisplayIp();
         if (displayIp != null && !displayIp.isEmpty()) {
             holder.tvIp.setVisibility(View.VISIBLE);
             holder.tvIp.setText(ctx.getString(R.string.server_ip_format, displayIp));
+            holder.tvIp.setTextColor(theme.textMuted);
         } else {
             holder.tvIp.setVisibility(View.GONE);
         }
 
         if (isActive) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
+            holder.statusDot.setBackgroundColor(theme.connectedColor);
             holder.tvStatus.setText(R.string.server_status_active);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
+            holder.tvStatus.setTextColor(theme.connectedColor);
         } else if (server.hasConfig() && server.isAvailable()) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
+            holder.statusDot.setBackgroundColor(theme.accent);
             holder.tvStatus.setText(ctx.getString(R.string.server_ovpn_ready_proto, server.getProtocol()));
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
+            holder.tvStatus.setTextColor(theme.accent);
         } else if (!server.hasConfig()) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
+            holder.statusDot.setBackgroundColor(theme.accent);
             holder.tvStatus.setText(R.string.server_status_standby);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_text_secondary));
+            holder.tvStatus.setTextColor(theme.textSecondary);
         } else {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
+            holder.statusDot.setBackgroundColor(theme.errorColor);
             holder.tvStatus.setText(R.string.server_status_unreachable);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
+            holder.tvStatus.setTextColor(theme.errorColor);
         }
 
         String pingText = server.getLatencyMs() > 0
@@ -106,11 +110,11 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
                 : ctx.getString(R.string.latency_na);
         String speedText = VpnServer.formatSpeedMbps(server.getReportedSpeedBps());
         holder.tvLatency.setText(ctx.getString(R.string.server_ping_speed_format, pingText, speedText));
+        holder.tvLatency.setTextColor(theme.textSecondary);
 
-        holder.cardContainer.setBackgroundResource(
-                (isSelected || isActive) ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card
-        );
-
+        ThemeManager.applyToCard(holder.cardContainer, theme, isSelected || isActive);
+        ThemeManager.applyToPillButton(holder.btnSelect, theme);
+        holder.btnSelect.setTextColor(theme.textOnAccent);
         holder.btnSelect.setText(isActive ? R.string.btn_connected_server : R.string.btn_connect_server);
         holder.btnSelect.setOnClickListener(v -> listener.onServerConnect(server));
         holder.cardContainer.setOnClickListener(v -> listener.onServerSelected(server));

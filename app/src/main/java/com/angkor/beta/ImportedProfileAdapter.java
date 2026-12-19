@@ -67,34 +67,40 @@ public class ImportedProfileAdapter extends RecyclerView.Adapter<ImportedProfile
         ImportedOvpnProfile profile = items.get(position);
         Context ctx = holder.itemView.getContext();
 
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(ctx);
         boolean isSelected = profile.getId().equals(selectedProfileId);
         boolean isActive = vpnConnected && ("imp_" + profile.getId()).equals(connectedServerId);
 
         holder.tvName.setText(profile.getDisplayName());
+        holder.tvName.setTextColor(theme.textPrimary);
         holder.tvMeta.setText(profile.getFileName() + " • " + profile.getHostSummary());
+        holder.tvMeta.setTextColor(theme.textSecondary);
         holder.tvDate.setText(ctx.getString(R.string.import_date_format, profile.getFormattedDate()));
+        holder.tvDate.setTextColor(theme.textMuted);
 
         if (isActive) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
+            holder.statusDot.setBackgroundColor(theme.connectedColor);
             holder.tvStatus.setText(R.string.server_status_active);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_connected));
+            holder.tvStatus.setTextColor(theme.connectedColor);
         } else if (profile.getStatus() == ImportedOvpnProfile.ValidationStatus.VALID) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
+            holder.statusDot.setBackgroundColor(theme.accent);
             holder.tvStatus.setText(R.string.import_status_valid);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_neon_blue));
+            holder.tvStatus.setTextColor(theme.accent);
         } else if (profile.getStatus() == ImportedOvpnProfile.ValidationStatus.MISSING_CERTIFICATES) {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_warning));
+            holder.statusDot.setBackgroundColor(theme.warningColor);
             holder.tvStatus.setText(R.string.err_missing_certificates);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_warning));
+            holder.tvStatus.setTextColor(theme.warningColor);
         } else {
-            holder.statusDot.setBackgroundColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
+            holder.statusDot.setBackgroundColor(theme.errorColor);
             holder.tvStatus.setText(R.string.err_invalid_ovpn_file);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.angkor_status_error));
+            holder.tvStatus.setTextColor(theme.errorColor);
         }
 
-        holder.cardContainer.setBackgroundResource(
-                isSelected ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card
-        );
+        ThemeManager.applyToCard(holder.cardContainer, theme, isSelected || isActive);
+        ThemeManager.applyToPillButton(holder.btnConnect, theme);
+        holder.btnConnect.setTextColor(theme.textOnAccent);
+        holder.btnRename.setImageTintList(android.content.res.ColorStateList.valueOf(theme.textSecondary));
+        holder.btnDelete.setImageTintList(android.content.res.ColorStateList.valueOf(theme.errorColor));
 
         holder.btnConnect.setText(isActive ? R.string.server_status_active : R.string.btn_connect_profile);
         holder.cardContainer.setOnClickListener(v -> listener.onSelectProfile(profile));

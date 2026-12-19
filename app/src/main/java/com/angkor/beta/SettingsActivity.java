@@ -38,7 +38,8 @@ public class SettingsActivity extends AppCompatActivity {
     private MaterialSwitch switchAutoReconnect;
     private MaterialSwitch switchLaunchConnect;
     private MaterialSwitch switchNotifications;
-    private MaterialSwitch switchDarkTheme;
+    private TextView tvCurrentTheme;
+    private View viewThemeSwatch;
     private TextView tvCurrentLanguage;
     private TextView tvAllowFolderStatus;
 
@@ -81,12 +82,15 @@ public class SettingsActivity extends AppCompatActivity {
         BottomNavHelper.setup(this, BottomNavHelper.Tab.SETTINGS);
         bindViews();
         populateState();
+        ThemeManager.applyToActivity(this);
         setupListeners();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        ThemeManager.applyToActivityIfChanged(this);
+        refreshThemeSummary();
         refreshFolderPermissionState();
     }
 
@@ -103,7 +107,8 @@ public class SettingsActivity extends AppCompatActivity {
         switchAutoReconnect = findViewById(R.id.switch_setting_auto_reconnect);
         switchLaunchConnect = findViewById(R.id.switch_setting_launch_connect);
         switchNotifications = findViewById(R.id.switch_setting_notifications);
-        switchDarkTheme = findViewById(R.id.switch_setting_dark_theme);
+        tvCurrentTheme = findViewById(R.id.tv_current_theme);
+        viewThemeSwatch = findViewById(R.id.view_theme_swatch);
         tvCurrentLanguage = findViewById(R.id.tv_current_language);
         tvAllowFolderStatus = findViewById(R.id.tv_allow_folder_status);
     }
@@ -113,24 +118,41 @@ public class SettingsActivity extends AppCompatActivity {
         switchAutoReconnect.setChecked(prefsManager.isAutoReconnectEnabled());
         switchLaunchConnect.setChecked(prefsManager.isConnectOnLaunchEnabled());
         switchNotifications.setChecked(prefsManager.areNotificationsEnabled());
-        switchDarkTheme.setChecked(prefsManager.isDarkThemeEnabled());
 
         String currentLang = LanguageManager.getSelectedLanguage(this);
         tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(currentLang));
+        refreshThemeSummary();
         refreshFolderPermissionState();
+    }
+
+    private void refreshThemeSummary() {
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
+        if (tvCurrentTheme != null) {
+            tvCurrentTheme.setText(theme.titleRes);
+            tvCurrentTheme.setTextColor(theme.accent);
+        }
+        if (viewThemeSwatch != null) {
+            android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+            dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            dot.setColor(theme.accent);
+            float d = getResources().getDisplayMetrics().density;
+            dot.setStroke(Math.max(1, Math.round(1.5f * d)), theme.cardBorderActive);
+            viewThemeSwatch.setBackground(dot);
+        }
     }
 
     private void refreshFolderPermissionState() {
         if (tvAllowFolderStatus == null || fileManager == null) {
             return;
         }
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         if (fileManager.hasFolderPermission()) {
             String folderName = fileManager.getAllowedFolderName();
             tvAllowFolderStatus.setText(getString(R.string.setting_allow_folder_granted_desc, folderName));
-            tvAllowFolderStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+            tvAllowFolderStatus.setTextColor(theme.accent);
         } else {
             tvAllowFolderStatus.setText(R.string.setting_allow_folder_needed_desc);
-            tvAllowFolderStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_secondary));
+            tvAllowFolderStatus.setTextColor(theme.textSecondary);
         }
     }
 
@@ -168,13 +190,8 @@ public class SettingsActivity extends AppCompatActivity {
             prefsManager.setNotificationsEnabled(isChecked);
         });
 
-        switchDarkTheme.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (!buttonView.isPressed()) {
-                return;
-            }
-            prefsManager.setDarkThemeEnabled(isChecked);
-            AngkorVpnApplication.applyTheme(isChecked);
-        });
+        findViewById(R.id.row_app_theme).setOnClickListener(v ->
+                startActivity(new Intent(this, ThemeActivity.class)));
 
         findViewById(R.id.row_allow_folder).setOnClickListener(v -> handleAllowFolderClick());
         findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
@@ -190,26 +207,30 @@ public class SettingsActivity extends AppCompatActivity {
     private void handleAllowFolderClick() {
         if (fileManager.hasFolderPermission()) {
             String allowedName = fileManager.getAllowedFolderName();
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_manage_folder_title)
-                    .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
-                    .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
-                            allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
-                    .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
-                        fileManager.revokeFolderPermission();
-                        refreshFolderPermissionState();
-                        Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
-                    })
-                    .setNegativeButton(R.string.btn_close, null)
-                    .show();
+            ThemeManager.showStyledDialog(
+                    ThemeManager.createDialogBuilder(this)
+                            .setTitle(R.string.dialog_manage_folder_title)
+                            .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
+                            .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
+                                    allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                            .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
+                                fileManager.revokeFolderPermission();
+                                refreshFolderPermissionState();
+                                Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton(R.string.btn_close, null),
+                    this
+            );
         } else {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_allow_folder_title)
-                    .setMessage(R.string.dialog_allow_folder_message)
-                    .setPositiveButton(R.string.btn_allow, (dialog, which) ->
-                            allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
-                    .setNegativeButton(R.string.action_cancel_dialog, null)
-                    .show();
+            ThemeManager.showStyledDialog(
+                    ThemeManager.createDialogBuilder(this)
+                            .setTitle(R.string.dialog_allow_folder_title)
+                            .setMessage(R.string.dialog_allow_folder_message)
+                            .setPositiveButton(R.string.btn_allow, (dialog, which) ->
+                                    allowFolderLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                            .setNegativeButton(R.string.action_cancel_dialog, null),
+                    this
+            );
         }
     }
 
@@ -234,32 +255,38 @@ public class SettingsActivity extends AppCompatActivity {
             }
         }
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.setting_language)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    String selectedCode = codes[which];
-                    LanguageManager.setLanguage(this, selectedCode);
-                    tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(selectedCode));
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.action_cancel_dialog, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(R.string.setting_language)
+                        .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                            String selectedCode = codes[which];
+                            LanguageManager.setLanguage(this, selectedCode);
+                            tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(selectedCode));
+                            dialog.dismiss();
+                        })
+                        .setNegativeButton(R.string.action_cancel_dialog, null),
+                this
+        );
     }
 
     private void showAboutDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.setting_about)
-                .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME))
-                .setPositiveButton(R.string.btn_close, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(R.string.setting_about)
+                        .setMessage(getString(R.string.about_text, BuildConfig.VERSION_NAME))
+                        .setPositiveButton(R.string.btn_close, null),
+                this
+        );
     }
 
     private void showPrivacyDialog() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.setting_privacy)
-                .setMessage(R.string.privacy_text)
-                .setPositiveButton(R.string.btn_close, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(R.string.setting_privacy)
+                        .setMessage(R.string.privacy_text)
+                        .setPositiveButton(R.string.btn_close, null),
+                this
+        );
     }
 
     private void openTelegramSupport() {

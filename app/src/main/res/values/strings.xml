@@ -175,12 +175,38 @@
     <string name="hint_password">VPN password</string>
 
     <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
+    <string name="setting_app_theme">App Theme</string>
     <string name="setting_dark_theme">Dark Gaming Theme</string>
     <string name="setting_dark_theme_desc">Black obsidian &amp; neon blue Minecraft Angkor Wat aesthetic</string>
     <string name="setting_language">Language</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
     <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <!-- Themes -->
+    <string name="title_themes">App Themes</string>
+    <string name="subtitle_themes">Preview and switch styles without disconnecting VPN</string>
+    <string name="theme_badge_active">ACTIVE</string>
+    <string name="theme_badge_preview">PREVIEW</string>
+    <string name="theme_badge_default">DEFAULT</string>
+    <string name="theme_vpn_safe_note">Themes apply instantly across all screens without recreating or disconnecting an active VPN session.</string>
+    <string name="btn_default_theme">Default Theme</string>
+    <string name="btn_apply_theme">Apply Theme</string>
+    <string name="btn_theme_applied">Applied</string>
+    <string name="msg_theme_applied">%s theme applied</string>
+    <string name="cd_theme_selected">Theme selected</string>
+    <string name="theme_dark_name">Dark Mode</string>
+    <string name="theme_dark_desc">Pure black glass • Subtle silver borders</string>
+    <string name="theme_light_name">Light Mode</string>
+    <string name="theme_light_desc">Frosted white glass • Soft gray shadows</string>
+    <string name="theme_neon_name">Neon Mode</string>
+    <string name="theme_neon_desc">Black glass • Electric blue &amp; cyan glow</string>
+    <string name="theme_blue_name">Blue Mode</string>
+    <string name="theme_blue_desc">Deep navy • Royal blue glass highlights</string>
+    <string name="theme_red_name">Red Mode</string>
+    <string name="theme_red_desc">Obsidian black • Crimson neon gaming</string>
+    <string name="theme_green_name">Green Mode</string>
+    <string name="theme_green_desc">Dark emerald • Futuristic green glow</string>
 
     <string name="section_legal">INFORMATION &amp; SUPPORT</string>
     <string name="setting_telegram">Official Telegram Support</string>

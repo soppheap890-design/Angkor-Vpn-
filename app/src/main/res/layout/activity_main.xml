@@ -217,6 +217,7 @@
                     android:layout_marginTop="4dp"
                     android:background="@drawable/bg_glass_card"
                     android:elevation="6dp"
+                    android:tag="theme_card"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
@@ -283,6 +284,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_glass_card"
                         android:elevation="5dp"
+                        android:tag="theme_card"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp"
@@ -328,6 +330,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_glass_card"
                         android:elevation="5dp"
+                        android:tag="theme_card"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp"
@@ -373,6 +376,7 @@
                         android:layout_weight="1"
                         android:background="@drawable/bg_glass_card"
                         android:elevation="5dp"
+                        android:tag="theme_card"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
                         android:paddingHorizontal="8dp"
@@ -493,6 +497,7 @@
                     android:layout_marginTop="9dp"
                     android:background="@drawable/bg_glass_card"
                     android:elevation="5dp"
+                    android:tag="theme_card"
                     android:orientation="vertical"
                     android:paddingHorizontal="15dp"
                     android:paddingVertical="12dp">
@@ -538,7 +543,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginVertical="8dp"
-                        android:background="@color/angkor_border_subtle" />
+                        android:background="@color/angkor_border_subtle"
+                        android:tag="theme_divider" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -641,6 +647,7 @@
                     android:layout_marginTop="9dp"
                     android:background="@drawable/bg_glass_card"
                     android:elevation="5dp"
+                    android:tag="theme_card"
                     android:orientation="vertical"
                     android:paddingHorizontal="15dp"
                     android:paddingVertical="4dp">
@@ -696,7 +703,8 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/angkor_border_subtle" />
+                        android:background="@color/angkor_border_subtle"
+                        android:tag="theme_divider" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

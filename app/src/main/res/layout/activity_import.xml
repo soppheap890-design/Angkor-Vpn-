@@ -81,6 +81,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_glass_card"
+            android:tag="theme_card"
             android:orientation="vertical"
             android:padding="14dp">
 

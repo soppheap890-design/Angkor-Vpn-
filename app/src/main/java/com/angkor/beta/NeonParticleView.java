@@ -14,9 +14,8 @@ import androidx.annotation.Nullable;
 import java.util.Random;
 
 /**
- * Lightweight floating light particles and subtle breathing Blue/Cyan RGB ambient temple lighting.
- * Optimized for smooth rendering on mid-range devices (e.g. Redmi 10) with no BlurMaskFilter
- * and automatic pause when hidden.
+ * Lightweight floating light particles and subtle breathing ambient lighting matched to the
+ * active ThemeManager palette. Automatically pauses when hidden.
  */
 public class NeonParticleView extends View {
 
@@ -30,16 +29,18 @@ public class NeonParticleView extends View {
         float driftPhase;
         int alpha;
         int color;
+        int colorSlot;
     }
 
     private final Particle[] particles = new Particle[PARTICLE_COUNT];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ambientPaintBlue = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ambientPaintCyan = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ambientPaintTop = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ambientPaintBottom = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Random random = new Random(2026L);
 
-    private RadialGradient blueAmbientGradient;
-    private RadialGradient cyanAmbientGradient;
+    private ThemeManager.AppTheme currentTheme = ThemeManager.DEFAULT_THEME;
+    private RadialGradient topAmbientGradient;
+    private RadialGradient bottomAmbientGradient;
     private long lastFrameNanos = 0L;
     private float globalTime = 0f;
     private boolean attached = false;
@@ -69,42 +70,65 @@ public class NeonParticleView extends View {
             p.speedNorm = 0.011f + random.nextFloat() * 0.022f;
             p.driftPhase = random.nextFloat() * 6.283f;
             p.alpha = 56 + random.nextInt(122);
-            int roll = i % 3;
-            if (roll == 0) {
-                p.color = 0xFF7DD3FC; // Ice blue
-            } else if (roll == 1) {
-                p.color = 0xFF38BDF8; // Electric cyan
-            } else {
-                p.color = 0xFF168BFF; // Neon blue
-            }
+            p.colorSlot = i % 3;
             particles[i] = p;
         }
+        applyParticlePalette(currentTheme);
+    }
+
+    public void setTheme(ThemeManager.AppTheme theme) {
+        ThemeManager.AppTheme safe = theme != null ? theme : ThemeManager.DEFAULT_THEME;
+        if (this.currentTheme == safe && topAmbientGradient != null) {
+            return;
+        }
+        this.currentTheme = safe;
+        applyParticlePalette(safe);
+        rebuildAmbientGradients(getWidth(), getHeight());
+        invalidate();
+    }
+
+    private void applyParticlePalette(ThemeManager.AppTheme theme) {
+        for (Particle p : particles) {
+            if (p.colorSlot == 0) {
+                p.color = theme.particle1;
+            } else if (p.colorSlot == 1) {
+                p.color = theme.particle2;
+            } else {
+                p.color = theme.particle3;
+            }
+        }
+    }
+
+    private void rebuildAmbientGradients(int w, int h) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        int fadeOut = ThemeManager.adjustAlpha(currentTheme.bgSolid, 0f);
+        topAmbientGradient = new RadialGradient(
+                w * 0.50f,
+                h * 0.30f,
+                Math.max(w, h) * 0.50f,
+                new int[]{currentTheme.ambientTop, ThemeManager.adjustAlpha(currentTheme.accent, 0.08f), fadeOut},
+                new float[]{0f, 0.55f, 1f},
+                Shader.TileMode.CLAMP
+        );
+        ambientPaintTop.setShader(topAmbientGradient);
+
+        bottomAmbientGradient = new RadialGradient(
+                w * 0.50f,
+                h * 0.78f,
+                Math.max(w, h) * 0.44f,
+                new int[]{currentTheme.ambientBottom, ThemeManager.adjustAlpha(currentTheme.accentBright, 0.06f), fadeOut},
+                new float[]{0f, 0.52f, 1f},
+                Shader.TileMode.CLAMP
+        );
+        ambientPaintBottom.setShader(bottomAmbientGradient);
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (w > 0 && h > 0) {
-            blueAmbientGradient = new RadialGradient(
-                    w * 0.50f,
-                    h * 0.30f,
-                    Math.max(w, h) * 0.50f,
-                    new int[]{0x33168BFF, 0x16123B75, 0x0005070D},
-                    new float[]{0f, 0.55f, 1f},
-                    Shader.TileMode.CLAMP
-            );
-            ambientPaintBlue.setShader(blueAmbientGradient);
-
-            cyanAmbientGradient = new RadialGradient(
-                    w * 0.50f,
-                    h * 0.78f,
-                    Math.max(w, h) * 0.44f,
-                    new int[]{0x2638BDF8, 0x10168BFF, 0x0005070D},
-                    new float[]{0f, 0.52f, 1f},
-                    Shader.TileMode.CLAMP
-            );
-            ambientPaintCyan.setShader(cyanAmbientGradient);
-        }
+        rebuildAmbientGradients(w, h);
     }
 
     @Override
@@ -158,19 +182,19 @@ public class NeonParticleView extends View {
         lastFrameNanos = now;
         globalTime += dt;
 
-        // Subtle Blue/Cyan ambient temple lighting (Blue/Cyan only)
-        if (blueAmbientGradient != null) {
+        if (topAmbientGradient != null) {
             float breath = 0.55f + 0.45f * (float) Math.sin(globalTime * 0.68f);
-            ambientPaintBlue.setAlpha((int) (breath * 185f));
-            canvas.drawRect(0f, 0f, w, h, ambientPaintBlue);
+            ambientPaintTop.setAlpha((int) (breath * (currentTheme.isLight ? 120f : 185f)));
+            canvas.drawRect(0f, 0f, w, h, ambientPaintTop);
         }
-        if (cyanAmbientGradient != null) {
-            float breathCyan = 0.50f + 0.50f * (float) Math.cos(globalTime * 0.54f);
-            ambientPaintCyan.setAlpha((int) (breathCyan * 145f));
-            canvas.drawRect(0f, 0f, w, h, ambientPaintCyan);
+        if (bottomAmbientGradient != null) {
+            float breathBottom = 0.50f + 0.50f * (float) Math.cos(globalTime * 0.54f);
+            ambientPaintBottom.setAlpha((int) (breathBottom * (currentTheme.isLight ? 95f : 145f)));
+            canvas.drawRect(0f, 0f, w, h, ambientPaintBottom);
         }
 
         float density = getResources().getDisplayMetrics().density;
+        float alphaScale = currentTheme.isLight ? 0.48f : 1.0f;
 
         for (Particle p : particles) {
             p.yNorm -= p.speedNorm * dt;
@@ -183,7 +207,7 @@ public class NeonParticleView extends View {
             float cy = p.yNorm * h;
             float r = p.radiusDp * density;
             float twinkle = 0.72f + 0.28f * (float) Math.sin(globalTime * 1.9f + p.driftPhase);
-            int a = (int) (p.alpha * twinkle);
+            int a = Math.round(p.alpha * twinkle * alphaScale);
 
             paint.setColor(p.color);
             paint.setAlpha(a / 4);

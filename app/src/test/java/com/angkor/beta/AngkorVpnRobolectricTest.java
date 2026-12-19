@@ -546,4 +546,96 @@ public class AngkorVpnRobolectricTest {
         // Clean disconnect
         manager.disconnect(true);
     }
+
+    @Test
+    public void testThemeManagerSaveRestoreResetAndVpnSafety() throws Exception {
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("angkor_vpn_prefs", Context.MODE_PRIVATE);
+        prefs.edit().clear().commit();
+
+        // Default theme when nothing stored is NEON
+        assertEquals(ThemeManager.AppTheme.NEON, ThemeManager.getCurrentTheme(context));
+
+        // Legacy boolean migration: dark_theme=false -> LIGHT
+        prefs.edit().putBoolean("dark_theme", false).commit();
+        assertEquals(ThemeManager.AppTheme.LIGHT, ThemeManager.getCurrentTheme(context));
+
+        // Simulate active CONNECTED OpenVPN state and verify switching all 6 themes never disconnects
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        java.lang.reflect.Field stateField = OpenVpnManager.class.getDeclaredField("currentState");
+        stateField.setAccessible(true);
+        stateField.set(vpnManager, OpenVpnManager.VpnState.CONNECTED);
+
+        for (ThemeManager.AppTheme theme : ThemeManager.AppTheme.values()) {
+            ThemeManager.saveTheme(context, theme);
+            assertEquals(theme, ThemeManager.getCurrentTheme(context));
+            assertEquals(theme.key, prefs.getString("selected_theme", ""));
+            assertEquals(!theme.isLight, prefs.getBoolean("dark_theme", true));
+            assertEquals("Switching themes must never disconnect active VPN",
+                    OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
+        }
+
+        // Reset to default restores NEON
+        ThemeManager.AppTheme reset = ThemeManager.resetToDefault(context);
+        assertEquals(ThemeManager.AppTheme.NEON, reset);
+        assertEquals(ThemeManager.AppTheme.NEON, ThemeManager.getCurrentTheme(context));
+
+        // Clean up VPN state
+        vpnManager.disconnect(true);
+    }
+
+    @Test
+    public void testThemeActivityRendersSixCardsLivePreviewsAndApplies() {
+        ThemeManager.resetToDefault(context);
+
+        org.robolectric.android.controller.ActivityController<ThemeActivity> controller =
+                org.robolectric.Robolectric.buildActivity(ThemeActivity.class).setup();
+        ThemeActivity activity = controller.get();
+
+        android.widget.LinearLayout grid = activity.findViewById(R.id.theme_grid_container);
+        int cardCount = 0;
+        android.view.View redCard = null;
+        int idx = 0;
+        ThemeManager.AppTheme[] themes = ThemeManager.AppTheme.values();
+        assertEquals(6, themes.length);
+        for (int r = 0; r < grid.getChildCount(); r++) {
+            android.view.ViewGroup row = (android.view.ViewGroup) grid.getChildAt(r);
+            for (int c = 0; c < row.getChildCount(); c++) {
+                android.view.View card = row.getChildAt(c);
+                if (card.findViewById(R.id.theme_preview_mini_root) != null) {
+                    if (themes[idx] == ThemeManager.AppTheme.RED) {
+                        redCard = card;
+                    }
+                    cardCount++;
+                    idx++;
+                }
+            }
+        }
+        assertEquals(6, cardCount);
+        assertEquals(ThemeManager.AppTheme.NEON, activity.getSavedTheme());
+        assertEquals(ThemeManager.AppTheme.NEON, activity.getPreviewTheme());
+
+        // Tapping RED live-previews RED before saving to SharedPreferences
+        redCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(ThemeManager.AppTheme.RED, activity.getPreviewTheme());
+        assertEquals(ThemeManager.AppTheme.NEON, ThemeManager.getCurrentTheme(context));
+        assertFalse(activity.isFinishing());
+
+        // Clicking Apply saves RED in place without finishing/recreating
+        activity.findViewById(R.id.btn_apply_theme).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(ThemeManager.AppTheme.RED, activity.getSavedTheme());
+        assertEquals(ThemeManager.AppTheme.RED, ThemeManager.getCurrentTheme(context));
+        assertFalse(activity.isFinishing());
+
+        // Clicking Default Theme restores NEON
+        activity.findViewById(R.id.btn_default_theme).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(ThemeManager.AppTheme.NEON, activity.getSavedTheme());
+        assertEquals(ThemeManager.AppTheme.NEON, ThemeManager.getCurrentTheme(context));
+        assertFalse(activity.isFinishing());
+
+        controller.pause().stop().destroy();
+    }
 }

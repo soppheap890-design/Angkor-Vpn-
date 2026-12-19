@@ -175,12 +175,38 @@
     <string name="hint_password">Mật khẩu VPN</string>
 
     <string name="section_appearance">GIAO DIỆN &amp; NGÔN NGỮ</string>
+    <string name="setting_app_theme">Chủ đề ứng dụng</string>
     <string name="setting_dark_theme">Chủ đề Gaming Tối</string>
     <string name="setting_dark_theme_desc">Đen Obsidian &amp; xanh Neon phong cách Minecraft Angkor Wat</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
     <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <!-- Themes -->
+    <string name="title_themes">Chủ đề ứng dụng</string>
+    <string name="subtitle_themes">Xem trước và đổi giao diện không ngắt kết nối VPN</string>
+    <string name="theme_badge_active">ĐANG DÙNG</string>
+    <string name="theme_badge_preview">XEM TRƯỚC</string>
+    <string name="theme_badge_default">MẶC ĐỊNH</string>
+    <string name="theme_vpn_safe_note">Chủ đề áp dụng tức thì trên mọi màn hình mà không khởi động lại hay ngắt kết nối VPN.</string>
+    <string name="btn_default_theme">Chủ đề mặc định</string>
+    <string name="btn_apply_theme">Áp dụng</string>
+    <string name="btn_theme_applied">Đã áp dụng</string>
+    <string name="msg_theme_applied">Đã áp dụng chủ đề %s</string>
+    <string name="cd_theme_selected">Đã chọn chủ đề</string>
+    <string name="theme_dark_name">Chế độ Tối</string>
+    <string name="theme_dark_desc">Kính đen thuần • Viền bạc tinh tế</string>
+    <string name="theme_light_name">Chế độ Sáng</string>
+    <string name="theme_light_desc">Kính trắng mờ • Bóng xám dịu nhẹ</string>
+    <string name="theme_neon_name">Chế độ Neon</string>
+    <string name="theme_neon_desc">Kính đen • Xanh Neon &amp; Cyan phát sáng</string>
+    <string name="theme_blue_name">Chế độ Xanh</string>
+    <string name="theme_blue_desc">Xanh hải quân • Kính xanh hoàng gia</string>
+    <string name="theme_red_name">Chế độ Đỏ</string>
+    <string name="theme_red_desc">Đen huyền bí • Đỏ Neon phong cách gaming</string>
+    <string name="theme_green_name">Chế độ Xanh lá</string>
+    <string name="theme_green_desc">Đen ngọc lục bảo • Ánh sáng xanh tương lai</string>
 
     <string name="section_legal">THÔNG TIN &amp; HỖ TRỢ</string>
     <string name="setting_telegram">Hỗ trợ Telegram chính thức</string>

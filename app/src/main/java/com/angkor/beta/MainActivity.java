@@ -94,7 +94,16 @@ public class MainActivity extends AppCompatActivity implements
         GlassBlurHelper.applySubtleBackgroundBlur(findViewById(R.id.iv_temple_bg));
         applyEdgeToEdgeInsets();
         BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
+        ThemeManager.applyToActivity(this);
         setupListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeManager.applyToActivityIfChanged(this);
+        onVpnStateChanged(openVpnManager.getCurrentState(), "");
+        refreshServerSummary();
     }
 
     @Override
@@ -251,14 +260,14 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void refreshServerSummary() {
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         if (PreferencesManager.MODE_IMPORTED.equals(prefsManager.getConnectionMode())) {
             ImportedOvpnProfile imported = FileManager.getInstance(this).getSelectedImportedProfile();
             if (imported != null) {
                 ivSelectedFlag.setImageResource(R.drawable.ic_flag_custom);
                 tvCurrentServerName.setText(imported.getDisplayName());
                 tvCurrentServerMeta.setText(imported.getFileName() + " • " + imported.getHostSummary());
-                tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this,
-                        imported.isValid() ? R.color.angkor_neon_blue : R.color.angkor_status_warning));
+                tvCurrentServerMeta.setTextColor(imported.isValid() ? theme.accent : theme.warningColor);
                 updateServerInfoCard(
                         getString(R.string.label_source_imported),
                         !TextUtils.isEmpty(imported.getRemoteHost())
@@ -276,7 +285,7 @@ public class MainActivity extends AppCompatActivity implements
             ivSelectedFlag.setImageResource(R.drawable.ic_flag_custom);
             tvCurrentServerName.setText(R.string.no_server_selected);
             tvCurrentServerMeta.setText(R.string.server_meta_auto_best);
-            tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+            tvCurrentServerMeta.setTextColor(theme.accent);
             updateServerInfoCard(
                     getString(R.string.label_source_vpngate),
                     getString(R.string.label_value_na),
@@ -292,7 +301,7 @@ public class MainActivity extends AppCompatActivity implements
                 : getString(R.string.latency_na);
         String speedLabel = VpnServer.formatSpeedMbps(server.getReportedSpeedBps());
         tvCurrentServerMeta.setText(server.getDisplayHostname() + " • " + pingLabel + " • " + speedLabel);
-        tvCurrentServerMeta.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+        tvCurrentServerMeta.setTextColor(theme.accent);
 
         String ipOrHost = !TextUtils.isEmpty(server.getDisplayIp())
                 ? server.getDisplayIp()
@@ -340,90 +349,99 @@ public class MainActivity extends AppCompatActivity implements
 
     @Override
     public void onVpnStateChanged(OpenVpnManager.VpnState state, String detailMessage) {
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
+        neonRingView.setTheme(theme);
         neonRingView.setVpnState(state);
 
         switch (state) {
             case CONNECTED:
                 tvConnectionStatus.setText(R.string.status_connected);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_connected));
+                tvConnectionStatus.setTextColor(theme.connectedColor);
                 tvStatusDetail.setText(R.string.status_desc_connected);
                 tvConnectLabel.setText(R.string.action_disconnect);
                 btnConnectReactor.setSelected(true);
                 btnConnectReactor.setActivated(false);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
                 setStatusCardGlow(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_status_connected);
-                updateHeaderBadge(R.string.badge_protected, R.color.angkor_status_connected);
+                setStatusDotColorValue(viewStatusIndicator, theme.connectedColor);
+                updateHeaderBadgeColor(R.string.badge_protected, theme.connectedColor);
                 refreshServerSummary();
                 break;
 
             case FETCHING_SERVERS:
                 tvConnectionStatus.setText(R.string.status_fetching_servers);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(R.string.status_desc_fetching_servers);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 break;
 
             case CHECKING_SERVER:
                 tvConnectionStatus.setText(R.string.status_checking_server);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(R.string.status_desc_checking_server);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 break;
 
             case DOWNLOADING_CONFIG:
                 tvConnectionStatus.setText(R.string.status_downloading_config);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(R.string.status_desc_downloading_config);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 refreshServerSummary();
                 break;
 
             case CONNECTING:
                 tvConnectionStatus.setText(R.string.status_connecting);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(R.string.status_desc_connecting);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 refreshServerSummary();
                 break;
 
             case AUTHENTICATING:
                 tvConnectionStatus.setText(R.string.status_authenticating);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(R.string.status_desc_authenticating);
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 break;
 
             case RECONNECTING:
                 tvConnectionStatus.setText(R.string.status_reconnecting);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+                tvConnectionStatus.setTextColor(theme.accent);
                 tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage)
                         ? detailMessage
                         : getString(R.string.status_desc_reconnecting));
                 tvConnectLabel.setText(R.string.action_cancel);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(true);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_neon_blue);
-                updateHeaderBadge(R.string.badge_connecting, R.color.angkor_neon_blue);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
+                setStatusDotColorValue(viewStatusIndicator, theme.accent);
+                updateHeaderBadgeColor(R.string.badge_connecting, theme.accent);
                 refreshServerSummary();
                 break;
 
@@ -431,16 +449,16 @@ public class MainActivity extends AppCompatActivity implements
                 OpenVpnManager.ErrorCategory cat = openVpnManager.getLastErrorCategory();
                 if (cat == OpenVpnManager.ErrorCategory.NO_INTERNET) {
                     tvConnectionStatus.setText(R.string.status_no_network);
-                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_warning));
-                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_warning);
+                    tvConnectionStatus.setTextColor(theme.warningColor);
+                    setStatusDotColorValue(viewStatusIndicator, theme.warningColor);
                 } else if (cat == OpenVpnManager.ErrorCategory.AUTH_FAILED) {
                     tvConnectionStatus.setText(R.string.status_auth_failed);
-                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_error);
+                    tvConnectionStatus.setTextColor(theme.errorColor);
+                    setStatusDotColorValue(viewStatusIndicator, theme.errorColor);
                 } else {
                     tvConnectionStatus.setText(R.string.status_error);
-                    tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_status_error));
-                    setStatusDotColor(viewStatusIndicator, R.color.angkor_status_error);
+                    tvConnectionStatus.setTextColor(theme.errorColor);
+                    setStatusDotColorValue(viewStatusIndicator, theme.errorColor);
                 }
                 tvStatusDetail.setText(!TextUtils.isEmpty(detailMessage)
                         ? detailMessage
@@ -448,44 +466,45 @@ public class MainActivity extends AppCompatActivity implements
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
                 setStatusCardGlow(false);
-                updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
+                updateHeaderBadgeColor(R.string.badge_standby, theme.goldAccent);
                 break;
 
             case DISCONNECTED:
             default:
                 tvConnectionStatus.setText(R.string.status_disconnected);
-                tvConnectionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_primary));
+                tvConnectionStatus.setTextColor(theme.textPrimary);
                 tvStatusDetail.setText(R.string.status_desc_disconnected);
                 tvConnectLabel.setText(R.string.action_connect);
                 btnConnectReactor.setSelected(false);
                 btnConnectReactor.setActivated(false);
+                ThemeManager.applyToConnectButton(btnConnectReactor, theme);
                 setStatusCardGlow(false);
-                setStatusDotColor(viewStatusIndicator, R.color.angkor_status_disconnected);
-                updateHeaderBadge(R.string.badge_standby, R.color.angkor_soft_gold);
+                setStatusDotColorValue(viewStatusIndicator, theme.textMuted);
+                updateHeaderBadgeColor(R.string.badge_standby, theme.goldAccent);
                 break;
         }
     }
 
     private void setStatusCardGlow(boolean glowing) {
         if (cardStatus != null) {
-            cardStatus.setBackgroundResource(glowing ? R.drawable.bg_glass_card_active : R.drawable.bg_glass_card);
+            ThemeManager.applyToCard(cardStatus, ThemeManager.getCurrentTheme(this), glowing);
         }
     }
 
-    private void updateHeaderBadge(int textRes, int colorRes) {
+    private void updateHeaderBadgeColor(int textRes, int color) {
         if (tvPremiumStatusBadge != null) {
             tvPremiumStatusBadge.setText(textRes);
-            tvPremiumStatusBadge.setTextColor(ContextCompat.getColor(this, colorRes));
+            tvPremiumStatusBadge.setTextColor(color);
         }
-        setStatusDotColor(viewBadgeDot, colorRes);
+        setStatusDotColorValue(viewBadgeDot, color);
     }
 
-    private void setStatusDotColor(View dot, int colorRes) {
+    private void setStatusDotColorValue(View dot, int color) {
         if (dot == null) {
             return;
         }
-        int color = ContextCompat.getColor(this, colorRes);
         android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
         shape.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         shape.setColor(color);

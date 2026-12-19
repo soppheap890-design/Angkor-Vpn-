@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deep navy foundation -->
+    <item>
+        <color android:color="#FF07142C" />
+    </item>
+    <!-- Angkor Wat temple silhouette -->
+    <item>
+        <bitmap
+            android:alpha="0.48"
+            android:gravity="fill"
+            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+    </item>
+    <!-- Deep royal navy atmospheric wash -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#7A0B1E44"
+                android:endColor="#E007142C"
+                android:startColor="#B00A1B3E"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Electric royal blue upper reflection -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.33"
+                android:endColor="#0007142C"
+                android:gradientRadius="360dp"
+                android:startColor="#482563EB"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Subtle cyan lower reflection -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.92"
+                android:endColor="#0007142C"
+                android:gradientRadius="260dp"
+                android:startColor="#2C38BDF8"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

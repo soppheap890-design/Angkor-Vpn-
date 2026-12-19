@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dark obsidian emerald foundation -->
+    <item>
+        <color android:color="#FF050B08" />
+    </item>
+    <!-- Angkor Wat temple silhouette -->
+    <item>
+        <bitmap
+            android:alpha="0.44"
+            android:gravity="fill"
+            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+    </item>
+    <!-- Dark futuristic emerald vignette -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#8004130D"
+                android:endColor="#E6050B08"
+                android:startColor="#B404110B"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Emerald green temple halo -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.33"
+                android:endColor="#00050B08"
+                android:gradientRadius="350dp"
+                android:startColor="#4010B981"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Mint-emerald lower reflection -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.92"
+                android:endColor="#00050B08"
+                android:gradientRadius="260dp"
+                android:startColor="#2634D399"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

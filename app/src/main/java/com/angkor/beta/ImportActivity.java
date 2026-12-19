@@ -114,11 +114,13 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
         applyInsets();
         BottomNavHelper.setup(this, BottomNavHelper.Tab.IMPORT);
         setupListeners();
+        ThemeManager.applyToActivity(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        ThemeManager.applyToActivityIfChanged(this);
         refreshFolderPermissionUi();
         refreshImportedList();
     }
@@ -137,15 +139,16 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
     }
 
     private void refreshFolderPermissionUi() {
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         tvFolderPath.setText(fileManager.getDisplayImportFolderPath());
         if (fileManager.hasFolderPermission()) {
             String folderName = fileManager.getAllowedFolderName();
             tvFolderPermissionStatus.setText(getString(R.string.folder_permission_status_allowed, folderName));
-            tvFolderPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_neon_blue));
+            tvFolderPermissionStatus.setTextColor(theme.accent);
             btnAllowFolder.setText(R.string.btn_folder_allowed);
         } else {
             tvFolderPermissionStatus.setText(R.string.folder_permission_status_needed);
-            tvFolderPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.angkor_text_secondary));
+            tvFolderPermissionStatus.setTextColor(theme.textSecondary);
             btnAllowFolder.setText(R.string.btn_allow_folder);
         }
     }
@@ -180,27 +183,31 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
     private void handleAllowFolderClick() {
         if (fileManager.hasFolderPermission()) {
             String allowedName = fileManager.getAllowedFolderName();
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_manage_folder_title)
-                    .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
-                    .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
-                            openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
-                    .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
-                        fileManager.revokeFolderPermission();
-                        refreshFolderPermissionUi();
-                        refreshImportedList();
-                        Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
-                    })
-                    .setNegativeButton(R.string.btn_close, null)
-                    .show();
+            ThemeManager.showStyledDialog(
+                    ThemeManager.createDialogBuilder(this)
+                            .setTitle(R.string.dialog_manage_folder_title)
+                            .setMessage(getString(R.string.dialog_manage_folder_message, allowedName))
+                            .setPositiveButton(R.string.btn_change_folder, (dialog, which) ->
+                                    openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                            .setNeutralButton(R.string.btn_revoke_folder, (dialog, which) -> {
+                                fileManager.revokeFolderPermission();
+                                refreshFolderPermissionUi();
+                                refreshImportedList();
+                                Toast.makeText(this, R.string.msg_folder_permission_revoked, Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton(R.string.btn_close, null),
+                    this
+            );
         } else {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_allow_folder_title)
-                    .setMessage(R.string.dialog_allow_folder_message)
-                    .setPositiveButton(R.string.btn_allow, (dialog, which) ->
-                            openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
-                    .setNegativeButton(R.string.action_cancel_dialog, null)
-                    .show();
+            ThemeManager.showStyledDialog(
+                    ThemeManager.createDialogBuilder(this)
+                            .setTitle(R.string.dialog_allow_folder_title)
+                            .setMessage(R.string.dialog_allow_folder_message)
+                            .setPositiveButton(R.string.btn_allow, (dialog, which) ->
+                                    openFolderTreeLauncher.launch(fileManager.getSuggestedInitialFolderUri()))
+                            .setNegativeButton(R.string.action_cancel_dialog, null),
+                    this
+            );
         }
     }
 
@@ -270,37 +277,47 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         layout.setPadding(pad, pad / 2, pad, 0);
 
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         EditText etUser = new EditText(this);
         etUser.setHint(R.string.hint_username);
         etUser.setInputType(InputType.TYPE_CLASS_TEXT);
+        etUser.setTextColor(theme.textPrimary);
+        etUser.setHintTextColor(theme.textMuted);
         etUser.setText(profile.getUsername());
         layout.addView(etUser);
 
         EditText etPass = new EditText(this);
         etPass.setHint(R.string.hint_password);
         etPass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        etPass.setTextColor(theme.textPrimary);
+        etPass.setHintTextColor(theme.textMuted);
         etPass.setText(profile.getPassword());
         layout.addView(etPass);
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(profile.getDisplayName())
-                .setView(layout)
-                .setPositiveButton(R.string.btn_connect_profile, (dialog, which) -> {
-                    String u = etUser.getText() != null ? etUser.getText().toString().trim() : "";
-                    String p = etPass.getText() != null ? etPass.getText().toString() : "";
-                    fileManager.updateProfileCredentials(profile.getId(), u, p);
-                    profile.setUsername(u);
-                    profile.setPassword(p);
-                    startImportedConnection(profile);
-                })
-                .setNegativeButton(R.string.action_cancel_dialog, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(profile.getDisplayName())
+                        .setView(layout)
+                        .setPositiveButton(R.string.btn_connect_profile, (dialog, which) -> {
+                            String u = etUser.getText() != null ? etUser.getText().toString().trim() : "";
+                            String p = etPass.getText() != null ? etPass.getText().toString() : "";
+                            fileManager.updateProfileCredentials(profile.getId(), u, p);
+                            profile.setUsername(u);
+                            profile.setPassword(p);
+                            startImportedConnection(profile);
+                        })
+                        .setNegativeButton(R.string.action_cancel_dialog, null),
+                this
+        );
     }
 
     @Override
     public void onRenameProfile(ImportedOvpnProfile profile) {
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         EditText input = new EditText(this);
         input.setText(profile.getDisplayName());
+        input.setTextColor(theme.textPrimary);
+        input.setHintTextColor(theme.textMuted);
         input.setSingleLine(true);
 
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
@@ -309,33 +326,37 @@ public class ImportActivity extends AppCompatActivity implements ImportedProfile
         container.setPadding(pad, pad / 2, pad, 0);
         container.addView(input);
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_rename_title)
-                .setView(container)
-                .setPositiveButton(R.string.btn_save, (dialog, which) -> {
-                    String newName = input.getText() != null ? input.getText().toString().trim() : "";
-                    if (newName.isEmpty() || !fileManager.renameProfile(profile.getId(), newName)) {
-                        Toast.makeText(this, R.string.err_rename_failed, Toast.LENGTH_SHORT).show();
-                    } else {
-                        refreshImportedList();
-                    }
-                })
-                .setNegativeButton(R.string.action_cancel_dialog, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(R.string.dialog_rename_title)
+                        .setView(container)
+                        .setPositiveButton(R.string.btn_save, (dialog, which) -> {
+                            String newName = input.getText() != null ? input.getText().toString().trim() : "";
+                            if (newName.isEmpty() || !fileManager.renameProfile(profile.getId(), newName)) {
+                                Toast.makeText(this, R.string.err_rename_failed, Toast.LENGTH_SHORT).show();
+                            } else {
+                                refreshImportedList();
+                            }
+                        })
+                        .setNegativeButton(R.string.action_cancel_dialog, null),
+                this
+        );
     }
 
     @Override
     public void onDeleteProfile(ImportedOvpnProfile profile) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_delete_title)
-                .setMessage(getString(R.string.dialog_delete_message, profile.getDisplayName()))
-                .setPositiveButton(R.string.btn_delete, (dialog, which) -> {
-                    if (fileManager.deleteProfile(profile.getId())) {
-                        refreshImportedList();
-                        Toast.makeText(this, R.string.msg_profile_deleted, Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.action_cancel_dialog, null)
-                .show();
+        ThemeManager.showStyledDialog(
+                ThemeManager.createDialogBuilder(this)
+                        .setTitle(R.string.dialog_delete_title)
+                        .setMessage(getString(R.string.dialog_delete_message, profile.getDisplayName()))
+                        .setPositiveButton(R.string.btn_delete, (dialog, which) -> {
+                            if (fileManager.deleteProfile(profile.getId())) {
+                                refreshImportedList();
+                                Toast.makeText(this, R.string.msg_profile_deleted, Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton(R.string.action_cancel_dialog, null),
+                this
+        );
     }
 }

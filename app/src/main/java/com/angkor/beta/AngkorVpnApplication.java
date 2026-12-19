@@ -30,8 +30,7 @@ public class AngkorVpnApplication extends Application {
         VpnStatus.initLogCache(getCacheDir());
 
         if (isMainProcess()) {
-            PreferencesManager prefs = PreferencesManager.getInstance(this);
-            applyTheme(prefs.isDarkThemeEnabled());
+            ThemeManager.getCurrentTheme(this);
             LanguageManager.initOnAppStart(this);
             FileManager.getInstance(this).initializeImportFolder();
             OpenVpnManager.getInstance(this);
@@ -94,11 +93,8 @@ public class AngkorVpnApplication extends Application {
     }
 
     public static void applyTheme(boolean darkEnabled) {
-        AppCompatDelegate.setDefaultNightMode(
-                darkEnabled
-                        ? AppCompatDelegate.MODE_NIGHT_YES
-                        : AppCompatDelegate.MODE_NIGHT_NO
-        );
+        // Legacy no-op for Activity recreation prevention; ThemeManager applies all 6 themes dynamically.
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
     }
 
     public static void applyLanguage(String languageCode) {

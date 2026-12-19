@@ -175,12 +175,38 @@
     <string name="hint_password">ពាក្យសម្ងាត់ VPN</string>
 
     <string name="section_appearance">រូបរាង និងភាសា</string>
+    <string name="setting_app_theme">រចនាប័ទ្មកម្មវិធី</string>
     <string name="setting_dark_theme">រចនាប័ទ្មងងឹត</string>
     <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ខៀវភ្លឺរចនាប័ទ្ម Minecraft អង្គរវត្ត</string>
     <string name="setting_language">ភាសា</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
     <string name="lang_vietnamese">Tiếng Việt (Vietnamese)</string>
+
+    <!-- Themes -->
+    <string name="title_themes">រចនាប័ទ្មកម្មវិធី</string>
+    <string name="subtitle_themes">មើលជាមុន និងប្តូរពណ៌ដោយមិនផ្តាច់ VPN</string>
+    <string name="theme_badge_active">កំពុងប្រើ</string>
+    <string name="theme_badge_preview">មើលជាមុន</string>
+    <string name="theme_badge_default">លំនាំដើម</string>
+    <string name="theme_vpn_safe_note">រចនាប័ទ្មផ្លាស់ប្តូរភ្លាមៗលើគ្រប់ទំព័រដោយមិនផ្តាច់ការតភ្ជាប់ VPN ឡើយ។</string>
+    <string name="btn_default_theme">រចនាប័ទ្មដើម</string>
+    <string name="btn_apply_theme">ប្រើរចនាប័ទ្ម</string>
+    <string name="btn_theme_applied">បានប្រើរួច</string>
+    <string name="msg_theme_applied">បានប្រើរចនាប័ទ្ម %s</string>
+    <string name="cd_theme_selected">បានជ្រើសរចនាប័ទ្ម</string>
+    <string name="theme_dark_name">ងងឹត (Dark)</string>
+    <string name="theme_dark_desc">ផ្ទៃខ្មៅ • កញ្ចក់ងងឹត &amp; ស៊ុមប្រផេះស្រទន់</string>
+    <string name="theme_light_name">ភ្លឺ (Light)</string>
+    <string name="theme_light_desc">ផ្ទៃស • កញ្ចក់សស្រទន់ &amp; ស្រមោលប្រផេះ</string>
+    <string name="theme_neon_name">ណេអុង (Neon)</string>
+    <string name="theme_neon_desc">ខ្មៅ • ពណ៌ខៀវភ្លឺ &amp; ពន្លឺ Cyan</string>
+    <string name="theme_blue_name">ខៀវ (Blue)</string>
+    <string name="theme_blue_desc">ខៀវចាស់ • កញ្ចក់ខៀវរាជ &amp; ពន្លឺ Cyan</string>
+    <string name="theme_red_name">ក្រហម (Red)</string>
+    <string name="theme_red_desc">ខ្មៅ • ពន្លឺក្រហមណេអុង Gaming</string>
+    <string name="theme_green_name">បៃតង (Green)</string>
+    <string name="theme_green_desc">ខ្មៅ • ពន្លឺបៃតងត្បូងមរកត</string>
 
     <string name="section_legal">ព័ត៌មាន និងជំនួយ</string>
     <string name="setting_telegram">ជំនួយផ្លូវការតាម Telegram</string>
