@@ -67,9 +67,20 @@ public final class GlassBlurHelper {
         }
     }
 
+    public static void clearBlur(View backgroundView) {
+        if (backgroundView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        try {
+            backgroundView.setRenderEffect(null);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /**
-     * Applies system bar insets so scrollable content clears the status bar and the floating
-     * glass bottom navigation bar floats cleanly above gesture/3-button system bars.
+     * Applies system bar insets so scrollable content clears the status bar and the bottom
+     * navigation bar clears gesture/3-button system bars in both floating (Liquid Glass)
+     * and docked (Material Design) styles.
      */
     public static void applyFloatingNavInsets(View root, View contentContainer, View bottomNav) {
         if (root == null || contentContainer == null) {
@@ -103,15 +114,45 @@ public final class GlassBlurHelper {
                     basePadBottom
             );
             if (bottomNav != null && bottomNav.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                StyleManager.UiStyle style = StyleManager.getCurrentStyle(root.getContext());
                 ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) bottomNav.getLayoutParams();
-                int newLeft = baseLeftMargin + bars.left;
-                int newRight = baseRightMargin + bars.right;
-                int newBottom = baseBottomMargin + bars.bottom;
-                if (lp.leftMargin != newLeft || lp.rightMargin != newRight || lp.bottomMargin != newBottom) {
-                    lp.leftMargin = newLeft;
-                    lp.rightMargin = newRight;
-                    lp.bottomMargin = newBottom;
-                    bottomNav.setLayoutParams(lp);
+                float d = bottomNav.getResources().getDisplayMetrics().density;
+                if (style == StyleManager.UiStyle.LIQUID_GLASS) {
+                    int newLeft = baseLeftMargin + bars.left;
+                    int newRight = baseRightMargin + bars.right;
+                    int newBottom = baseBottomMargin + bars.bottom;
+                    if (lp.leftMargin != newLeft || lp.rightMargin != newRight || lp.bottomMargin != newBottom) {
+                        lp.leftMargin = newLeft;
+                        lp.rightMargin = newRight;
+                        lp.bottomMargin = newBottom;
+                        bottomNav.setLayoutParams(lp);
+                    }
+                    bottomNav.setPadding(
+                            Math.round(6f * d),
+                            Math.round(6f * d),
+                            Math.round(6f * d),
+                            Math.round(6f * d)
+                    );
+                    bottomNav.setTag(R.id.tag_nav_base_margins, new int[]{newLeft, lp.topMargin, newRight, newBottom});
+                } else {
+                    if (lp.leftMargin != 0 || lp.rightMargin != 0 || lp.bottomMargin != 0) {
+                        lp.leftMargin = 0;
+                        lp.rightMargin = 0;
+                        lp.bottomMargin = 0;
+                        bottomNav.setLayoutParams(lp);
+                    }
+                    bottomNav.setPadding(
+                            Math.round(8f * d) + bars.left,
+                            Math.round(8f * d),
+                            Math.round(8f * d) + bars.right,
+                            Math.round(8f * d) + bars.bottom
+                    );
+                    bottomNav.setTag(R.id.tag_nav_base_margins, new int[]{
+                            baseLeftMargin + bars.left,
+                            lp.topMargin,
+                            baseRightMargin + bars.right,
+                            baseBottomMargin + bars.bottom
+                    });
                 }
             }
             return insets;

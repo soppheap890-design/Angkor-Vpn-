@@ -209,6 +209,32 @@
     <string name="theme_green_name">Green Emerald</string>
     <string name="theme_green_desc">Obsidian black • Emerald luxury glow</string>
 
+    <!-- Dual UI Style System -->
+    <string name="setting_ui_style">Interface Style</string>
+    <string name="title_ui_style">Interface Style</string>
+    <string name="subtitle_ui_style">Switch layout design across all 6 themes without disconnecting VPN</string>
+    <string name="style_ios_name">iOS Style – Liquid Glass</string>
+    <string name="style_ios_desc">Translucent frosted glass panels, soft blur, floating capsule bar, thin glowing rims, and spring-like motion.</string>
+    <string name="style_ios_tag">LIQUID GLASS</string>
+    <string name="style_android_name">Android Style – Material Design</string>
+    <string name="style_android_desc">Clean Material 3 tonal surfaces, 16dp rounded cards, docked navigation bar, ripple feedback, and zero blur overhead.</string>
+    <string name="style_android_tag">MATERIAL 3</string>
+    <string name="style_badge_active">ACTIVE</string>
+    <string name="style_badge_preview">PREVIEW</string>
+    <string name="style_sample_title">Live Control Preview</string>
+    <string name="style_sample_switch">Frosted glass &amp; motion switch</string>
+    <string name="style_sample_btn">Primary Action</string>
+    <string name="style_sample_outline">Secondary</string>
+    <string name="style_open_themes">Color Theme</string>
+    <string name="style_vpn_safe_note">Interface style updates instantly across Home, Servers, Import, Settings, and Profile without disconnecting an active VPN.</string>
+    <string name="btn_restore_style">Restore Previous</string>
+    <string name="btn_apply_style">Apply Style</string>
+    <string name="btn_style_applied">Applied</string>
+    <string name="msg_style_applied">%s applied</string>
+    <string name="cd_style_selected">Interface style selected</string>
+    <string name="cd_style_preview_ios">Preview of iOS Style Liquid Glass interface</string>
+    <string name="cd_style_preview_android">Preview of Android Style Material Design interface</string>
+
     <string name="section_legal">INFORMATION &amp; SUPPORT</string>
     <string name="setting_telegram">Official Telegram Support</string>
     <string name="setting_telegram_desc">Community help, updates &amp; troubleshooting</string>
@@ -248,6 +274,11 @@
     <string name="err_vpn_permission_denied">VPN permission denied. Allow Android VPN access to connect.</string>
     <string name="err_connection_timeout">Server timeout. The VPN relay did not respond in time.</string>
     <string name="err_service_init_failed">OpenVPN initialization failure. Please try again.</string>
+    <string name="err_network_changed">Network changed. Re-establishing VPN tunnel…</string>
+    <string name="err_engine_unavailable">VPN engine unavailable on this device.</string>
+    <string name="label_metric_unavailable">--</string>
+    <string name="notif_channel_vpn_name">VPN Connection Status</string>
+    <string name="notif_channel_vpn_desc">Shows live Angkor VPN tunnel status and disconnect action.</string>
     <string name="err_vpngate_http">VPN Gate HTTP error %d</string>
     <string name="err_vpngate_empty">VPN Gate returned an empty response</string>
     <string name="err_vpngate_malformed_csv">Invalid VPN Gate CSV response</string>

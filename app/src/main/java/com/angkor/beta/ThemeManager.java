@@ -496,41 +496,60 @@ public final class ThemeManager {
         return theme.key.equals(applied);
     }
 
+    public static boolean isThemeAndStyleAppliedOnRoot(View root, AppTheme theme, StyleManager.UiStyle style) {
+        if (root == null || theme == null || style == null) {
+            return false;
+        }
+        Object appliedTheme = root.getTag(R.id.tag_applied_theme);
+        Object appliedStyle = root.getTag(R.id.tag_applied_style);
+        return theme.key.equals(appliedTheme) && style.key.equals(appliedStyle);
+    }
+
     /**
-     * Applies the saved theme in-place without recreating the Activity or touching VPN state.
+     * Applies the saved theme & UI style in-place without recreating the Activity or touching VPN state.
      */
     public static void applyToActivity(Activity activity) {
-        applyToActivity(activity, getCurrentTheme(activity), false);
+        applyToActivity(activity, getCurrentTheme(activity), StyleManager.getCurrentStyle(activity), false);
     }
 
     public static void applyToActivityIfChanged(Activity activity) {
         if (activity == null) {
             return;
         }
-        AppTheme current = getCurrentTheme(activity);
+        AppTheme currentTheme = getCurrentTheme(activity);
+        StyleManager.UiStyle currentStyle = StyleManager.getCurrentStyle(activity);
         View root = findActivityRoot(activity);
-        if (root != null && isThemeAppliedOnRoot(root, current)) {
+        if (root != null && isThemeAndStyleAppliedOnRoot(root, currentTheme, currentStyle)) {
             return;
         }
-        applyToActivity(activity, current, true);
+        applyToActivity(activity, currentTheme, currentStyle, true);
     }
 
     /**
-     * Applies a specific theme (saved or preview) to an Activity in-place.
+     * Applies a specific theme (saved or preview) with the saved UI style to an Activity in-place.
      */
     public static void applyToActivity(Activity activity, AppTheme theme, boolean animate) {
+        applyToActivity(activity, theme, StyleManager.getCurrentStyle(activity), animate);
+    }
+
+    /**
+     * Applies a specific theme and UI style (saved or preview) to an Activity in-place.
+     */
+    public static void applyToActivity(
+            Activity activity, AppTheme theme, StyleManager.UiStyle style, boolean animate) {
         if (activity == null || theme == null) {
             return;
         }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         View root = findActivityRoot(activity);
         if (root == null) {
             return;
         }
 
-        if (animate && !isThemeAppliedOnRoot(root, theme)) {
+        if (animate && !isThemeAndStyleAppliedOnRoot(root, theme, safeStyle)) {
             root.animate().cancel();
-            root.setAlpha(0.92f);
-            root.animate().alpha(1f).setDuration(220).start();
+            root.setAlpha(safeStyle.usesGlassEffects ? 0.90f : 0.94f);
+            root.animate().alpha(1f).setDuration(safeStyle.usesGlassEffects ? 240 : 170).start();
         }
 
         applySystemBars(activity, theme);
@@ -540,19 +559,22 @@ public final class ThemeManager {
         if (templeBg instanceof ImageView) {
             root.setBackgroundColor(theme.bgSolid);
             ((ImageView) templeBg).setImageResource(theme.bgDrawableRes);
+            templeBg.setAlpha(safeStyle.usesGlassEffects ? 1.0f : (theme.isLight ? 0.16f : 0.24f));
         } else {
             root.setBackgroundResource(theme.bgDrawableRes);
         }
 
-        applyToViewTree(root, theme, root.getContext());
+        StyleManager.applyChromeForStyle(activity, root, safeStyle);
+        applyToViewTree(root, theme, safeStyle, root.getContext());
 
         // Refresh bottom nav bar active/inactive state colors explicitly
         View navBar = root.findViewById(R.id.bottom_nav_bar);
         if (navBar != null) {
-            BottomNavHelper.applyTheme(activity, theme);
+            BottomNavHelper.applyTheme(activity, theme, safeStyle);
         }
 
         root.setTag(R.id.tag_applied_theme, theme.key);
+        root.setTag(R.id.tag_applied_style, safeStyle.key);
     }
 
     private static View findActivityRoot(Activity activity) {
@@ -580,15 +602,24 @@ public final class ThemeManager {
     }
 
     public static void applyToViewTree(View view, AppTheme theme, Context ctx) {
+        applyToViewTree(view, theme, StyleManager.getCurrentStyle(ctx), ctx);
+    }
+
+    public static void applyToViewTree(View view, AppTheme theme, StyleManager.UiStyle style, Context ctx) {
         if (view == null || theme == null) {
             return;
         }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         if (view instanceof NeonParticleView) {
-            ((NeonParticleView) view).setTheme(theme);
+            NeonParticleView npv = (NeonParticleView) view;
+            npv.setTheme(theme);
+            npv.setAmbientOnly(!safeStyle.usesGlassEffects);
             return;
         }
         if (view instanceof NeonConnectionRingView) {
-            ((NeonConnectionRingView) view).setTheme(theme);
+            NeonConnectionRingView ring = (NeonConnectionRingView) view;
+            ring.setTheme(theme);
+            ring.setMaterialStyle(!safeStyle.usesGlassEffects);
             return;
         }
 
@@ -598,21 +629,21 @@ public final class ThemeManager {
         // Apply tagged container backgrounds
         int id = view.getId();
         if (id == R.id.btn_connect_reactor) {
-            applyToConnectButton(view, theme);
+            applyToConnectButton(view, theme, safeStyle);
         } else if (id == R.id.card_server_selector || TAG_SERVER_CARD.equals(tagStr)) {
-            applyToServerCard(view, theme);
+            applyToServerCard(view, theme, safeStyle);
         } else if (id == R.id.bottom_nav_bar || TAG_NAV_BAR.equals(tagStr)) {
-            applyToNavBar(view, theme);
+            applyToNavBar(view, theme, safeStyle);
         } else if (id == R.id.badge_premium_status || id == R.id.tv_info_source || TAG_BADGE.equals(tagStr)) {
-            applyToStatusBadge(view, theme);
+            applyToStatusBadge(view, theme, safeStyle);
         } else if (id == R.id.tv_change_server_badge || TAG_PILL_OUTLINE.equals(tagStr)) {
-            applyToPillOutline(view, theme);
+            applyToPillOutline(view, theme, safeStyle);
         } else if (TAG_PILL_BUTTON.equals(tagStr)) {
-            applyToPillButton(view, theme);
+            applyToPillButton(view, theme, safeStyle);
         } else if (TAG_CARD_ACTIVE.equals(tagStr)) {
-            applyToCard(view, theme, true);
+            applyToCard(view, theme, true, safeStyle);
         } else if (TAG_CARD.equals(tagStr)) {
-            applyToCard(view, theme, false);
+            applyToCard(view, theme, false, safeStyle);
         } else if (TAG_DIVIDER.equals(tagStr)) {
             view.setBackgroundColor(theme.divider);
         } else {
@@ -637,14 +668,14 @@ public final class ThemeManager {
 
         // Widget-specific styling
         if (view instanceof MaterialSwitch) {
-            applyToSwitch((MaterialSwitch) view, theme);
+            applyToSwitch((MaterialSwitch) view, theme, safeStyle);
         } else if (view instanceof TabLayout) {
-            applyToTabLayout((TabLayout) view, theme);
+            applyToTabLayout((TabLayout) view, theme, safeStyle);
         } else if (view instanceof ProgressBar) {
             ProgressBar pb = (ProgressBar) view;
             pb.setIndeterminateTintList(ColorStateList.valueOf(theme.accent));
         } else if (view instanceof MaterialButton) {
-            applyToMaterialButton((MaterialButton) view, theme, tagStr);
+            applyToMaterialButton((MaterialButton) view, theme, safeStyle, tagStr);
         } else if (view instanceof TextView) {
             applyToTextView((TextView) view, theme);
         } else if (view instanceof ImageButton) {
@@ -661,7 +692,7 @@ public final class ThemeManager {
                 if (child.getId() == R.id.theme_preview_mini_root) {
                     continue;
                 }
-                applyToViewTree(child, theme, ctx);
+                applyToViewTree(child, theme, safeStyle, ctx);
             }
         }
     }
@@ -736,24 +767,30 @@ public final class ThemeManager {
         }
     }
 
-    private static void applyToMaterialButton(MaterialButton btn, AppTheme theme, String tagStr) {
-        if (TAG_PILL_BUTTON.equals(tagStr) || btn.getId() == R.id.btn_auto_best_server
-                || btn.getId() == R.id.btn_quick_import_tab
-                || btn.getId() == R.id.btn_import_ovpn_files
-                || btn.getId() == R.id.btn_profile_telegram
-                || btn.getId() == R.id.btn_select_server
-                || btn.getId() == R.id.btn_connect_imported
-                || btn.getId() == R.id.btn_apply_theme) {
-            applyToPillButton(btn, theme);
+    private static void applyToMaterialButton(
+            MaterialButton btn, AppTheme theme, StyleManager.UiStyle style, String tagStr) {
+        int id = btn.getId();
+        if (TAG_PILL_BUTTON.equals(tagStr) || id == R.id.btn_auto_best_server
+                || id == R.id.btn_quick_import_tab
+                || id == R.id.btn_import_ovpn_files
+                || id == R.id.btn_profile_telegram
+                || id == R.id.btn_select_server
+                || id == R.id.btn_connect_imported
+                || id == R.id.btn_apply_theme
+                || id == R.id.btn_apply_style
+                || id == R.id.btn_style_sample_primary) {
+            applyToPillButton(btn, theme, style);
             btn.setTextColor(theme.textOnAccent);
             btn.setIconTint(ColorStateList.valueOf(theme.textOnAccent));
-        } else if (TAG_PILL_OUTLINE.equals(tagStr) || btn.getId() == R.id.btn_sort_latency
-                || btn.getId() == R.id.btn_refresh_nodes_action
-                || btn.getId() == R.id.btn_retry_discovery
-                || btn.getId() == R.id.btn_manage_import_tab
-                || btn.getId() == R.id.btn_link_saf_folder
-                || btn.getId() == R.id.btn_default_theme) {
-            applyToPillOutline(btn, theme);
+        } else if (TAG_PILL_OUTLINE.equals(tagStr) || id == R.id.btn_sort_latency
+                || id == R.id.btn_refresh_nodes_action
+                || id == R.id.btn_retry_discovery
+                || id == R.id.btn_manage_import_tab
+                || id == R.id.btn_link_saf_folder
+                || id == R.id.btn_default_theme
+                || id == R.id.btn_restore_style
+                || id == R.id.btn_style_sample_outline) {
+            applyToPillOutline(btn, theme, style);
             btn.setTextColor(theme.textPrimary);
             btn.setIconTint(ColorStateList.valueOf(theme.accent));
         }
@@ -835,29 +872,80 @@ public final class ThemeManager {
     }
 
     public static void applyToSwitch(MaterialSwitch sw, AppTheme theme) {
+        applyToSwitch(sw, theme, StyleManager.getCurrentStyle(sw != null ? sw.getContext() : null));
+    }
+
+    public static void applyToSwitch(MaterialSwitch sw, AppTheme theme, StyleManager.UiStyle style) {
+        if (sw == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         int[][] states = new int[][]{
                 new int[]{android.R.attr.state_checked},
                 new int[]{}
         };
-        int trackUnchecked = theme.isLight ? 0xFFCBD5E1 : 0xFF273244;
-        int thumbUnchecked = theme.isLight ? 0xFFFFFFFF : 0xFFCBD5E1;
-        sw.setTrackTintList(new ColorStateList(states, new int[]{theme.accent, trackUnchecked}));
-        sw.setThumbTintList(new ColorStateList(states, new int[]{theme.textOnAccent, thumbUnchecked}));
+        if (safeStyle.usesGlassEffects) {
+            // iOS-inspired sleek pill switch: white thumb, vivid accent track, borderless soft neutral track
+            int trackUnchecked = theme.isLight ? 0xFFE2E8F0 : 0x52FFFFFF;
+            int thumbColor = 0xFFFFFFFF;
+            sw.setTrackTintList(new ColorStateList(states, new int[]{theme.accent, trackUnchecked}));
+            sw.setTrackDecorationTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+            sw.setThumbTintList(new ColorStateList(states, new int[]{thumbColor, thumbColor}));
+        } else {
+            // Android Material 3 switch: crisp outlined unchecked track + tonal thumb contrast
+            int trackUnchecked = blendOpaque(theme.bgSolid, theme.textPrimary, theme.isLight ? 0.08f : 0.12f);
+            int outlineUnchecked = adjustAlpha(theme.textMuted, 0.72f);
+            int thumbUnchecked = theme.isLight ? 0xFF64748B : 0xFFCBD5E1;
+            sw.setTrackTintList(new ColorStateList(states, new int[]{theme.accent, trackUnchecked}));
+            sw.setTrackDecorationTintList(new ColorStateList(states, new int[]{Color.TRANSPARENT, outlineUnchecked}));
+            sw.setThumbTintList(new ColorStateList(states, new int[]{theme.textOnAccent, thumbUnchecked}));
+        }
     }
 
     public static void applyToTabLayout(TabLayout tabLayout, AppTheme theme) {
-        applyToCard(tabLayout, theme, false);
+        applyToTabLayout(tabLayout, theme, StyleManager.getCurrentStyle(tabLayout != null ? tabLayout.getContext() : null));
+    }
+
+    public static void applyToTabLayout(TabLayout tabLayout, AppTheme theme, StyleManager.UiStyle style) {
+        applyToCard(tabLayout, theme, false, style);
         tabLayout.setSelectedTabIndicatorColor(theme.accent);
         tabLayout.setTabTextColors(theme.textSecondary, theme.accent);
     }
 
     public static void applyToConnectButton(View btn, AppTheme theme) {
+        applyToConnectButton(btn, theme, StyleManager.getCurrentStyle(btn != null ? btn.getContext() : null));
+    }
+
+    public static void applyToConnectButton(View btn, AppTheme theme, StyleManager.UiStyle style) {
         if (btn == null || theme == null) {
             return;
         }
-        btn.setBackgroundResource(theme.connectOrbDrawableRes);
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         boolean active = btn.isSelected() || btn.isActivated();
-        int contentColor = getConnectButtonContentColor(theme, active);
+        if (safeStyle.usesGlassEffects) {
+            btn.setBackgroundResource(theme.connectOrbDrawableRes);
+        } else {
+            float d = btn.getResources().getDisplayMetrics().density;
+            int fillColor = active
+                    ? theme.accent
+                    : blendOpaque(theme.bgSolid, theme.textPrimary, theme.isLight ? 0.06f : 0.10f);
+            int strokeColor = active
+                    ? adjustAlpha(theme.accentBright, 0.55f)
+                    : adjustAlpha(theme.accent, 0.45f);
+            GradientDrawable m3Orb = new GradientDrawable();
+            m3Orb.setShape(GradientDrawable.OVAL);
+            m3Orb.setColor(fillColor);
+            m3Orb.setStroke(Math.max(1, Math.round(1.5f * d)), strokeColor);
+            RippleDrawable ripple = new RippleDrawable(
+                    ColorStateList.valueOf(adjustAlpha(theme.accent, 0.25f)),
+                    m3Orb,
+                    m3Orb
+            );
+            btn.setBackground(ripple);
+        }
+        int contentColor = safeStyle.usesGlassEffects
+                ? getConnectButtonContentColor(theme, active)
+                : (active ? theme.textOnAccent : theme.accent);
         if (btn instanceof ViewGroup) {
             ViewGroup vg = (ViewGroup) btn;
             for (int i = 0; i < vg.getChildCount(); i++) {
@@ -882,11 +970,19 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToCard(view, theme, active, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToCard(View view, AppTheme theme, boolean active, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
-        view.setBackground(buildGlassCardDrawable(view.getContext(), theme, active, 24f));
+        view.setBackground(buildCardDrawable(view.getContext(), theme, active, safeStyle.cardCornerDp, safeStyle));
         view.setPadding(padL, padT, padR, padB);
     }
 
@@ -894,11 +990,19 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToServerCard(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToServerCard(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
-        view.setBackground(buildGlassCardDrawable(view.getContext(), theme, true, 24f));
+        view.setBackground(buildCardDrawable(view.getContext(), theme, true, safeStyle.cardCornerDp, safeStyle));
         view.setPadding(padL, padT, padR, padB);
     }
 
@@ -906,11 +1010,19 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToNavBar(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToNavBar(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
-        view.setBackground(buildNavBarDrawable(view.getContext(), theme));
+        view.setBackground(buildNavBarDrawable(view.getContext(), theme, safeStyle));
         view.setPadding(padL, padT, padR, padB);
     }
 
@@ -918,7 +1030,25 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToNavActivePill(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToNavActivePill(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         float d = view.getResources().getDisplayMetrics().density;
+        if (!safeStyle.usesGlassEffects) {
+            // Material 3 solid stadium indicator pill without border or top glowing line
+            GradientDrawable pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.RECTANGLE);
+            pill.setCornerRadius(99f * d);
+            pill.setColor(blendOpaque(theme.bgSolid, theme.accent, theme.isLight ? 0.18f : 0.28f));
+            view.setBackground(pill);
+            return;
+        }
+
         GradientDrawable pill = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{theme.accentSoft, adjustAlpha(theme.accent, 0.10f)}
@@ -944,22 +1074,45 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToPillButton(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToPillButton(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         float d = view.getResources().getDisplayMetrics().density;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
 
+        if (!safeStyle.usesGlassEffects) {
+            GradientDrawable fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.RECTANGLE);
+            fill.setCornerRadius(safeStyle.buttonCornerDp * d);
+            fill.setColor(theme.accent);
+            RippleDrawable ripple = new RippleDrawable(
+                    ColorStateList.valueOf(adjustAlpha(theme.textOnAccent, 0.24f)),
+                    fill,
+                    fill
+            );
+            view.setBackground(ripple);
+            view.setPadding(padL, padT, padR, padB);
+            return;
+        }
+
         GradientDrawable glow = new GradientDrawable();
         glow.setShape(GradientDrawable.RECTANGLE);
-        glow.setCornerRadius(26f * d);
+        glow.setCornerRadius((safeStyle.buttonCornerDp + 1f) * d);
         glow.setColor(adjustAlpha(theme.accent, 0.22f));
 
         GradientDrawable fill = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{theme.accent, theme.accentBright}
         );
-        fill.setCornerRadius(25f * d);
+        fill.setCornerRadius(safeStyle.buttonCornerDp * d);
         fill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.accentBright, 0.85f));
 
         LayerDrawable layer = new LayerDrawable(new Drawable[]{glow, fill});
@@ -979,18 +1132,35 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToPillOutline(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToPillOutline(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         float d = view.getResources().getDisplayMetrics().density;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
 
-        GradientDrawable fill = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{theme.cardStart, theme.cardEnd}
-        );
-        fill.setCornerRadius(25f * d);
-        fill.setStroke(Math.max(1, Math.round(1f * d)), theme.cardBorderActive);
+        GradientDrawable fill;
+        if (safeStyle.usesGlassEffects) {
+            fill = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{theme.cardStart, theme.cardEnd}
+            );
+            fill.setCornerRadius(safeStyle.buttonCornerDp * d);
+            fill.setStroke(Math.max(1, Math.round(1f * d)), theme.cardBorderActive);
+        } else {
+            fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.RECTANGLE);
+            fill.setCornerRadius(safeStyle.buttonCornerDp * d);
+            fill.setColor(blendOpaque(theme.bgSolid, theme.textPrimary, theme.isLight ? 0.04f : 0.07f));
+            fill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.textMuted, 0.50f));
+        }
 
         RippleDrawable ripple = new RippleDrawable(
                 ColorStateList.valueOf(adjustAlpha(theme.accent, 0.22f)),
@@ -1005,24 +1175,68 @@ public final class ThemeManager {
         if (view == null || theme == null) {
             return;
         }
+        applyToStatusBadge(view, theme, StyleManager.getCurrentStyle(view.getContext()));
+    }
+
+    public static void applyToStatusBadge(View view, AppTheme theme, StyleManager.UiStyle style) {
+        if (view == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         float d = view.getResources().getDisplayMetrics().density;
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
 
-        GradientDrawable pill = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{theme.cardStart, theme.cardEnd}
-        );
-        pill.setCornerRadius(99f * d);
-        pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.goldAccent, 0.55f));
+        GradientDrawable pill;
+        if (safeStyle.usesGlassEffects) {
+            pill = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{theme.cardStart, theme.cardEnd}
+            );
+            pill.setCornerRadius(99f * d);
+            pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.goldAccent, 0.55f));
+        } else {
+            pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.RECTANGLE);
+            pill.setCornerRadius(8f * d);
+            pill.setColor(blendOpaque(theme.bgSolid, theme.accent, theme.isLight ? 0.14f : 0.24f));
+        }
         view.setBackground(pill);
         view.setPadding(padL, padT, padR, padB);
     }
 
     public static Drawable buildGlassCardDrawable(Context context, AppTheme theme, boolean active, float cornerDp) {
+        return buildCardDrawable(context, theme, active, cornerDp, StyleManager.getCurrentStyle(context));
+    }
+
+    public static Drawable buildCardDrawable(
+            Context context, AppTheme theme, boolean active, float cornerDp, StyleManager.UiStyle style) {
         float d = context.getResources().getDisplayMetrics().density;
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
+
+        if (!safeStyle.usesGlassEffects) {
+            // Material 3 clean tonal elevated card: solid/near-opaque fill, crisp border, zero glow/sheen
+            int surfaceColor = blendOpaque(
+                    theme.bgSolid,
+                    active ? theme.accent : theme.textPrimary,
+                    theme.isLight ? (active ? 0.08f : 0.03f) : (active ? 0.16f : 0.07f)
+            );
+            if (theme.isLight && !active) {
+                surfaceColor = 0xFFFFFFFF;
+            }
+            int strokeColor = active
+                    ? theme.accent
+                    : adjustAlpha(theme.textMuted, theme.isLight ? 0.26f : 0.22f);
+            GradientDrawable body = new GradientDrawable();
+            body.setShape(GradientDrawable.RECTANGLE);
+            body.setCornerRadius(cornerDp * d);
+            body.setColor(adjustAlpha(surfaceColor, 0.96f));
+            body.setStroke(Math.max(1, Math.round((active ? 1.8f : 1.0f) * d)), strokeColor);
+            return body;
+        }
+
         int strokePx = Math.max(1, Math.round((active ? 1.4f : 1.0f) * d));
         int glowInset = Math.round((active ? 2.0f : 1.2f) * d);
 
@@ -1057,8 +1271,21 @@ public final class ThemeManager {
         return layer;
     }
 
-    private static Drawable buildNavBarDrawable(Context context, AppTheme theme) {
+    private static Drawable buildNavBarDrawable(Context context, AppTheme theme, StyleManager.UiStyle style) {
         float d = context.getResources().getDisplayMetrics().density;
+        if (!style.usesGlassEffects) {
+            // Material 3 docked full-width tonal bar with crisp 1dp top hairline
+            int surfaceColor = theme.isLight
+                    ? 0xFFF8FAFC
+                    : blendOpaque(theme.bgSolid, theme.textPrimary, 0.08f);
+            ColorDrawable bg = new ColorDrawable(surfaceColor);
+            ColorDrawable topLine = new ColorDrawable(adjustAlpha(theme.textMuted, theme.isLight ? 0.22f : 0.24f));
+            LayerDrawable layer = new LayerDrawable(new Drawable[]{bg, topLine});
+            layer.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
+            layer.setLayerHeight(1, Math.max(1, Math.round(1f * d)));
+            return layer;
+        }
+
         int glowInset = Math.round(1.5f * d);
 
         GradientDrawable glow = new GradientDrawable();
@@ -1098,11 +1325,11 @@ public final class ThemeManager {
     }
 
     /**
-     * Applies the active glass + border + button colors to an already-shown AlertDialog.
+     * Applies the active theme + UI style (glass vs Material 3 28dp dialog) to an AlertDialog.
      */
     public static AlertDialog showStyledDialog(MaterialAlertDialogBuilder builder, Context context) {
         AlertDialog dialog = builder.show();
-        styleDialog(dialog, getCurrentTheme(context));
+        styleDialog(dialog, getCurrentTheme(context), StyleManager.getCurrentStyle(context));
         return dialog;
     }
 
@@ -1110,9 +1337,18 @@ public final class ThemeManager {
         if (dialog == null || theme == null) {
             return;
         }
+        styleDialog(dialog, theme, StyleManager.getCurrentStyle(dialog.getContext()));
+    }
+
+    public static void styleDialog(AlertDialog dialog, AppTheme theme, StyleManager.UiStyle style) {
+        if (dialog == null || theme == null) {
+            return;
+        }
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         Window window = dialog.getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(buildGlassCardDrawable(dialog.getContext(), theme, true, 24f));
+            window.setBackgroundDrawable(
+                    buildCardDrawable(dialog.getContext(), theme, true, safeStyle.dialogCornerDp, safeStyle));
         }
         TextView title = dialog.findViewById(androidx.appcompat.R.id.alertTitle);
         if (title != null) {
@@ -1134,6 +1370,14 @@ public final class ThemeManager {
         if (neu != null) {
             neu.setTextColor(theme.goldAccent);
         }
+    }
+
+    public static int blendOpaque(int baseColor, int overlayColor, float overlayRatio) {
+        float t = Math.max(0f, Math.min(1f, overlayRatio));
+        int r = Math.round(Color.red(baseColor) * (1f - t) + Color.red(overlayColor) * t);
+        int g = Math.round(Color.green(baseColor) * (1f - t) + Color.green(overlayColor) * t);
+        int b = Math.round(Color.blue(baseColor) * (1f - t) + Color.blue(overlayColor) * t);
+        return Color.rgb(r, g, b);
     }
 
     public static int adjustAlpha(int color, float factor) {

@@ -332,6 +332,65 @@
                 android:paddingVertical="8dp"
                 android:tag="theme_card">
 
+                <!-- Interface Style Selector Row (opens StyleActivity) -->
+                <LinearLayout
+                    android:id="@+id/row_ui_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingVertical="6dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_style"
+                        android:tag="theme_icon_accent"
+                        app:tint="@color/angkor_neon_blue" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/setting_ui_style"
+                            android:textColor="@color/angkor_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_current_style"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/style_ios_name"
+                            android:textColor="@color/angkor_neon_blue"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        android:tag="theme_icon_neutral" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/angkor_border_subtle"
+                    android:tag="theme_divider" />
+
                 <!-- App Theme Selector Row (opens ThemeActivity) -->
                 <LinearLayout
                     android:id="@+id/row_app_theme"

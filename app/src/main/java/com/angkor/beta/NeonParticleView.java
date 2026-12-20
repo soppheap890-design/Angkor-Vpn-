@@ -45,6 +45,7 @@ public class NeonParticleView extends View {
     private float globalTime = 0f;
     private boolean attached = false;
     private boolean animating = false;
+    private boolean ambientOnly = false;
 
     public NeonParticleView(Context context) {
         super(context);
@@ -85,6 +86,23 @@ public class NeonParticleView extends View {
         applyParticlePalette(safe);
         rebuildAmbientGradients(getWidth(), getHeight());
         invalidate();
+    }
+
+    /**
+     * When true (Material Design mode), pauses continuous particle animation and renders only
+     * a static subtle tonal backdrop for minimal GPU/CPU overhead.
+     */
+    public void setAmbientOnly(boolean ambientOnly) {
+        if (this.ambientOnly == ambientOnly) {
+            return;
+        }
+        this.ambientOnly = ambientOnly;
+        updateAnimatingState();
+        invalidate();
+    }
+
+    public boolean isAmbientOnly() {
+        return ambientOnly;
     }
 
     private void applyParticlePalette(ThemeManager.AppTheme theme) {
@@ -158,7 +176,7 @@ public class NeonParticleView extends View {
     }
 
     private void updateAnimatingState() {
-        boolean shouldAnimate = attached && getWindowVisibility() == VISIBLE && getVisibility() == VISIBLE;
+        boolean shouldAnimate = !ambientOnly && attached && getWindowVisibility() == VISIBLE && getVisibility() == VISIBLE;
         if (shouldAnimate && !animating) {
             animating = true;
             lastFrameNanos = System.nanoTime();
@@ -174,6 +192,18 @@ public class NeonParticleView extends View {
         int w = getWidth();
         int h = getHeight();
         if (w <= 0 || h <= 0) {
+            return;
+        }
+
+        if (ambientOnly) {
+            if (topAmbientGradient != null) {
+                ambientPaintTop.setAlpha(currentTheme.isLight ? 45 : 70);
+                canvas.drawRect(0f, 0f, w, h, ambientPaintTop);
+            }
+            if (bottomAmbientGradient != null) {
+                ambientPaintBottom.setAlpha(currentTheme.isLight ? 30 : 48);
+                canvas.drawRect(0f, 0f, w, h, ambientPaintBottom);
+            }
             return;
         }
 

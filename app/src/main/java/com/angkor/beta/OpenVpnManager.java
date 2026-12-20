@@ -68,7 +68,9 @@ public final class OpenVpnManager implements
         TLS_HANDSHAKE_FAILED,
         VPN_PERMISSION_DENIED,
         SERVICE_INIT_FAILED,
-        EXEC_FALLBACK_REQUIRED
+        EXEC_FALLBACK_REQUIRED,
+        NETWORK_CHANGED,
+        ENGINE_UNAVAILABLE
     }
 
     public interface StateObserver {
@@ -97,6 +99,7 @@ public final class OpenVpnManager implements
     private volatile String pendingFailureReason = null;
     private volatile ErrorCategory pendingErrorCategory = ErrorCategory.NONE;
     private volatile boolean receiverRegistered = false;
+    private volatile boolean disconnecting = false;
     private volatile long suppressStaleDisconnectUntilMs = 0L;
     private volatile long lastStateListenerEventMs = 0L;
     private Runnable pendingSwitchRunnable = null;
@@ -226,6 +229,10 @@ public final class OpenVpnManager implements
 
     public boolean isManualDisconnectRequested() {
         return manualDisconnectRequested;
+    }
+
+    public boolean isDisconnecting() {
+        return disconnecting;
     }
 
     public String getActiveServerId() {
@@ -583,6 +590,7 @@ public final class OpenVpnManager implements
     }
 
     public void disconnect(boolean userInitiated) {
+        disconnecting = true;
         cancelPendingSwitch();
         cancelConnectTimeout();
         activeAttemptToken.incrementAndGet();
@@ -604,6 +612,7 @@ public final class OpenVpnManager implements
         } else {
             connectionMonitor.onSessionEnded();
         }
+        disconnecting = false;
         updateInternalState(VpnState.DISCONNECTED, "");
     }
 
@@ -640,7 +649,8 @@ public final class OpenVpnManager implements
         }
 
         if (level == VpnStatus.LogLevel.ERROR) {
-            Log.e(TAG, "OpenVPN Log Error: " + msg);
+            String safeLog = sanitizeDiagnosticLog(msg);
+            Log.e(TAG, "OpenVPN Log Error: " + safeLog);
             ErrorCategory category = classifyEngineError(msg);
             if (category == ErrorCategory.EXEC_FALLBACK_REQUIRED
                     && !triedOpenVpn3ForAttempt
@@ -873,10 +883,38 @@ public final class OpenVpnManager implements
                 return appContext.getString(R.string.err_connection_timeout);
             case SERVICE_INIT_FAILED:
                 return appContext.getString(R.string.err_service_init_failed);
+            case NETWORK_CHANGED:
+                return appContext.getString(R.string.err_network_changed);
+            case ENGINE_UNAVAILABLE:
+                return appContext.getString(R.string.err_engine_unavailable);
             case NO_AVAILABLE_SERVER:
             default:
                 return appContext.getString(R.string.err_no_available_server);
         }
+    }
+
+    /**
+     * Scrubs sensitive tokens, passwords, private key headers, and PEM blocks from diagnostic
+     * messages before logging or displaying notifications.
+     */
+    public static String sanitizeDiagnosticLog(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        String sanitized = raw;
+        sanitized = sanitized.replaceAll(
+                "(?is)-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----",
+                "[REDACTED_PRIVATE_KEY]"
+        );
+        sanitized = sanitized.replaceAll(
+                "(?i)(password|passwd|passphrase|secret|token|auth-user-pass)\\s*[:=]\\s*\\S+",
+                "$1=[REDACTED]"
+        );
+        sanitized = sanitized.replaceAll(
+                "(?i)(password|passwd|passphrase)\\s+\\S+",
+                "$1 [REDACTED]"
+        );
+        return sanitized;
     }
 
     public static ErrorCategory classifyEngineError(String rawMessage) {
@@ -945,6 +983,10 @@ public final class OpenVpnManager implements
     private void updateInternalState(VpnState newState, String detail) {
         this.currentState = newState;
         this.currentDetail = detail != null ? detail : "";
+        try {
+            NotificationManager.getInstance(appContext).showStateNotification(newState, this.currentDetail);
+        } catch (Exception ignored) {
+        }
         mainHandler.post(() -> {
             for (StateObserver observer : observers) {
                 observer.onVpnStateChanged(newState, this.currentDetail);

@@ -66,10 +66,20 @@
             android:theme="@style/Theme.AngkorVPN" />
 
         <activity
+            android:name=".StyleActivity"
+            android:exported="false"
+            android:parentActivityName=".SettingsActivity"
+            android:theme="@style/Theme.AngkorVPN" />
+
+        <activity
             android:name=".ProfileActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.AngkorVPN" />
+
+        <service
+            android:name=".VpnConnectionService"
+            android:exported="false" />
 
     </application>
 

@@ -194,19 +194,37 @@ public class MainActivity extends AppCompatActivity implements
 
     private void animateReactorTap() {
         float pressDepth = 8f * getResources().getDisplayMetrics().density;
-        btnConnectReactor.animate()
-                .scaleX(0.92f)
-                .scaleY(0.92f)
-                .translationZ(-pressDepth)
-                .setDuration(95)
-                .withEndAction(() -> btnConnectReactor.animate()
-                        .scaleX(1.0f)
-                        .scaleY(1.0f)
-                        .translationZ(0f)
-                        .setInterpolator(new OvershootInterpolator(2.2f))
-                        .setDuration(240)
-                        .start())
-                .start();
+        boolean liquidGlass = StyleManager.isLiquidGlass(this);
+        btnConnectReactor.animate().cancel();
+        if (liquidGlass) {
+            btnConnectReactor.animate()
+                    .scaleX(0.92f)
+                    .scaleY(0.92f)
+                    .translationZ(-pressDepth)
+                    .setDuration(95)
+                    .withEndAction(() -> btnConnectReactor.animate()
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .translationZ(0f)
+                            .setInterpolator(new OvershootInterpolator(2.2f))
+                            .setDuration(240)
+                            .start())
+                    .start();
+        } else {
+            btnConnectReactor.animate()
+                    .scaleX(0.96f)
+                    .scaleY(0.96f)
+                    .translationZ(-pressDepth * 0.4f)
+                    .setDuration(70)
+                    .withEndAction(() -> btnConnectReactor.animate()
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .translationZ(0f)
+                            .setInterpolator(new androidx.interpolator.view.animation.FastOutSlowInInterpolator())
+                            .setDuration(150)
+                            .start())
+                    .start();
+        }
     }
 
     private void onConnectReactorClicked() {
@@ -528,9 +546,16 @@ public class MainActivity extends AppCompatActivity implements
             long txBytesPerSec,
             long totalRxBytes,
             long totalTxBytes) {
-        tvSessionTimer.setText(ConnectionMonitor.formatDuration(elapsedSeconds));
-        tvDownloadSpeed.setText(ConnectionMonitor.formatSpeed(rxBytesPerSec));
-        tvUploadSpeed.setText(ConnectionMonitor.formatSpeed(txBytesPerSec));
+        if (connectionMonitor.isSessionActive()) {
+            tvSessionTimer.setText(ConnectionMonitor.formatDuration(elapsedSeconds));
+            tvDownloadSpeed.setText(ConnectionMonitor.formatSpeed(rxBytesPerSec));
+            tvUploadSpeed.setText(ConnectionMonitor.formatSpeed(txBytesPerSec));
+        } else {
+            String na = getString(R.string.label_metric_unavailable);
+            tvSessionTimer.setText(na);
+            tvDownloadSpeed.setText(na);
+            tvUploadSpeed.setText(na);
+        }
     }
 
     @Override

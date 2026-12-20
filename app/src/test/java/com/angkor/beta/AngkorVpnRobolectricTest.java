@@ -27,6 +27,7 @@ import de.blinkt.openvpn.core.ConnectionStatus;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -637,5 +638,186 @@ public class AngkorVpnRobolectricTest {
         assertFalse(activity.isFinishing());
 
         controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void testStyleManagerPersistenceAll12CombosAndVpnSafety() throws Exception {
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("angkor_vpn_prefs", Context.MODE_PRIVATE);
+        prefs.edit().clear().commit();
+
+        // Default style is iOS Style – Liquid Glass
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertFalse(StyleManager.hasPreviousStyle(context));
+
+        // Simulate active CONNECTED OpenVPN state
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        java.lang.reflect.Field stateField = OpenVpnManager.class.getDeclaredField("currentState");
+        stateField.setAccessible(true);
+        stateField.set(vpnManager, OpenVpnManager.VpnState.CONNECTED);
+
+        // Save Android Style -> previous becomes LIQUID_GLASS
+        StyleManager.saveStyle(context, StyleManager.UiStyle.MATERIAL_DESIGN);
+        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, StyleManager.getCurrentStyle(context));
+        assertEquals("android_material", prefs.getString("ui_style", ""));
+        assertEquals("ios_liquid_glass", prefs.getString("previous_ui_style", ""));
+        assertTrue(StyleManager.hasPreviousStyle(context));
+        assertEquals(OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
+
+        // Exercise all 2 styles x 6 themes = 12 combinations cleanly
+        int comboCount = 0;
+        NeonParticleView particleView = new NeonParticleView(context);
+        NeonConnectionRingView ringView = new NeonConnectionRingView(context);
+        android.view.View sampleCard = new android.view.View(context);
+
+        for (StyleManager.UiStyle style : StyleManager.UiStyle.values()) {
+            StyleManager.saveStyle(context, style);
+            for (ThemeManager.AppTheme theme : ThemeManager.AppTheme.values()) {
+                ThemeManager.saveTheme(context, theme);
+                ThemeManager.applyToCard(sampleCard, theme, true, style);
+                particleView.setTheme(theme);
+                particleView.setAmbientOnly(!style.usesGlassEffects);
+                ringView.setTheme(theme);
+                ringView.setMaterialStyle(!style.usesGlassEffects);
+
+                assertEquals(!style.usesGlassEffects, particleView.isAmbientOnly());
+                assertEquals(!style.usesGlassEffects, ringView.isMaterialStyle());
+                assertNotNull(sampleCard.getBackground());
+                assertEquals("Switching style+theme must never disconnect active VPN",
+                        OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
+                comboCount++;
+            }
+        }
+        assertEquals(12, comboCount);
+
+        // Restore previous switches from MATERIAL_DESIGN back to LIQUID_GLASS
+        StyleManager.saveStyle(context, StyleManager.UiStyle.LIQUID_GLASS);
+        StyleManager.saveStyle(context, StyleManager.UiStyle.MATERIAL_DESIGN);
+        StyleManager.UiStyle restored = StyleManager.restorePreviousStyle(context);
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, restored);
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+
+        // Clean up VPN state
+        vpnManager.disconnect(true);
+    }
+
+    @Test
+    public void testStyleActivityPreviewsAppliesAndRestores() {
+        StyleManager.resetToDefault(context);
+        ThemeManager.resetToDefault(context);
+
+        org.robolectric.android.controller.ActivityController<StyleActivity> controller =
+                org.robolectric.Robolectric.buildActivity(StyleActivity.class).setup();
+        StyleActivity activity = controller.get();
+
+        android.view.View iosCard = activity.findViewById(R.id.card_style_ios);
+        android.view.View androidCard = activity.findViewById(R.id.card_style_android);
+        android.widget.ImageView iosPreview = activity.findViewById(R.id.iv_style_preview_ios);
+        android.widget.ImageView androidPreview = activity.findViewById(R.id.iv_style_preview_android);
+        assertNotNull(iosCard);
+        assertNotNull(androidCard);
+        assertNotNull(iosPreview.getDrawable());
+        assertNotNull(androidPreview.getDrawable());
+
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getSavedStyle());
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getPreviewStyle());
+
+        // Tapping Android Style card live-previews before saving
+        androidCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertFalse(activity.isFinishing());
+
+        // Particle view switched into ambientOnly mode for Material Design live preview
+        NeonParticleView npv = activity.findViewById(R.id.style_particle_view);
+        assertTrue(npv.isAmbientOnly());
+
+        // Clicking Apply persists MATERIAL_DESIGN without finishing/recreating
+        activity.findViewById(R.id.btn_apply_style).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, activity.getSavedStyle());
+        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, StyleManager.getCurrentStyle(context));
+        assertFalse(activity.isFinishing());
+
+        // Clicking Restore Previous switches back to LIQUID_GLASS
+        activity.findViewById(R.id.btn_restore_style).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getSavedStyle());
+        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertFalse(npv.isAmbientOnly());
+        assertFalse(activity.isFinishing());
+
+        controller.pause().stop().destroy();
+
+        // Verify SettingsActivity displays the Interface Style row
+        org.robolectric.android.controller.ActivityController<SettingsActivity> settingsCtrl =
+                org.robolectric.Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity settings = settingsCtrl.get();
+        android.view.View styleRow = settings.findViewById(R.id.row_ui_style);
+        android.widget.TextView tvStyle = settings.findViewById(R.id.tv_current_style);
+        assertNotNull(styleRow);
+        assertNotNull(tvStyle);
+        assertEquals(settings.getString(R.string.style_ios_name), tvStyle.getText().toString());
+        settingsCtrl.pause().stop().destroy();
+    }
+
+    @Test
+    public void testModularArchitectureAndSecretRedaction() {
+        // 1. SettingsManager defaults, persistence, and sensitive key guard
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences("angkor_vpn_prefs", Context.MODE_PRIVATE);
+        prefs.edit().clear().commit();
+        SettingsManager settings = SettingsManager.getInstance(context);
+        settings.setTheme(ThemeManager.AppTheme.BLUE);
+        settings.setUiStyle(StyleManager.UiStyle.MATERIAL_DESIGN);
+        settings.setAutoConnectEnabled(true);
+        settings.setAutoReconnectEnabled(false);
+        settings.setLastSelectedServerId("srv_kh_1");
+        assertEquals(ThemeManager.AppTheme.BLUE, settings.getTheme());
+        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, settings.getUiStyle());
+        assertTrue(settings.isAutoConnectEnabled());
+        assertFalse(settings.isAutoReconnectEnabled());
+        assertEquals("srv_kh_1", settings.getLastSelectedServerId());
+        assertTrue(SettingsManager.isSensitiveKey("vpn_password"));
+        assertTrue(SettingsManager.isSensitiveKey("client_private_key"));
+        assertFalse(SettingsManager.isSensitiveKey("selected_theme"));
+
+        // 2. Diagnostic log sanitizer scrubs passwords, private keys, and PEM blocks
+        String rawLog = "AUTH error password=superSecret123\n"
+                + "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0\n-----END PRIVATE KEY-----\n"
+                + "token=abcDEF999";
+        String safeLog = OpenVpnManager.sanitizeDiagnosticLog(rawLog);
+        assertFalse(safeLog.contains("superSecret123"));
+        assertFalse(safeLog.contains("MIIEvQIBADANBgkqhkiG9w0"));
+        assertFalse(safeLog.contains("abcDEF999"));
+        assertTrue(safeLog.contains("[REDACTED_PRIVATE_KEY]"));
+
+        // 3. OvpnImportManager display path and invalid OVPN rejection
+        OvpnImportManager importMgr = OvpnImportManager.getInstance(context);
+        assertEquals("/storage/emulated/0/AngkorVpn/import/", OvpnImportManager.IMPORT_FOLDER_PATH);
+        FileManager.ValidationResult invalidResult = importMgr.validateOvpnContent("not a valid ovpn file");
+        assertFalse(invalidResult.status == ImportedOvpnProfile.ValidationStatus.VALID);
+
+        // 4. ServerRepository returns real cached/filtered list (never invents fake servers)
+        ServerRepository repo = ServerRepository.getInstance(context);
+        repo.clearCache();
+        assertTrue(repo.getValidServersSortedByLatency("").isEmpty());
+
+        // 5. NetworkMonitor and NotificationManager safe initialization
+        NetworkMonitor netMon = NetworkMonitor.getInstance(context);
+        assertNotNull(netMon.getCurrentTransport());
+        NotificationManager notifMgr = NotificationManager.getInstance(context);
+        notifMgr.ensureChannels();
+        notifMgr.cancelStatusNotification();
+
+        // 6. VpnConnectionService handles DISCONNECT safely without throwing
+        org.robolectric.android.controller.ServiceController<VpnConnectionService> svcCtrl =
+                org.robolectric.Robolectric.buildService(VpnConnectionService.class);
+        Intent disconnectIntent = new Intent(context, VpnConnectionService.class);
+        disconnectIntent.setAction(VpnConnectionService.ACTION_DISCONNECT);
+        svcCtrl.get().onStartCommand(disconnectIntent, 0, 1);
+        assertEquals(OpenVpnManager.VpnState.DISCONNECTED,
+                OpenVpnManager.getInstance(context).getCurrentState());
     }
 }

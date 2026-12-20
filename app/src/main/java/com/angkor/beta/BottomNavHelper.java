@@ -33,40 +33,52 @@ public final class BottomNavHelper {
             return;
         }
         ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(activity);
-        ThemeManager.applyToNavBar(navBar, theme);
+        StyleManager.UiStyle style = StyleManager.getCurrentStyle(activity);
+        ThemeManager.applyToNavBar(navBar, theme, style);
 
         bindTab(activity, R.id.nav_tab_home, R.id.nav_pill_home, R.id.nav_icon_home, R.id.nav_label_home,
-                activeTab == Tab.HOME, theme, true,
+                activeTab == Tab.HOME, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.HOME, MainActivity.class));
         bindTab(activity, R.id.nav_tab_servers, R.id.nav_pill_servers, R.id.nav_icon_servers, R.id.nav_label_servers,
-                activeTab == Tab.SERVERS, theme, true,
+                activeTab == Tab.SERVERS, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.SERVERS, ServerActivity.class));
         bindTab(activity, R.id.nav_tab_import, R.id.nav_pill_import, R.id.nav_icon_import, R.id.nav_label_import,
-                activeTab == Tab.IMPORT, theme, true,
+                activeTab == Tab.IMPORT, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.IMPORT, ImportActivity.class));
         bindTab(activity, R.id.nav_tab_settings, R.id.nav_pill_settings, R.id.nav_icon_settings, R.id.nav_label_settings,
-                activeTab == Tab.SETTINGS, theme, true,
+                activeTab == Tab.SETTINGS, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.SETTINGS, SettingsActivity.class));
         bindTab(activity, R.id.nav_tab_profile, R.id.nav_pill_profile, R.id.nav_icon_profile, R.id.nav_label_profile,
-                activeTab == Tab.PROFILE, theme, true,
+                activeTab == Tab.PROFILE, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.PROFILE, ProfileActivity.class));
     }
 
     public static void applyTheme(Activity activity, ThemeManager.AppTheme theme) {
+        applyTheme(activity, theme, StyleManager.getCurrentStyle(activity));
+    }
+
+    public static void applyTheme(Activity activity, ThemeManager.AppTheme theme, StyleManager.UiStyle style) {
         View navBar = activity.findViewById(R.id.bottom_nav_bar);
         if (navBar == null || theme == null) {
             return;
         }
-        ThemeManager.applyToNavBar(navBar, theme);
-        recolorTab(activity, R.id.nav_tab_home, R.id.nav_pill_home, R.id.nav_icon_home, R.id.nav_label_home, theme);
-        recolorTab(activity, R.id.nav_tab_servers, R.id.nav_pill_servers, R.id.nav_icon_servers, R.id.nav_label_servers, theme);
-        recolorTab(activity, R.id.nav_tab_import, R.id.nav_pill_import, R.id.nav_icon_import, R.id.nav_label_import, theme);
-        recolorTab(activity, R.id.nav_tab_settings, R.id.nav_pill_settings, R.id.nav_icon_settings, R.id.nav_label_settings, theme);
-        recolorTab(activity, R.id.nav_tab_profile, R.id.nav_pill_profile, R.id.nav_icon_profile, R.id.nav_label_profile, theme);
+        StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
+        ThemeManager.applyToNavBar(navBar, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_home, R.id.nav_pill_home, R.id.nav_icon_home, R.id.nav_label_home, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_servers, R.id.nav_pill_servers, R.id.nav_icon_servers, R.id.nav_label_servers, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_import, R.id.nav_pill_import, R.id.nav_icon_import, R.id.nav_label_import, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_settings, R.id.nav_pill_settings, R.id.nav_icon_settings, R.id.nav_label_settings, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_profile, R.id.nav_pill_profile, R.id.nav_icon_profile, R.id.nav_label_profile, theme, safeStyle);
     }
 
     private static void recolorTab(
-            Activity activity, int containerId, int pillId, int iconId, int labelId, ThemeManager.AppTheme theme) {
+            Activity activity,
+            int containerId,
+            int pillId,
+            int iconId,
+            int labelId,
+            ThemeManager.AppTheme theme,
+            StyleManager.UiStyle style) {
         View container = activity.findViewById(containerId);
         if (container == null) {
             return;
@@ -77,16 +89,18 @@ public final class BottomNavHelper {
         TextView label = activity.findViewById(labelId);
         if (pill != null) {
             if (isActive) {
-                ThemeManager.applyToNavActivePill(pill, theme);
+                ThemeManager.applyToNavActivePill(pill, theme, style);
             } else {
                 pill.setBackground(null);
             }
         }
         if (icon != null) {
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(isActive ? theme.accent : theme.textMuted));
+            int activeIconColor = style.usesGlassEffects ? theme.accent : theme.textPrimary;
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(isActive ? activeIconColor : theme.textMuted));
         }
         if (label != null) {
-            label.setTextColor(isActive ? theme.accentBright : theme.textMuted);
+            int activeLabelColor = style.usesGlassEffects ? theme.accentBright : theme.textPrimary;
+            label.setTextColor(isActive ? activeLabelColor : theme.textMuted);
         }
     }
 
@@ -98,6 +112,7 @@ public final class BottomNavHelper {
             int labelId,
             boolean isActive,
             ThemeManager.AppTheme theme,
+            StyleManager.UiStyle style,
             boolean animate,
             Runnable onClick) {
         View container = activity.findViewById(containerId);
@@ -107,18 +122,30 @@ public final class BottomNavHelper {
 
         if (pill != null) {
             if (isActive) {
-                ThemeManager.applyToNavActivePill(pill, theme);
+                ThemeManager.applyToNavActivePill(pill, theme, style);
                 if (animate) {
-                    pill.setScaleX(0.84f);
-                    pill.setScaleY(0.84f);
-                    pill.setAlpha(0.65f);
-                    pill.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .alpha(1f)
-                            .setInterpolator(new OvershootInterpolator(1.6f))
-                            .setDuration(240)
-                            .start();
+                    if (style.usesGlassEffects) {
+                        pill.setScaleX(0.84f);
+                        pill.setScaleY(0.84f);
+                        pill.setAlpha(0.65f);
+                        pill.animate()
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .alpha(1f)
+                                .setInterpolator(new OvershootInterpolator(1.6f))
+                                .setDuration(240)
+                                .start();
+                    } else {
+                        pill.setScaleX(0.76f);
+                        pill.setScaleY(1f);
+                        pill.setAlpha(0.7f);
+                        pill.animate()
+                                .scaleX(1f)
+                                .alpha(1f)
+                                .setInterpolator(new androidx.interpolator.view.animation.FastOutSlowInInterpolator())
+                                .setDuration(180)
+                                .start();
+                    }
                 }
             } else {
                 pill.setBackground(null);
@@ -128,31 +155,37 @@ public final class BottomNavHelper {
             }
         }
         if (icon != null) {
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(isActive ? theme.accent : theme.textMuted));
+            int activeIconColor = style.usesGlassEffects ? theme.accent : theme.textPrimary;
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(isActive ? activeIconColor : theme.textMuted));
             icon.animate()
-                    .scaleX(isActive ? 1.08f : 1.0f)
-                    .scaleY(isActive ? 1.08f : 1.0f)
-                    .setDuration(180)
+                    .scaleX(isActive && style.usesGlassEffects ? 1.08f : 1.0f)
+                    .scaleY(isActive && style.usesGlassEffects ? 1.08f : 1.0f)
+                    .setDuration(160)
                     .start();
         }
         if (label != null) {
-            label.setTextColor(isActive ? theme.accentBright : theme.textMuted);
+            int activeLabelColor = style.usesGlassEffects ? theme.accentBright : theme.textPrimary;
+            label.setTextColor(isActive ? activeLabelColor : theme.textMuted);
             label.setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
         if (container != null) {
             container.setSelected(isActive);
             container.setOnClickListener(v -> {
                 if (!isActive) {
-                    v.animate()
-                            .scaleX(0.92f)
-                            .scaleY(0.92f)
-                            .setDuration(75)
-                            .withEndAction(() -> {
-                                v.setScaleX(1f);
-                                v.setScaleY(1f);
-                                onClick.run();
-                            })
-                            .start();
+                    if (style.usesGlassEffects) {
+                        v.animate()
+                                .scaleX(0.92f)
+                                .scaleY(0.92f)
+                                .setDuration(75)
+                                .withEndAction(() -> {
+                                    v.setScaleX(1f);
+                                    v.setScaleY(1f);
+                                    onClick.run();
+                                })
+                                .start();
+                    } else {
+                        onClick.run();
+                    }
                 }
             });
         }

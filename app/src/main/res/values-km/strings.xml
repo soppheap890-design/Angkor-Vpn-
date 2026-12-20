@@ -209,6 +209,32 @@
     <string name="theme_green_name">Green Emerald</string>
     <string name="theme_green_desc">ផ្ទៃខ្មៅ • ពន្លឺត្បូងមរកតប្រណិត</string>
 
+    <!-- Dual UI Style System -->
+    <string name="setting_ui_style">ទម្រង់ចំណុចប្រទាក់</string>
+    <string name="title_ui_style">ទម្រង់ចំណុចប្រទាក់</string>
+    <string name="subtitle_ui_style">ប្តូរទម្រង់រចនាជាមួយគ្រប់រចនាប័ទ្មទាំង ៦ ដោយមិនផ្តាច់ VPN</string>
+    <string name="style_ios_name">iOS Style – Liquid Glass</string>
+    <string name="style_ios_desc">ផ្ទាំងកញ្ចក់ថ្លាព្រិលស្រាល របារខាងក្រោមអណ្តែត គែមភ្លឺស្រទន់ និងចលនារលូនបែបស្ព្រីង។</string>
+    <string name="style_ios_tag">LIQUID GLASS</string>
+    <string name="style_android_name">Android Style – Material Design</string>
+    <string name="style_android_desc">ផ្ទៃ Material 3 ស្អាតទំនើប កាតជ្រុងមូល 16dp របារខាងក្រោមពេញទទឹង និងសន្សំសំចៃ GPU។</string>
+    <string name="style_android_tag">MATERIAL 3</string>
+    <string name="style_badge_active">កំពុងប្រើ</string>
+    <string name="style_badge_preview">មើលជាមុន</string>
+    <string name="style_sample_title">មើលគំរូប៊ូតុងផ្ទាល់</string>
+    <string name="style_sample_switch">កុងតាក់រចនាតាមទម្រង់</string>
+    <string name="style_sample_btn">ប៊ូតុងចម្បង</string>
+    <string name="style_sample_outline">បន្ទាប់បន្សំ</string>
+    <string name="style_open_themes">ពណ៌រចនាប័ទ្ម</string>
+    <string name="style_vpn_safe_note">ទម្រង់ចំណុចប្រទាក់ផ្លាស់ប្តូរភ្លាមៗលើគ្រប់ទំព័រដោយមិនផ្តាច់ការតភ្ជាប់ VPN ឡើយ។</string>
+    <string name="btn_restore_style">ស្តារទម្រង់មុន</string>
+    <string name="btn_apply_style">ប្រើទម្រង់នេះ</string>
+    <string name="btn_style_applied">បានប្រើរួច</string>
+    <string name="msg_style_applied">បានប្រើ %s</string>
+    <string name="cd_style_selected">បានជ្រើសទម្រង់ចំណុចប្រទាក់</string>
+    <string name="cd_style_preview_ios">រូបគំរូទម្រង់ iOS Style Liquid Glass</string>
+    <string name="cd_style_preview_android">រូបគំរូទម្រង់ Android Style Material Design</string>
+
     <string name="section_legal">ព័ត៌មាន និងជំនួយ</string>
     <string name="setting_telegram">ជំនួយផ្លូវការតាម Telegram</string>
     <string name="setting_telegram_desc">ជំនួយសហគមន៍ បច្ចុប្បន្នភាព និងដោះស្រាយបញ្ហា</string>
@@ -248,6 +274,11 @@
     <string name="err_vpn_permission_denied">ការអនុញ្ញាត VPN ត្រូវបានបដិសេធ។</string>
     <string name="err_connection_timeout">ម៉ាស៊ីនមេអស់ពេលកំណត់។ ម៉ាស៊ីនមេមិនឆ្លើយតបទេ។</string>
     <string name="err_service_init_failed">ការចាប់ផ្តើម OpenVPN បរាជ័យ។</string>
+    <string name="err_network_changed">បណ្តាញបានផ្លាស់ប្តូរ។ កំពុងភ្ជាប់ VPN ឡើងវិញ…</string>
+    <string name="err_engine_unavailable">ម៉ាស៊ីន VPN មិនអាចដំណើរការបានលើឧបករណ៍នេះទេ។</string>
+    <string name="label_metric_unavailable">--</string>
+    <string name="notif_channel_vpn_name">ស្ថានភាពការតភ្ជាប់ VPN</string>
+    <string name="notif_channel_vpn_desc">បង្ហាញស្ថានភាព VPN ផ្ទាល់ និងប៊ូតុងផ្តាច់ការតភ្ជាប់។</string>
     <string name="err_vpngate_http">កំហុស HTTP ពី VPN Gate (%d)</string>
     <string name="err_vpngate_empty">VPN Gate បានបញ្ជូនទិន្នន័យទទេ</string>
     <string name="err_vpngate_malformed_csv">ទិន្នន័យ CSV ពី VPN Gate មិនត្រឹមត្រូវទេ</string>

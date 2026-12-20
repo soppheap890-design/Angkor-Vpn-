@@ -209,6 +209,32 @@
     <string name="theme_green_name">Green Emerald</string>
     <string name="theme_green_desc">Đen obsidian • Ngọc lục bảo sang trọng</string>
 
+    <!-- Dual UI Style System -->
+    <string name="setting_ui_style">Kiểu giao diện</string>
+    <string name="title_ui_style">Kiểu giao diện</string>
+    <string name="subtitle_ui_style">Chuyển đổi bố cục trên cả 6 chủ đề mà không ngắt VPN</string>
+    <string name="style_ios_name">iOS Style – Liquid Glass</string>
+    <string name="style_ios_desc">Thẻ kính mờ trong suốt, làm mờ nền nhẹ, thanh điều hướng nổi, viền phát sáng và chuyển động đàn hồi.</string>
+    <string name="style_ios_tag">LIQUID GLASS</string>
+    <string name="style_android_name">Android Style – Material Design</string>
+    <string name="style_android_desc">Bề mặt Material 3 sắc nét, thẻ bo góc 16dp, thanh điều hướng liền cạnh và tối ưu mượt mà.</string>
+    <string name="style_android_tag">MATERIAL 3</string>
+    <string name="style_badge_active">ĐANG DÙNG</string>
+    <string name="style_badge_preview">XEM TRƯỚC</string>
+    <string name="style_sample_title">Xem trước điều khiển</string>
+    <string name="style_sample_switch">Công tắc theo kiểu giao diện</string>
+    <string name="style_sample_btn">Nút chính</string>
+    <string name="style_sample_outline">Nút phụ</string>
+    <string name="style_open_themes">Chủ đề màu sắc</string>
+    <string name="style_vpn_safe_note">Kiểu giao diện cập nhật tức thì trên mọi màn hình mà không làm gián đoạn kết nối VPN.</string>
+    <string name="btn_restore_style">Khôi phục trước đó</string>
+    <string name="btn_apply_style">Áp dụng kiểu</string>
+    <string name="btn_style_applied">Đã áp dụng</string>
+    <string name="msg_style_applied">Đã áp dụng %s</string>
+    <string name="cd_style_selected">Đã chọn kiểu giao diện</string>
+    <string name="cd_style_preview_ios">Xem trước giao diện iOS Style Liquid Glass</string>
+    <string name="cd_style_preview_android">Xem trước giao diện Android Style Material Design</string>
+
     <string name="section_legal">THÔNG TIN &amp; HỖ TRỢ</string>
     <string name="setting_telegram">Hỗ trợ Telegram chính thức</string>
     <string name="setting_telegram_desc">Hỗ trợ cộng đồng, cập nhật &amp; xử lý sự cố</string>
@@ -248,6 +274,11 @@
     <string name="err_vpn_permission_denied">Quyền VPN bị từ chối. Hãy cấp quyền VPN Android để kết nối.</string>
     <string name="err_connection_timeout">Hết thời gian chờ máy chủ. Máy chủ VPN không phản hồi kịp lúc.</string>
     <string name="err_service_init_failed">Khởi tạo OpenVPN thất bại. Vui lòng thử lại.</string>
+    <string name="err_network_changed">Mạng đã thay đổi. Đang kết nối lại VPN…</string>
+    <string name="err_engine_unavailable">Công cụ VPN không khả dụng trên thiết bị này.</string>
+    <string name="label_metric_unavailable">--</string>
+    <string name="notif_channel_vpn_name">Trạng thái kết nối VPN</string>
+    <string name="notif_channel_vpn_desc">Hiển thị trạng thái đường hầm VPN và nút ngắt kết nối.</string>
     <string name="err_vpngate_http">Lỗi HTTP từ VPN Gate (%d)</string>
     <string name="err_vpngate_empty">VPN Gate trả về dữ liệu trống</string>
     <string name="err_vpngate_malformed_csv">Dữ liệu CSV từ VPN Gate không hợp lệ</string>

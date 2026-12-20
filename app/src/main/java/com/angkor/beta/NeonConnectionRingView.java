@@ -42,6 +42,7 @@ public class NeonConnectionRingView extends View {
     private long lastFrameNanos = 0L;
     private boolean attached = false;
     private boolean animating = false;
+    private boolean materialStyle = false;
 
     private SweepGradient connectingGradient;
     private SweepGradient connectedGradient;
@@ -109,6 +110,22 @@ public class NeonConnectionRingView extends View {
     public void setVpnState(OpenVpnManager.VpnState state) {
         this.vpnState = state != null ? state : OpenVpnManager.VpnState.DISCONNECTED;
         invalidate();
+    }
+
+    /**
+     * Enables clean Material 3 circular progress indicator styling (no outer neon halos,
+     * spark pearl, or gold compass diamonds).
+     */
+    public void setMaterialStyle(boolean materialStyle) {
+        if (this.materialStyle == materialStyle) {
+            return;
+        }
+        this.materialStyle = materialStyle;
+        invalidate();
+    }
+
+    public boolean isMaterialStyle() {
+        return materialStyle;
     }
 
     private void rebuildGradients(int w, int h) {
@@ -212,6 +229,42 @@ public class NeonConnectionRingView extends View {
         arcBounds.set(cx - radius, cy - radius, cx + radius, cy + radius);
         float innerRadius = radius - 10f * density;
         innerArcBounds.set(cx - innerRadius, cy - innerRadius, cx + innerRadius, cy + innerRadius);
+
+        if (materialStyle) {
+            trackPaint.setStrokeWidth(4.5f * density);
+            trackPaint.setColor(errorState
+                    ? ThemeManager.adjustAlpha(currentTheme.errorColor, 0.24f)
+                    : ThemeManager.adjustAlpha(currentTheme.textMuted, 0.22f));
+            canvas.drawCircle(cx, cy, radius, trackPaint);
+
+            arcPaint.setShader(null);
+            arcPaint.setStrokeWidth(5.5f * density);
+            if (connected) {
+                arcPaint.setColor(currentTheme.connectedColor);
+                canvas.drawArc(arcBounds, 0f, 360f, false, arcPaint);
+            } else if (activeSpinner) {
+                arcPaint.setColor(currentTheme.accent);
+                canvas.save();
+                canvas.rotate(angle, cx, cy);
+                canvas.drawArc(arcBounds, 0f, 110f, false, arcPaint);
+                canvas.restore();
+            } else if (errorState) {
+                arcPaint.setColor(currentTheme.errorColor);
+                canvas.drawArc(arcBounds, -90f, 200f, false, arcPaint);
+            } else {
+                arcPaint.setColor(ThemeManager.adjustAlpha(currentTheme.accent, 0.65f));
+                canvas.drawArc(arcBounds, -90f, 90f, false, arcPaint);
+            }
+
+            if (animating) {
+                postInvalidateOnAnimation();
+            }
+            return;
+        }
+
+        // Restore Liquid Glass stroke widths in case switching back from Material Design
+        trackPaint.setStrokeWidth(2.2f * density);
+        arcPaint.setStrokeWidth(4.8f * density);
 
         int glowColor;
         int haloAlpha;

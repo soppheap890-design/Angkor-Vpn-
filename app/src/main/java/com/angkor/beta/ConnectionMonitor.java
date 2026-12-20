@@ -192,6 +192,18 @@ public final class ConnectionMonitor {
         return Math.max(0L, (System.currentTimeMillis() - sessionStartMs) / 1000L);
     }
 
+    public boolean isSessionActive() {
+        return sessionActive;
+    }
+
+    public long getTotalRxBytes() {
+        return sessionTotalRx;
+    }
+
+    public long getTotalTxBytes() {
+        return sessionTotalTx;
+    }
+
     private void notifyTelemetry() {
         final long elapsed = getElapsedSeconds();
         final long rxRate = currentRxRate;

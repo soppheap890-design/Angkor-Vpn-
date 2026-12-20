@@ -38,6 +38,7 @@ public class SettingsActivity extends AppCompatActivity {
     private MaterialSwitch switchAutoReconnect;
     private MaterialSwitch switchLaunchConnect;
     private MaterialSwitch switchNotifications;
+    private TextView tvCurrentStyle;
     private TextView tvCurrentTheme;
     private View viewThemeSwatch;
     private TextView tvCurrentLanguage;
@@ -90,6 +91,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeManager.applyToActivityIfChanged(this);
+        refreshStyleSummary();
         refreshThemeSummary();
         refreshFolderPermissionState();
     }
@@ -107,6 +109,7 @@ public class SettingsActivity extends AppCompatActivity {
         switchAutoReconnect = findViewById(R.id.switch_setting_auto_reconnect);
         switchLaunchConnect = findViewById(R.id.switch_setting_launch_connect);
         switchNotifications = findViewById(R.id.switch_setting_notifications);
+        tvCurrentStyle = findViewById(R.id.tv_current_style);
         tvCurrentTheme = findViewById(R.id.tv_current_theme);
         viewThemeSwatch = findViewById(R.id.view_theme_swatch);
         tvCurrentLanguage = findViewById(R.id.tv_current_language);
@@ -121,8 +124,18 @@ public class SettingsActivity extends AppCompatActivity {
 
         String currentLang = LanguageManager.getSelectedLanguage(this);
         tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(currentLang));
+        refreshStyleSummary();
         refreshThemeSummary();
         refreshFolderPermissionState();
+    }
+
+    private void refreshStyleSummary() {
+        StyleManager.UiStyle style = StyleManager.getCurrentStyle(this);
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
+        if (tvCurrentStyle != null) {
+            tvCurrentStyle.setText(style.titleRes);
+            tvCurrentStyle.setTextColor(theme.accent);
+        }
     }
 
     private void refreshThemeSummary() {
@@ -189,6 +202,9 @@ public class SettingsActivity extends AppCompatActivity {
             }
             prefsManager.setNotificationsEnabled(isChecked);
         });
+
+        findViewById(R.id.row_ui_style).setOnClickListener(v ->
+                startActivity(new Intent(this, StyleActivity.class)));
 
         findViewById(R.id.row_app_theme).setOnClickListener(v ->
                 startActivity(new Intent(this, ThemeActivity.class)));
