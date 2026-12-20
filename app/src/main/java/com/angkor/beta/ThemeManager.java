@@ -812,7 +812,7 @@ public final class ThemeManager {
             return;
         }
         if (id == R.id.nav_icon_home || id == R.id.nav_icon_servers || id == R.id.nav_icon_import
-                || id == R.id.nav_icon_settings || id == R.id.nav_icon_profile) {
+                || id == R.id.nav_icon_process || id == R.id.nav_icon_settings || id == R.id.nav_icon_profile) {
             // Handled explicitly by BottomNavHelper.applyTheme
             return;
         }

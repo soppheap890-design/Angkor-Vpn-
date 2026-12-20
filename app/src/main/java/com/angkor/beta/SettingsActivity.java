@@ -306,10 +306,6 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void openTelegramSupport() {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.telegram_url)));
-            startActivity(intent);
-        } catch (Exception ignored) {
-        }
+        TelegramDialogHelper.show(this);
     }
 }

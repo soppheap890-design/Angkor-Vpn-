@@ -54,6 +54,12 @@
             android:theme="@style/Theme.AngkorVPN" />
 
         <activity
+            android:name=".ProcessActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.AngkorVPN" />
+
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"

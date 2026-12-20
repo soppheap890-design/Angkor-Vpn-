@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/angkor_vpn_icon"
+        android:drawable="@drawable/angkor_vpn_logo_new_1797784342197"
         android:gravity="center" />
 </layer-list>

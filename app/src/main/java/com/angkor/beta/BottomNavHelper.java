@@ -11,8 +11,8 @@ import android.widget.TextView;
 import androidx.core.widget.ImageViewCompat;
 
 /**
- * Coordinates the floating glass 5-tab bottom navigation bar (Home, Servers, Import,
- * Settings, Profile) with dynamic ThemeManager colors and smooth selection animation.
+ * Coordinates the floating glass 6-tab bottom navigation bar (Home, Servers, Import,
+ * Process, Settings, Profile) with dynamic ThemeManager colors and smooth selection animation.
  */
 public final class BottomNavHelper {
 
@@ -20,6 +20,7 @@ public final class BottomNavHelper {
         HOME,
         SERVERS,
         IMPORT,
+        PROCESS,
         SETTINGS,
         PROFILE
     }
@@ -45,6 +46,9 @@ public final class BottomNavHelper {
         bindTab(activity, R.id.nav_tab_import, R.id.nav_pill_import, R.id.nav_icon_import, R.id.nav_label_import,
                 activeTab == Tab.IMPORT, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.IMPORT, ImportActivity.class));
+        bindTab(activity, R.id.nav_tab_process, R.id.nav_pill_process, R.id.nav_icon_process, R.id.nav_label_process,
+                activeTab == Tab.PROCESS, theme, style, true,
+                () -> navigateTo(activity, activeTab, Tab.PROCESS, ProcessActivity.class));
         bindTab(activity, R.id.nav_tab_settings, R.id.nav_pill_settings, R.id.nav_icon_settings, R.id.nav_label_settings,
                 activeTab == Tab.SETTINGS, theme, style, true,
                 () -> navigateTo(activity, activeTab, Tab.SETTINGS, SettingsActivity.class));
@@ -67,6 +71,7 @@ public final class BottomNavHelper {
         recolorTab(activity, R.id.nav_tab_home, R.id.nav_pill_home, R.id.nav_icon_home, R.id.nav_label_home, theme, safeStyle);
         recolorTab(activity, R.id.nav_tab_servers, R.id.nav_pill_servers, R.id.nav_icon_servers, R.id.nav_label_servers, theme, safeStyle);
         recolorTab(activity, R.id.nav_tab_import, R.id.nav_pill_import, R.id.nav_icon_import, R.id.nav_label_import, theme, safeStyle);
+        recolorTab(activity, R.id.nav_tab_process, R.id.nav_pill_process, R.id.nav_icon_process, R.id.nav_label_process, theme, safeStyle);
         recolorTab(activity, R.id.nav_tab_settings, R.id.nav_pill_settings, R.id.nav_icon_settings, R.id.nav_label_settings, theme, safeStyle);
         recolorTab(activity, R.id.nav_tab_profile, R.id.nav_pill_profile, R.id.nav_icon_profile, R.id.nav_label_profile, theme, safeStyle);
     }

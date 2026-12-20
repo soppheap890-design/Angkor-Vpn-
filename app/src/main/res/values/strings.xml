@@ -287,7 +287,41 @@
     <string name="err_vpngate_network">Network error while contacting VPN Gate</string>
     <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nLuxury one-tap OpenVPN client powered by Android VpnService, OpenVPN native core, custom .ovpn import, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
     <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and imported .ovpn configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
-    <string name="telegram_url">https://t.me/angkorvpn_support</string>
+    <string name="telegram_url">https://t.me/pheapmod2026</string>
+
+    <!-- Join Telegram Dialog -->
+    <string name="telegram_dialog_title">Join Our Telegram</string>
+    <string name="telegram_dialog_message">Get the latest Angkor VPN updates, fresh config tips, and fast community support on our official Telegram channel.</string>
+    <string name="telegram_dialog_channel">t.me/pheapmod2026</string>
+    <string name="telegram_dialog_join">Join Telegram</string>
+    <string name="telegram_dialog_later">Later</string>
+    <string name="telegram_dialog_dont_show">Don\'t show again</string>
+
+    <!-- Process Tab -->
+    <string name="nav_process">Process</string>
+    <string name="nav_process_short">Process</string>
+    <string name="title_process">VPN Process</string>
+    <string name="subtitle_process">Live connection stages, telemetry &amp; logs</string>
+    <string name="process_stepper_title">Connection Pipeline</string>
+    <string name="process_metrics_title">Tunnel Telemetry</string>
+    <string name="process_logs_title">Diagnostic Logs</string>
+    <string name="process_logs_empty">Waiting for OpenVPN engine logs…</string>
+    <string name="process_label_rx">Received</string>
+    <string name="process_label_tx">Sent</string>
+    <string name="process_label_network">Network</string>
+    <string name="process_network_wifi">Wi-Fi</string>
+    <string name="process_network_cellular">Cellular</string>
+    <string name="process_network_other">Connected</string>
+    <string name="process_network_offline">Offline</string>
+    <string name="process_btn_reconnect">Reconnect</string>
+    <string name="process_btn_copy">Copy logs</string>
+    <string name="process_btn_clear">Clear logs</string>
+    <string name="process_logs_copied">Logs copied to clipboard</string>
+    <string name="process_logs_cleared">Logs cleared</string>
+    <string name="process_step_done">Done</string>
+    <string name="process_step_active">Active</string>
+    <string name="process_step_waiting">Waiting</string>
+    <string name="process_step_error">Error</string>
 
     <!-- Content Descriptions -->
     <string name="cd_angkor_logo">Angkor VPN logo</string>

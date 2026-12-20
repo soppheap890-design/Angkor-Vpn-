@@ -96,6 +96,9 @@ public class MainActivity extends AppCompatActivity implements
         BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
         ThemeManager.applyToActivity(this);
         setupListeners();
+        if (savedInstanceState == null && mainContentContainer != null) {
+            mainContentContainer.post(() -> TelegramDialogHelper.maybeShowOnLaunch(this));
+        }
     }
 
     @Override
@@ -361,11 +364,7 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void openTelegramSupport() {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.telegram_url)));
-            startActivity(intent);
-        } catch (Exception ignored) {
-        }
+        TelegramDialogHelper.show(this);
     }
 
     @Override

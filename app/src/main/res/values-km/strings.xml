@@ -288,6 +288,40 @@
     <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ប្រណិតដោយប្រើ Android VpnService ការនាំចូល .ovpn និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
     <string name="privacy_text">គោលការណ៍ឯកជនភាព Angkor VPN\n\n• ការអ៊ិនគ្រីប៖ ចរាចរណ៍ OpenVPN ត្រូវបានអ៊ិនគ្រីបរវាងឧបករណ៍ និងម៉ាស៊ីនមេ។\n• ម៉ាស៊ីនមេសាធារណៈ៖ ម៉ាស៊ីនមេឥតគិតថ្លៃពី VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន) ត្រូវបានដំណើរការដោយអ្នកស្ម័គ្រចិត្ត ដែលអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។\n• ការផ្ទុកក្នុងឧបករណ៍៖ ការកំណត់ និងឯកសារ .ovpn ត្រូវបានរក្សាទុកជាឯកជនលើឧបករណ៍របស់អ្នក។</string>
 
+    <!-- Join Telegram Dialog -->
+    <string name="telegram_dialog_title">ចូលរួម Telegram របស់យើង</string>
+    <string name="telegram_dialog_message">ទទួលបានព័ត៌មានថ្មីៗអំពី Angkor VPN គន្លឹះកំណត់រចនាសម្ព័ន្ធ និងជំនួយពីសហគមន៍តាមឆានែល Telegram ផ្លូវការរបស់យើង។</string>
+    <string name="telegram_dialog_channel">t.me/pheapmod2026</string>
+    <string name="telegram_dialog_join">ចូលរួម Telegram</string>
+    <string name="telegram_dialog_later">ពេលក្រោយ</string>
+    <string name="telegram_dialog_dont_show">កុំបង្ហាញម្តងទៀត</string>
+
+    <!-- Process Tab -->
+    <string name="nav_process">ដំណើរការ</string>
+    <string name="nav_process_short">ដំណើរការ</string>
+    <string name="title_process">ដំណើរការ VPN</string>
+    <string name="subtitle_process">ដំណាក់កាលតភ្ជាប់ ទិន្នន័យ និងកំណត់ហេតុផ្ទាល់</string>
+    <string name="process_stepper_title">ដំណាក់កាលតភ្ជាប់</string>
+    <string name="process_metrics_title">ទិន្នន័យបំពង់ VPN</string>
+    <string name="process_logs_title">កំណត់ហេតុវិភាគ</string>
+    <string name="process_logs_empty">កំពុងរង់ចាំកំណត់ហេតុពី OpenVPN…</string>
+    <string name="process_label_rx">ទទួលបាន</string>
+    <string name="process_label_tx">បានផ្ញើ</string>
+    <string name="process_label_network">បណ្តាញ</string>
+    <string name="process_network_wifi">Wi-Fi</string>
+    <string name="process_network_cellular">ទិន្នន័យចល័ត</string>
+    <string name="process_network_other">បានភ្ជាប់</string>
+    <string name="process_network_offline">គ្មានអ៊ីនធឺណិត</string>
+    <string name="process_btn_reconnect">ភ្ជាប់ឡើងវិញ</string>
+    <string name="process_btn_copy">ចម្លងកំណត់ហេតុ</string>
+    <string name="process_btn_clear">សម្អាតកំណត់ហេតុ</string>
+    <string name="process_logs_copied">បានចម្លងកំណត់ហេតុហើយ</string>
+    <string name="process_logs_cleared">បានសម្អាតកំណត់ហេតុហើយ</string>
+    <string name="process_step_done">រួចរាល់</string>
+    <string name="process_step_active">កំពុងដំណើរការ</string>
+    <string name="process_step_waiting">រង់ចាំ</string>
+    <string name="process_step_error">កំហុស</string>
+
     <!-- Content Descriptions -->
     <string name="cd_angkor_logo">ឡូហ្គោ Angkor VPN</string>
     <string name="cd_connect_button">ភ្ជាប់ ឬផ្តាច់ VPN</string>

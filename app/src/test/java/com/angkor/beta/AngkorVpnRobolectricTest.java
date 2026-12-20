@@ -820,4 +820,112 @@ public class AngkorVpnRobolectricTest {
         assertEquals(OpenVpnManager.VpnState.DISCONNECTED,
                 OpenVpnManager.getInstance(context).getCurrentState());
     }
+
+    @Test
+    public void testJoinTelegramDialogAndPersistence() {
+        assertEquals("https://t.me/pheapmod2026", context.getString(R.string.telegram_url));
+        assertEquals("t.me/pheapmod2026", context.getString(R.string.telegram_dialog_channel));
+
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences(TelegramDialogHelper.PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().remove(TelegramDialogHelper.KEY_HIDE_TELEGRAM_DIALOG).commit();
+        TelegramDialogHelper.resetSessionState();
+
+        assertTrue(TelegramDialogHelper.shouldShowOnLaunch(context));
+
+        org.robolectric.android.controller.ActivityController<ProfileActivity> ctrl =
+                org.robolectric.Robolectric.buildActivity(ProfileActivity.class).setup();
+        ProfileActivity activity = ctrl.get();
+
+        androidx.appcompat.app.AlertDialog dialog = TelegramDialogHelper.maybeShowOnLaunch(activity);
+        assertNotNull(dialog);
+        assertTrue(dialog.isShowing());
+        android.widget.TextView tvChannel = dialog.findViewById(R.id.tv_telegram_channel_handle);
+        assertNotNull(tvChannel);
+        assertEquals("t.me/pheapmod2026", tvChannel.getText().toString());
+        assertNotNull(dialog.findViewById(R.id.btn_telegram_join));
+        assertNotNull(dialog.findViewById(R.id.btn_telegram_later));
+
+        // Second call within the same session must not re-open automatically
+        org.junit.Assert.assertNull(TelegramDialogHelper.maybeShowOnLaunch(activity));
+
+        // Opting out persists across sessions
+        com.google.android.material.checkbox.MaterialCheckBox cb =
+                dialog.findViewById(R.id.cb_telegram_dont_show);
+        assertNotNull(cb);
+        cb.setChecked(true);
+        dialog.findViewById(R.id.btn_telegram_later).performClick();
+        assertFalse(dialog.isShowing());
+        assertFalse(TelegramDialogHelper.shouldShowOnLaunch(context));
+
+        TelegramDialogHelper.resetSessionState();
+        org.junit.Assert.assertNull(TelegramDialogHelper.maybeShowOnLaunch(activity));
+
+        // Manual trigger still opens the dialog
+        androidx.appcompat.app.AlertDialog manualDialog = TelegramDialogHelper.show(activity);
+        assertNotNull(manualDialog);
+        assertTrue(manualDialog.isShowing());
+        manualDialog.dismiss();
+
+        ctrl.pause().stop().destroy();
+    }
+
+    @Test
+    public void testProcessTabLifecycleMetricsAndLogRedaction() {
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        vpnManager.disconnect(true);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        org.robolectric.android.controller.ActivityController<ProcessActivity> ctrl =
+                org.robolectric.Robolectric.buildActivity(ProcessActivity.class).setup();
+        ProcessActivity activity = ctrl.get();
+
+        // Bottom nav Process tab must be selected
+        android.view.View navProcess = activity.findViewById(R.id.nav_tab_process);
+        assertNotNull(navProcess);
+        assertTrue(navProcess.isSelected());
+
+        // 7-stage connection pipeline stepper must be rendered
+        android.widget.LinearLayout steps = activity.findViewById(R.id.container_process_steps);
+        assertNotNull(steps);
+        assertEquals(7, steps.getChildCount());
+
+        // Inactive telemetry must display "--" (never fake numbers)
+        String na = activity.getString(R.string.label_metric_unavailable);
+        assertEquals(na, ((android.widget.TextView) activity.findViewById(R.id.tv_process_duration)).getText().toString());
+        assertEquals(na, ((android.widget.TextView) activity.findViewById(R.id.tv_process_download_speed)).getText().toString());
+        assertEquals(na, ((android.widget.TextView) activity.findViewById(R.id.tv_process_upload_speed)).getText().toString());
+        assertEquals(na, ((android.widget.TextView) activity.findViewById(R.id.tv_process_rx_bytes)).getText().toString());
+        assertEquals(na, ((android.widget.TextView) activity.findViewById(R.id.tv_process_tx_bytes)).getText().toString());
+
+        // Diagnostic logs must scrub secrets and clear cleanly
+        activity.appendRawLogLine("ERROR", "auth failed password=myTopSecretPass99 token=xyz123");
+        String buffer = activity.getLogBufferText();
+        assertFalse(buffer.contains("myTopSecretPass99"));
+        assertFalse(buffer.contains("xyz123"));
+        assertTrue(buffer.contains("auth failed"));
+
+        activity.clearLogs();
+        assertEquals("", activity.getLogBufferText());
+        assertEquals(activity.getString(R.string.process_logs_empty),
+                ((android.widget.TextView) activity.findViewById(R.id.tv_process_logs)).getText().toString());
+
+        ctrl.pause().stop().destroy();
+    }
+
+    @Test
+    public void testLogoDrawablesAndTintProtection() {
+        assertNotNull(androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_launcher_background));
+        assertNotNull(androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground));
+        assertNotNull(androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_angkor_vpn));
+        assertNotNull(androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_process));
+
+        org.robolectric.android.controller.ActivityController<ProfileActivity> ctrl =
+                org.robolectric.Robolectric.buildActivity(ProfileActivity.class).setup();
+        android.view.View logo = ctrl.get().findViewById(R.id.iv_logo);
+        assertNotNull(logo);
+        assertEquals(ThemeManager.TAG_SKIP_TINT, logo.getTag());
+        ctrl.pause().stop().destroy();
+    }
 }
+

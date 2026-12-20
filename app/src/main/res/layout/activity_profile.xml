@@ -93,10 +93,12 @@
                         android:padding="22dp">
 
                         <ImageView
+                            android:id="@+id/iv_logo"
                             android:layout_width="76dp"
                             android:layout_height="76dp"
                             android:contentDescription="@string/cd_angkor_logo"
-                            android:src="@drawable/ic_angkor_vpn" />
+                            android:src="@drawable/ic_angkor_vpn"
+                            android:tag="theme_skip_tint" />
 
                         <TextView
                             android:layout_width="wrap_content"

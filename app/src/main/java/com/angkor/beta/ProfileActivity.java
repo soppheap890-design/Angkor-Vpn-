@@ -81,13 +81,7 @@ public class ProfileActivity extends AppCompatActivity implements ConnectionMoni
     private void setupListeners() {
         findViewById(R.id.btn_back_profile).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btn_profile_telegram).setOnClickListener(v -> {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.telegram_url)));
-                startActivity(intent);
-            } catch (Exception ignored) {
-            }
-        });
+        findViewById(R.id.btn_profile_telegram).setOnClickListener(v -> TelegramDialogHelper.show(this));
     }
 
     @Override

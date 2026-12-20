@@ -288,6 +288,40 @@
     <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nỨng dụng OpenVPN cao cấp một chạm sử dụng Android VpnService, nhập tệp .ovpn và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
     <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và tệp .ovpn được lưu riêng tư trên thiết bị của bạn.</string>
 
+    <!-- Join Telegram Dialog -->
+    <string name="telegram_dialog_title">Tham gia Telegram</string>
+    <string name="telegram_dialog_message">Nhận bản cập nhật mới nhất của Angkor VPN, mẹo cấu hình và hỗ trợ cộng đồng nhanh chóng qua kênh Telegram chính thức.</string>
+    <string name="telegram_dialog_channel">t.me/pheapmod2026</string>
+    <string name="telegram_dialog_join">Tham gia Telegram</string>
+    <string name="telegram_dialog_later">Để sau</string>
+    <string name="telegram_dialog_dont_show">Không hiển thị lại</string>
+
+    <!-- Process Tab -->
+    <string name="nav_process">Tiến trình</string>
+    <string name="nav_process_short">Tiến trình</string>
+    <string name="title_process">Tiến trình VPN</string>
+    <string name="subtitle_process">Các bước kết nối, số liệu &amp; nhật ký trực tiếp</string>
+    <string name="process_stepper_title">Quy trình kết nối</string>
+    <string name="process_metrics_title">Thông số đường hầm</string>
+    <string name="process_logs_title">Nhật ký chẩn đoán</string>
+    <string name="process_logs_empty">Đang chờ nhật ký từ OpenVPN…</string>
+    <string name="process_label_rx">Đã nhận</string>
+    <string name="process_label_tx">Đã gửi</string>
+    <string name="process_label_network">Mạng</string>
+    <string name="process_network_wifi">Wi-Fi</string>
+    <string name="process_network_cellular">Di động</string>
+    <string name="process_network_other">Đã kết nối</string>
+    <string name="process_network_offline">Ngoại tuyến</string>
+    <string name="process_btn_reconnect">Kết nối lại</string>
+    <string name="process_btn_copy">Sao chép nhật ký</string>
+    <string name="process_btn_clear">Xóa nhật ký</string>
+    <string name="process_logs_copied">Đã sao chép nhật ký</string>
+    <string name="process_logs_cleared">Đã xóa nhật ký</string>
+    <string name="process_step_done">Xong</string>
+    <string name="process_step_active">Đang chạy</string>
+    <string name="process_step_waiting">Chờ</string>
+    <string name="process_step_error">Lỗi</string>
+
     <!-- Content Descriptions -->
     <string name="cd_angkor_logo">Logo Angkor VPN</string>
     <string name="cd_connect_button">Kết nối hoặc ngắt kết nối VPN</string>
