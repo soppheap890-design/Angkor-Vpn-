@@ -11,8 +11,8 @@ android {
     applicationId = "com.angkor.beta"
     minSdk = 24
     targetSdk = 36
-    versionCode = 11
-    versionName = "1.1.0"
+    versionCode = 12
+    versionName = "1.1.1"
 
     buildConfigField("String", "ANGKOR_SERVER_API_URL", "\"\"")
     buildConfigField("String", "ANGKOR_API_KEY", "\"\"")
