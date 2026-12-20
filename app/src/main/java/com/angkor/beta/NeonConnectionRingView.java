@@ -28,6 +28,9 @@ public class NeonConnectionRingView extends View {
     private final Paint secondaryArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint innerRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sparkGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sparkCorePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint cardinalDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
     private final RectF innerArcBounds = new RectF();
 
@@ -87,6 +90,10 @@ public class NeonConnectionRingView extends View {
         tickPaint.setStyle(Paint.Style.STROKE);
         tickPaint.setStrokeCap(Paint.Cap.ROUND);
         tickPaint.setStrokeWidth(1.4f * density);
+
+        sparkGlowPaint.setStyle(Paint.Style.FILL);
+        sparkCorePaint.setStyle(Paint.Style.FILL);
+        cardinalDotPaint.setStyle(Paint.Style.FILL);
     }
 
     public void setTheme(ThemeManager.AppTheme theme) {
@@ -255,38 +262,67 @@ public class NeonConnectionRingView extends View {
 
         float tickInner = innerRadius - 3.5f * density;
         float tickOuter = innerRadius + 2.5f * density;
-        tickPaint.setColor(ThemeManager.adjustAlpha(currentTheme.goldAccent, connected ? 0.62f : 0.38f));
+        tickPaint.setColor(ThemeManager.adjustAlpha(currentTheme.goldAccent, connected ? 0.68f : 0.44f));
+        cardinalDotPaint.setColor(ThemeManager.adjustAlpha(currentTheme.goldAccent, connected ? 0.92f : 0.72f));
         for (int i = 0; i < TICK_COUNT; i++) {
             double rad = Math.toRadians(i * (360.0 / TICK_COUNT));
             float cos = (float) Math.cos(rad);
             float sin = (float) Math.sin(rad);
-            float extra = (i % 3 == 0) ? 2.5f * density : 0f;
-            canvas.drawLine(
-                    cx + cos * (tickInner - extra * 0.5f),
-                    cy + sin * (tickInner - extra * 0.5f),
-                    cx + cos * (tickOuter + extra * 0.5f),
-                    cy + sin * (tickOuter + extra * 0.5f),
-                    tickPaint
-            );
+            if (i % 3 == 0) {
+                float dx = cx + cos * (innerRadius - 0.5f * density);
+                float dy = cy + sin * (innerRadius - 0.5f * density);
+                canvas.save();
+                canvas.translate(dx, dy);
+                canvas.rotate(45f);
+                float ds = 2.1f * density;
+                canvas.drawRect(-ds, -ds, ds, ds, cardinalDotPaint);
+                canvas.restore();
+            } else {
+                canvas.drawLine(
+                        cx + cos * tickInner,
+                        cy + sin * tickInner,
+                        cx + cos * tickOuter,
+                        cy + sin * tickOuter,
+                        tickPaint
+                );
+            }
         }
 
+        float arcSweep;
         canvas.save();
         canvas.rotate(angle, cx, cy);
         if (connected) {
+            arcSweep = 360f;
             arcPaint.setShader(connectedGradient);
-            canvas.drawArc(arcBounds, 0f, 360f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, arcSweep, false, arcPaint);
         } else if (activeSpinner) {
+            arcSweep = 250f;
             arcPaint.setShader(connectingGradient);
-            canvas.drawArc(arcBounds, 0f, 250f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, arcSweep, false, arcPaint);
         } else if (errorState) {
+            arcSweep = 160f;
             arcPaint.setShader(null);
             arcPaint.setColor(currentTheme.errorColor);
-            canvas.drawArc(arcBounds, 0f, 160f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, arcSweep, false, arcPaint);
         } else {
+            arcSweep = 128f;
             arcPaint.setShader(connectingGradient);
-            canvas.drawArc(arcBounds, 0f, 118f, false, arcPaint);
+            canvas.drawArc(arcBounds, 0f, arcSweep, false, arcPaint);
         }
         canvas.restore();
+
+        // Crisp leading luminous pearl dot at tip of the rotating arc
+        if (!connected && !errorState) {
+            double tipRad = Math.toRadians(angle + arcSweep - 3f);
+            float sx = cx + (float) Math.cos(tipRad) * radius;
+            float sy = cy + (float) Math.sin(tipRad) * radius;
+            sparkGlowPaint.setColor(currentTheme.accentBright);
+            sparkGlowPaint.setAlpha((int) (85 + pulse * 55));
+            canvas.drawCircle(sx, sy, 6.2f * density, sparkGlowPaint);
+            sparkCorePaint.setColor(currentTheme.isLight ? currentTheme.accent : 0xFFFFFFFF);
+            sparkCorePaint.setAlpha(245);
+            canvas.drawCircle(sx, sy, 2.5f * density, sparkCorePaint);
+        }
 
         if (activeSpinner) {
             canvas.save();

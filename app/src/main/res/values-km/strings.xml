@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">ប្រាសាទខ្មែរ • សុវត្ថិភាព</string>
+    <string name="brand_subtitle">រាជវាំងខ្មែរ • ប្រណិត</string>
+    <string name="badge_vip">VIP</string>
     <string name="badge_standby">រង់ចាំ</string>
     <string name="badge_connecting">កំពុងភ្ជាប់</string>
     <string name="badge_protected">បានការពារ</string>
@@ -176,8 +177,8 @@
 
     <string name="section_appearance">រូបរាង និងភាសា</string>
     <string name="setting_app_theme">រចនាប័ទ្មកម្មវិធី</string>
-    <string name="setting_dark_theme">រចនាប័ទ្មងងឹត</string>
-    <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ខៀវភ្លឺរចនាប័ទ្ម Minecraft អង្គរវត្ត</string>
+    <string name="setting_dark_theme">រចនាប័ទ្ម Dark Royal</string>
+    <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ខៀវអគ្គិសនីរចនាប័ទ្មរាជវាំងអង្គរវត្ត</string>
     <string name="setting_language">ភាសា</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
@@ -195,18 +196,18 @@
     <string name="btn_theme_applied">បានប្រើរួច</string>
     <string name="msg_theme_applied">បានប្រើរចនាប័ទ្ម %s</string>
     <string name="cd_theme_selected">បានជ្រើសរចនាប័ទ្ម</string>
-    <string name="theme_dark_name">ងងឹត (Dark)</string>
-    <string name="theme_dark_desc">ផ្ទៃខ្មៅ • កញ្ចក់ងងឹត &amp; ស៊ុមប្រផេះស្រទន់</string>
-    <string name="theme_light_name">ភ្លឺ (Light)</string>
-    <string name="theme_light_desc">ផ្ទៃស • កញ្ចក់សស្រទន់ &amp; ស្រមោលប្រផេះ</string>
-    <string name="theme_neon_name">ណេអុង (Neon)</string>
-    <string name="theme_neon_desc">ខ្មៅ • ពណ៌ខៀវភ្លឺ &amp; ពន្លឺ Cyan</string>
-    <string name="theme_blue_name">ខៀវ (Blue)</string>
-    <string name="theme_blue_desc">ខៀវចាស់ • កញ្ចក់ខៀវរាជ &amp; ពន្លឺ Cyan</string>
-    <string name="theme_red_name">ក្រហម (Red)</string>
-    <string name="theme_red_desc">ខ្មៅ • ពន្លឺក្រហមណេអុង Gaming</string>
-    <string name="theme_green_name">បៃតង (Green)</string>
-    <string name="theme_green_desc">ខ្មៅ • ពន្លឺបៃតងត្បូងមរកត</string>
+    <string name="theme_dark_name">Dark Royal</string>
+    <string name="theme_dark_desc">ផ្ទៃខ្មៅប្រណិត • កញ្ចក់ប្រាក់ភ្លឺ</string>
+    <string name="theme_light_name">Light Luxury</string>
+    <string name="theme_light_desc">ផ្ទៃសគជ់ • ប្លាទីន &amp; ពន្លឺមាសស្រទន់</string>
+    <string name="theme_neon_name">Neon Cyber</string>
+    <string name="theme_neon_desc">ផ្ទៃខ្មៅ • ពន្លឺខៀវអគ្គិសនី &amp; Cyan</string>
+    <string name="theme_blue_name">Blue Royal</string>
+    <string name="theme_blue_desc">ខៀវរាជចាស់ • កញ្ចក់ត្បូងកណ្តៀង</string>
+    <string name="theme_red_name">Red Emperor</string>
+    <string name="theme_red_desc">ផ្ទៃខ្មៅ • ពន្លឺត្បូងទទឹមអធិរាជ</string>
+    <string name="theme_green_name">Green Emerald</string>
+    <string name="theme_green_desc">ផ្ទៃខ្មៅ • ពន្លឺត្បូងមរកតប្រណិត</string>
 
     <string name="section_legal">ព័ត៌មាន និងជំនួយ</string>
     <string name="setting_telegram">ជំនួយផ្លូវការតាម Telegram</string>
@@ -226,7 +227,7 @@
     <string name="label_total_upload">បញ្ជូនឡើងសរុប</string>
     <string name="btn_official_telegram">ជំនួយផ្លូវការតាម Telegram</string>
     <string name="btn_about_developer">អំពីអ្នកអភិវឌ្ឍន៍</string>
-    <string name="developer_summary">បង្កើតឡើងជាមួយរចនាប័ទ្ម Minecraft ប្រាសាទអង្គរវត្តពណ៌ខៀវភ្លឺ គាំទ្រ OpenVPN ពិតប្រាកដ និងម៉ាស៊ីនមេ VPN Gate សាធារណៈ។</string>
+    <string name="developer_summary">បង្កើតឡើងជាមួយរចនាប័ទ្មប្រាសាទអង្គរវត្តខ្មែរដ៏ប្រណិត គាំទ្រ OpenVPN ពិតប្រាកដ និងម៉ាស៊ីនមេ VPN Gate សាធារណៈ។</string>
 
     <!-- Dialogs & Messages -->
     <string name="btn_close">បិទ</string>
@@ -253,7 +254,7 @@
     <string name="err_vpngate_no_valid_servers">រកមិនឃើញម៉ាស៊ីនមេ OpenVPN ត្រឹមត្រូវពី VPN Gate ទេ</string>
     <string name="err_vpngate_ssl">កំហុសសុវត្ថិភាព SSL/TLS ពេលភ្ជាប់ទៅ VPN Gate</string>
     <string name="err_vpngate_network">កំហុសបណ្តាញពេលទាក់ទង VPN Gate</string>
-    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ដោយប្រើ Android VpnService ការនាំចូល .ovpn និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
+    <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nកម្មវិធីភ្ជាប់ OpenVPN ប្រណិតដោយប្រើ Android VpnService ការនាំចូល .ovpn និងម៉ាស៊ីនមេសាធារណៈ VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន)។\n\nកញ្ចប់៖ com.angkor.beta</string>
     <string name="privacy_text">គោលការណ៍ឯកជនភាព Angkor VPN\n\n• ការអ៊ិនគ្រីប៖ ចរាចរណ៍ OpenVPN ត្រូវបានអ៊ិនគ្រីបរវាងឧបករណ៍ និងម៉ាស៊ីនមេ។\n• ម៉ាស៊ីនមេសាធារណៈ៖ ម៉ាស៊ីនមេឥតគិតថ្លៃពី VPN Gate (សាកលវិទ្យាល័យ Tsukuba, ជប៉ុន) ត្រូវបានដំណើរការដោយអ្នកស្ម័គ្រចិត្ត ដែលអាចរក្សាទុកកំណត់ហេតុតភ្ជាប់។\n• ការផ្ទុកក្នុងឧបករណ៍៖ ការកំណត់ និងឯកសារ .ovpn ត្រូវបានរក្សាទុកជាឯកជនលើឧបករណ៍របស់អ្នក។</string>
 
     <!-- Content Descriptions -->

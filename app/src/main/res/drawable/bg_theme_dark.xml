@@ -1,36 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Pure black foundation -->
+    <!-- Pure obsidian foundation -->
     <item>
-        <color android:color="#FF000000" />
+        <color android:color="#FF030407" />
     </item>
-    <!-- Whisper-subtle Angkor Wat silhouette -->
+    <!-- Desaturated whisper-subtle Angkor Wat architectural silhouette -->
     <item>
         <bitmap
-            android:alpha="0.22"
+            android:alpha="0.58"
             android:gravity="fill"
-            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+            android:src="@drawable/img_angkor_luxury_dark_1797777178372" />
     </item>
-    <!-- Deep obsidian minimal vignette -->
+    <!-- Royal black neutral vignette suppressing blue cast for pure Black + Silver -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#A8000000"
-                android:endColor="#F2000000"
-                android:startColor="#CC000000"
+                android:centerColor="#98050608"
+                android:endColor="#EC030407"
+                android:startColor="#CC030407"
                 android:type="linear" />
         </shape>
     </item>
-    <!-- Minimal soft silver halo behind centerpiece -->
+    <!-- Soft brushed silver spotlight behind orb -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.33"
-                android:endColor="#00000000"
-                android:gradientRadius="300dp"
-                android:startColor="#1CE5E7EB"
+                android:centerY="0.30"
+                android:endColor="#00030407"
+                android:gradientRadius="320dp"
+                android:startColor="#26E2E8F0"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Subtle platinum bottom reflection -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.90"
+                android:endColor="#00030407"
+                android:gradientRadius="240dp"
+                android:startColor="#18CBD5E1"
                 android:type="radial" />
         </shape>
     </item>

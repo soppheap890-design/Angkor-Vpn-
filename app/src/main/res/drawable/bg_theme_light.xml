@@ -1,37 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Clean alabaster white gradient foundation -->
+    <!-- Pure pearl white foundation -->
+    <item>
+        <color android:color="#FFF8FAFC" />
+    </item>
+    <!-- Luminous alabaster Angkor Wat morning mist artwork -->
+    <item>
+        <bitmap
+            android:gravity="fill"
+            android:src="@drawable/img_angkor_luxury_light_1797777178264" />
+    </item>
+    <!-- Soft translucent pearl gradient preserving architectural depth -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#FFF4F7FB"
-                android:endColor="#FFEBF0F7"
-                android:startColor="#FFFFFFFF"
+                android:centerColor="#28F8FAFC"
+                android:endColor="#88EBF0F6"
+                android:startColor="#55FFFFFF"
                 android:type="linear" />
         </shape>
     </item>
-    <!-- Soft sky-mist radial light behind Connect orb -->
+    <!-- Subtle platinum-champagne glow behind orb -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
                 android:centerY="0.30"
                 android:endColor="#00FFFFFF"
-                android:gradientRadius="340dp"
-                android:startColor="#300EA5E9"
-                android:type="radial" />
-        </shape>
-    </item>
-    <!-- Gentle lower frosted wash -->
-    <item>
-        <shape android:shape="rectangle">
-            <gradient
-                android:centerX="0.5"
-                android:centerY="0.92"
-                android:endColor="#00FFFFFF"
-                android:gradientRadius="260dp"
-                android:startColor="#2438BDF8"
+                android:gradientRadius="320dp"
+                android:startColor="#30CBD5E1"
                 android:type="radial" />
         </shape>
     </item>

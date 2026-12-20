@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">PHIÊN BẢN ĐỀN KHMER</string>
+    <string name="brand_subtitle">PHIÊN BẢN HOÀNG GIA KHMER</string>
+    <string name="badge_vip">VIP</string>
     <string name="badge_standby">SẴN SÀNG</string>
     <string name="badge_connecting">ĐANG BẢO VỆ</string>
     <string name="badge_protected">ĐÃ BẢO VỆ</string>
@@ -176,8 +177,8 @@
 
     <string name="section_appearance">GIAO DIỆN &amp; NGÔN NGỮ</string>
     <string name="setting_app_theme">Chủ đề ứng dụng</string>
-    <string name="setting_dark_theme">Chủ đề Gaming Tối</string>
-    <string name="setting_dark_theme_desc">Đen Obsidian &amp; xanh Neon phong cách Minecraft Angkor Wat</string>
+    <string name="setting_dark_theme">Chủ đề Dark Royal</string>
+    <string name="setting_dark_theme_desc">Đen Obsidian &amp; xanh điện phong cách hoàng gia Angkor Wat</string>
     <string name="setting_language">Ngôn ngữ</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
@@ -195,18 +196,18 @@
     <string name="btn_theme_applied">Đã áp dụng</string>
     <string name="msg_theme_applied">Đã áp dụng chủ đề %s</string>
     <string name="cd_theme_selected">Đã chọn chủ đề</string>
-    <string name="theme_dark_name">Chế độ Tối</string>
-    <string name="theme_dark_desc">Kính đen thuần • Viền bạc tinh tế</string>
-    <string name="theme_light_name">Chế độ Sáng</string>
-    <string name="theme_light_desc">Kính trắng mờ • Bóng xám dịu nhẹ</string>
-    <string name="theme_neon_name">Chế độ Neon</string>
-    <string name="theme_neon_desc">Kính đen • Xanh Neon &amp; Cyan phát sáng</string>
-    <string name="theme_blue_name">Chế độ Xanh</string>
-    <string name="theme_blue_desc">Xanh hải quân • Kính xanh hoàng gia</string>
-    <string name="theme_red_name">Chế độ Đỏ</string>
-    <string name="theme_red_desc">Đen huyền bí • Đỏ Neon phong cách gaming</string>
-    <string name="theme_green_name">Chế độ Xanh lá</string>
-    <string name="theme_green_desc">Đen ngọc lục bảo • Ánh sáng xanh tương lai</string>
+    <string name="theme_dark_name">Dark Royal</string>
+    <string name="theme_dark_desc">Đen huyền bí • Kính bạc sang trọng</string>
+    <string name="theme_light_name">Light Luxury</string>
+    <string name="theme_light_desc">Trắng ngọc trai • Bạch kim &amp; ánh vàng</string>
+    <string name="theme_neon_name">Neon Cyber</string>
+    <string name="theme_neon_desc">Đen sâu • Ánh xanh điện &amp; Cyan</string>
+    <string name="theme_blue_name">Blue Royal</string>
+    <string name="theme_blue_desc">Xanh hải quân • Kính sapphire hoàng gia</string>
+    <string name="theme_red_name">Red Emperor</string>
+    <string name="theme_red_desc">Đen obsidian • Đỏ ruby quyền quý</string>
+    <string name="theme_green_name">Green Emerald</string>
+    <string name="theme_green_desc">Đen obsidian • Ngọc lục bảo sang trọng</string>
 
     <string name="section_legal">THÔNG TIN &amp; HỖ TRỢ</string>
     <string name="setting_telegram">Hỗ trợ Telegram chính thức</string>
@@ -226,7 +227,7 @@
     <string name="label_total_upload">Tổng dữ liệu tải lên</string>
     <string name="btn_official_telegram">Hỗ trợ Telegram chính thức</string>
     <string name="btn_about_developer">Về nhà phát triển</string>
-    <string name="developer_summary">Thiết kế Minecraft Angkor Wat xanh Neon, tích hợp OpenVPN qua Android VpnService và máy chủ công cộng VPN Gate.</string>
+    <string name="developer_summary">Thiết kế kiến trúc Angkor Wat hoàng gia Khmer sang trọng, tích hợp OpenVPN qua Android VpnService và máy chủ công cộng VPN Gate.</string>
 
     <!-- Dialogs & Messages -->
     <string name="btn_close">Đóng</string>
@@ -253,7 +254,7 @@
     <string name="err_vpngate_no_valid_servers">Không tìm thấy máy chủ OpenVPN hợp lệ từ VPN Gate</string>
     <string name="err_vpngate_ssl">Lỗi kết nối SSL/TLS khi truy cập VPN Gate</string>
     <string name="err_vpngate_network">Lỗi mạng khi kết nối đến VPN Gate</string>
-    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nỨng dụng OpenVPN một chạm sử dụng Android VpnService, nhập tệp .ovpn và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
+    <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nỨng dụng OpenVPN cao cấp một chạm sử dụng Android VpnService, nhập tệp .ovpn và danh sách máy chủ công cộng VPN Gate (Đại học Tsukuba, Nhật Bản).\n\nGói: com.angkor.beta</string>
     <string name="privacy_text">Chính sách quyền riêng tư Angkor VPN\n\n• Đường hầm mã hóa: Gói tin OpenVPN được mã hóa giữa thiết bị của bạn và máy chủ đã chọn.\n• Lưu ý máy chủ công cộng: Máy chủ miễn phí từ VPN Gate (Đại học Tsukuba, Nhật Bản) do tình nguyện viên độc lập vận hành, có thể lưu nhật ký kết nối và thay đổi tính khả dụng.\n• Lưu trữ cục bộ: Tùy chọn, thống kê và tệp .ovpn được lưu riêng tư trên thiết bị của bạn.</string>
 
     <!-- Content Descriptions -->

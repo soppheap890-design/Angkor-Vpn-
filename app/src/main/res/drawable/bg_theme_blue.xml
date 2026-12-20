@@ -1,48 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Deep navy foundation -->
+    <!-- Deep royal navy foundation -->
     <item>
-        <color android:color="#FF07142C" />
+        <color android:color="#FF051228" />
     </item>
-    <!-- Angkor Wat temple silhouette -->
+    <!-- Cinematic Angkor Wat silhouette -->
     <item>
         <bitmap
-            android:alpha="0.48"
+            android:alpha="0.88"
             android:gravity="fill"
-            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+            android:src="@drawable/img_angkor_luxury_dark_1797777178372" />
     </item>
-    <!-- Deep royal navy atmospheric wash -->
+    <!-- Sapphire navy atmospheric gradient -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#7A0B1E44"
-                android:endColor="#E007142C"
-                android:startColor="#B00A1B3E"
+                android:centerColor="#640A1E46"
+                android:endColor="#D8051228"
+                android:startColor="#9C07142C"
                 android:type="linear" />
         </shape>
     </item>
-    <!-- Electric royal blue upper reflection -->
+    <!-- Royal sapphire aura behind centerpiece -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.33"
-                android:endColor="#0007142C"
-                android:gradientRadius="360dp"
-                android:startColor="#482563EB"
+                android:centerY="0.30"
+                android:endColor="#00051228"
+                android:gradientRadius="370dp"
+                android:startColor="#4C2563EB"
                 android:type="radial" />
         </shape>
     </item>
-    <!-- Subtle cyan lower reflection -->
+    <!-- Soft ice-sapphire lower mist -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.92"
-                android:endColor="#0007142C"
+                android:centerY="0.90"
+                android:endColor="#00051228"
                 android:gradientRadius="260dp"
-                android:startColor="#2C38BDF8"
+                android:startColor="#3060A5FA"
                 android:type="radial" />
         </shape>
     </item>

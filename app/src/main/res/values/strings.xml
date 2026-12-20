@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Angkor VPN</string>
-    <string name="brand_subtitle">KHMER TEMPLE EDITION</string>
+    <string name="brand_subtitle">ROYAL KHMER EDITION</string>
+    <string name="badge_vip">VIP</string>
     <string name="badge_standby">STANDBY</string>
     <string name="badge_connecting">SECURING</string>
     <string name="badge_protected">PROTECTED</string>
@@ -176,8 +177,8 @@
 
     <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
     <string name="setting_app_theme">App Theme</string>
-    <string name="setting_dark_theme">Dark Gaming Theme</string>
-    <string name="setting_dark_theme_desc">Black obsidian &amp; neon blue Minecraft Angkor Wat aesthetic</string>
+    <string name="setting_dark_theme">Dark Royal Theme</string>
+    <string name="setting_dark_theme_desc">Obsidian black &amp; electric blue royal Khmer luxury aesthetic</string>
     <string name="setting_language">Language</string>
     <string name="lang_english">English</string>
     <string name="lang_khmer">ភាសាខ្មែរ (Khmer)</string>
@@ -195,18 +196,18 @@
     <string name="btn_theme_applied">Applied</string>
     <string name="msg_theme_applied">%s theme applied</string>
     <string name="cd_theme_selected">Theme selected</string>
-    <string name="theme_dark_name">Dark Mode</string>
-    <string name="theme_dark_desc">Pure black glass • Subtle silver borders</string>
-    <string name="theme_light_name">Light Mode</string>
-    <string name="theme_light_desc">Frosted white glass • Soft gray shadows</string>
-    <string name="theme_neon_name">Neon Mode</string>
-    <string name="theme_neon_desc">Black glass • Electric blue &amp; cyan glow</string>
-    <string name="theme_blue_name">Blue Mode</string>
-    <string name="theme_blue_desc">Deep navy • Royal blue glass highlights</string>
-    <string name="theme_red_name">Red Mode</string>
-    <string name="theme_red_desc">Obsidian black • Crimson neon gaming</string>
-    <string name="theme_green_name">Green Mode</string>
-    <string name="theme_green_desc">Dark emerald • Futuristic green glow</string>
+    <string name="theme_dark_name">Dark Royal</string>
+    <string name="theme_dark_desc">Obsidian black • Brushed silver glass</string>
+    <string name="theme_light_name">Light Luxury</string>
+    <string name="theme_light_desc">Pearl white • Platinum &amp; gold mist</string>
+    <string name="theme_neon_name">Neon Cyber</string>
+    <string name="theme_neon_desc">Deep black • Electric blue lighting</string>
+    <string name="theme_blue_name">Blue Royal</string>
+    <string name="theme_blue_desc">Midnight navy • Sapphire glass</string>
+    <string name="theme_red_name">Red Emperor</string>
+    <string name="theme_red_desc">Obsidian black • Ruby imperial glow</string>
+    <string name="theme_green_name">Green Emerald</string>
+    <string name="theme_green_desc">Obsidian black • Emerald luxury glow</string>
 
     <string name="section_legal">INFORMATION &amp; SUPPORT</string>
     <string name="setting_telegram">Official Telegram Support</string>
@@ -226,7 +227,7 @@
     <string name="label_total_upload">Total Uploaded</string>
     <string name="btn_official_telegram">Official Telegram Support</string>
     <string name="btn_about_developer">About Developer</string>
-    <string name="developer_summary">Built with voxel Angkor Wat neon-blue design, powered by real Android VpnService OpenVPN tunneling and live VPN Gate public relays.</string>
+    <string name="developer_summary">Crafted with royal Khmer Angkor Wat luxury design, powered by real Android VpnService OpenVPN tunneling and live VPN Gate public relays.</string>
 
     <!-- Dialogs & Messages -->
     <string name="btn_close">Close</string>
@@ -253,7 +254,7 @@
     <string name="err_vpngate_no_valid_servers">No valid OpenVPN servers found in VPN Gate response</string>
     <string name="err_vpngate_ssl">SSL/TLS connection error reaching VPN Gate</string>
     <string name="err_vpngate_network">Network error while contacting VPN Gate</string>
-    <string name="about_text">Angkor VPN – Minecraft Edition v%s\n\nOne-tap OpenVPN client powered by Android VpnService, OpenVPN native core, custom .ovpn import, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
+    <string name="about_text">Angkor VPN – Royal Khmer Edition v%s\n\nLuxury one-tap OpenVPN client powered by Android VpnService, OpenVPN native core, custom .ovpn import, and optional VPN Gate public relay discovery (University of Tsukuba, Japan).\n\nPackage: com.angkor.beta</string>
     <string name="privacy_text">Angkor VPN Privacy Policy\n\n• Encrypted Tunnel: OpenVPN packets are encrypted between your device and the selected relay.\n• Public Relays Notice: Free servers discovered from VPN Gate (University of Tsukuba, Japan) are operated by independent volunteers who may maintain connection logs and vary in uptime.\n• Local Storage: Preferences, statistics, and imported .ovpn configs stay private on your device.\n• Permissions: Network state and notification permissions are used solely to maintain tunnel stability and live VPN status.</string>
     <string name="telegram_url">https://t.me/angkorvpn_support</string>
 

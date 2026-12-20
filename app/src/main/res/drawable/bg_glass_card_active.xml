@@ -30,7 +30,7 @@
                 android:endColor="#B50A1426"
                 android:startColor="#B5123B75"
                 android:type="linear" />
-            <corners android:radius="22dp" />
+            <corners android:radius="24dp" />
             <stroke
                 android:width="1.4dp"
                 android:color="@color/angkor_border_ice" />

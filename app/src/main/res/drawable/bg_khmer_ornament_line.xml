@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="220dp"
+    android:width="240dp"
     android:height="12dp"
-    android:viewportWidth="220"
+    android:viewportWidth="240"
     android:viewportHeight="12">
-    <!-- Left ornamental tapering line -->
+    <!-- Left tapering royal gold line -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M4,6 L96,6"
-        android:strokeWidth="1"
-        android:strokeAlpha="0.55"
-        android:strokeColor="#FFD8BD83" />
-    <!-- Right ornamental tapering line -->
+        android:pathData="M6,6 L98,6"
+        android:strokeAlpha="0.48"
+        android:strokeColor="#FFD4AF37"
+        android:strokeWidth="0.9" />
+    <!-- Right tapering royal gold line -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M124,6 L216,6"
-        android:strokeWidth="1"
-        android:strokeAlpha="0.55"
-        android:strokeColor="#FFD8BD83" />
-    <!-- Flanking kbach diamonds -->
+        android:pathData="M142,6 L234,6"
+        android:strokeAlpha="0.48"
+        android:strokeColor="#FFD4AF37"
+        android:strokeWidth="0.9" />
+    <!-- Subtle inner filigree ticks -->
     <path
+        android:fillAlpha="0.55"
         android:fillColor="#FF38BDF8"
-        android:fillAlpha="0.7"
-        android:pathData="M99,6 L102,3.5 L105,6 L102,8.5 Z" />
+        android:pathData="M101,6 L104.5,3.5 L108,6 L104.5,8.5 Z" />
     <path
+        android:fillAlpha="0.55"
         android:fillColor="#FF38BDF8"
-        android:fillAlpha="0.7"
-        android:pathData="M115,6 L118,3.5 L121,6 L118,8.5 Z" />
-    <!-- Center lotus/diamond -->
+        android:pathData="M132,6 L135.5,3.5 L139,6 L135.5,8.5 Z" />
+    <!-- Center royal lotus diamond -->
     <path
-        android:fillColor="#FFD8BD83"
-        android:pathData="M110,1.5 L114.5,6 L110,10.5 L105.5,6 Z" />
+        android:fillColor="#FFD4AF37"
+        android:pathData="M120,1.2 L125.2,6 L120,10.8 L114.8,6 Z" />
     <path
-        android:fillColor="#FF05070D"
-        android:pathData="M110,4.2 L111.8,6 L110,7.8 L108.2,6 Z" />
+        android:fillColor="#FF03050A"
+        android:pathData="M120,3.8 L122.4,6 L120,8.2 L117.6,6 Z" />
+    <path
+        android:fillColor="#FFF8E2A6"
+        android:pathData="M120,5.0 L121.0,6 L120,7.0 L119.0,6 Z" />
 </vector>

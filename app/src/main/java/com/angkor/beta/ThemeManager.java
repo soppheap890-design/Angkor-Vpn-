@@ -76,43 +76,43 @@ public final class ThemeManager {
                 R.drawable.bg_theme_dark,
                 R.drawable.btn_connect_dark,
                 false,
-                0xFF000000, // bgSolid
-                0xD6141418, // cardStart
-                0xE00C0C0F, // cardEnd
-                0xE023232A, // cardActiveStart
-                0xEB151519, // cardActiveEnd
-                0xDC0E0E12, // navBarStart
-                0xEB08080A, // navBarEnd
-                0x1AFFFFFF, // cardGlow
-                0x4471717A, // cardBorder
-                0x99E4E4E7, // cardBorderActive
-                0x36FFFFFF, // cardHighlight
-                0x2B71717A, // divider
-                0xFFE5E7EB, // accent
+                0xFF030407, // bgSolid
+                0xCC111216, // cardStart
+                0xDC08090C, // cardEnd
+                0xD91E2026, // cardActiveStart
+                0xE6111317, // cardActiveEnd
+                0xD80D0E12, // navBarStart
+                0xEA06070A, // navBarEnd
+                0x1CE2E8F0, // cardGlow
+                0x5294A3B8, // cardBorder
+                0xB8E2E8F0, // cardBorderActive
+                0x48FFFFFF, // cardHighlight
+                0x2B94A3B8, // divider
+                0xFFE2E8F0, // accent (Silver)
                 0xFFF8FAFC, // accentBright
-                0x33A1A1AA, // accentSoft
+                0x2ECBD5E1, // accentSoft
                 0xFFF8FAFC, // textPrimary
-                0xFFA1A1AA, // textSecondary
-                0xFF71717A, // textMuted
-                0xFF09090B, // textOnAccent
-                0xFFD4D4D8, // goldAccent
-                0xFFF8FAFC, // connectedColor
+                0xFFB4BCC9, // textSecondary
+                0xFF7B8596, // textMuted
+                0xFF090B0E, // textOnAccent
+                0xFFD4AF37, // goldAccent (Royal Gold)
+                0xFFF1F5F9, // connectedColor
                 0xFFEF4444, // errorColor
                 0xFFF59E0B, // warningColor
-                0x1CE5E7EB, // ambientTop
-                0x1471717A, // ambientBottom
-                0xFFE4E4E7, // particle1
-                0xFFA1A1AA, // particle2
-                0xFF52525B, // particle3
-                0xFF1A1A20, // miniCardBg
-                0xFF000000, // miniPhoneBg
-                0xFF27272A, // miniOrbCore
-                0xFFE5E7EB, // miniOrbRing
-                0xFF000000, // swatch1
-                0xFF27272A, // swatch2
-                0xFFE5E7EB, // swatch3
+                0x20E2E8F0, // ambientTop
+                0x1694A3B8, // ambientBottom
+                0xFFF1F5F9, // particle1
+                0xFFCBD5E1, // particle2
+                0xFF64748B, // particle3
+                0xFF15171D, // miniCardBg
+                0xFF030407, // miniPhoneBg
+                0xFF23262E, // miniOrbCore
+                0xFFE2E8F0, // miniOrbRing
+                0xFF030407, // swatch1
+                0xFF475569, // swatch2
+                0xFFE2E8F0, // swatch3
                 0xFFF8FAFC, // connectTextDisconnected
-                0xFFF8FAFC  // connectTextActive
+                0xFFFFFFFF  // connectTextActive
         ),
         LIGHT(
                 "light",
@@ -122,40 +122,40 @@ public final class ThemeManager {
                 R.drawable.btn_connect_light,
                 true,
                 0xFFF8FAFC, // bgSolid
-                0xE8FFFFFF, // cardStart
-                0xDCF1F5F9, // cardEnd
-                0xF5FFFFFF, // cardActiveStart
-                0xE8E0F2FE, // cardActiveEnd
-                0xEEFFFFFF, // navBarStart
-                0xE6F1F5F9, // navBarEnd
+                0xD6FFFFFF, // cardStart
+                0xCCF1F5F9, // cardEnd
+                0xEEFFFFFF, // cardActiveStart
+                0xE0E2E8F0, // cardActiveEnd
+                0xE6FFFFFF, // navBarStart
+                0xDCEFF3F8, // navBarEnd
                 0x1A64748B, // cardGlow
-                0x4494A3B8, // cardBorder
-                0xB30284C7, // cardBorderActive
-                0xAAFFFFFF, // cardHighlight
-                0x3394A3B8, // divider
-                0xFF0284C7, // accent
-                0xFF0369A1, // accentBright
-                0x240284C7, // accentSoft
+                0x5294A3B8, // cardBorder
+                0xB0334155, // cardBorderActive
+                0xD8FFFFFF, // cardHighlight
+                0x2E94A3B8, // divider
+                0xFF1E3A5F, // accent (Royal Slate Navy)
+                0xFF0284C7, // accentBright
+                0x1F0284C7, // accentSoft
                 0xFF0F172A, // textPrimary
                 0xFF475569, // textSecondary
                 0xFF64748B, // textMuted
                 0xFFFFFFFF, // textOnAccent
-                0xFFB45309, // goldAccent
+                0xFFB08D3B, // goldAccent (Champagne Gold)
                 0xFF0284C7, // connectedColor
                 0xFFDC2626, // errorColor
                 0xFFD97706, // warningColor
-                0x220EA5E9, // ambientTop
-                0x1838BDF8, // ambientBottom
-                0xFF0EA5E9, // particle1
-                0xFF38BDF8, // particle2
-                0xFF94A3B8, // particle3
+                0x1A94A3B8, // ambientTop
+                0x14BAE6FD, // ambientBottom
+                0xFF94A3B8, // particle1
+                0xFFCBD5E1, // particle2
+                0xFFD4AF37, // particle3
                 0xFFFFFFFF, // miniCardBg
                 0xFFF1F5F9, // miniPhoneBg
-                0xFFE0F2FE, // miniOrbCore
-                0xFF0284C7, // miniOrbRing
+                0xFFE2E8F0, // miniOrbCore
+                0xFF475569, // miniOrbRing
                 0xFFFFFFFF, // swatch1
                 0xFFCBD5E1, // swatch2
-                0xFF0284C7, // swatch3
+                0xFFD4AF37, // swatch3
                 0xFF0F172A, // connectTextDisconnected
                 0xFFFFFFFF  // connectTextActive
         ),
@@ -166,43 +166,43 @@ public final class ThemeManager {
                 R.drawable.bg_minecraft_angkor,
                 R.drawable.btn_connect,
                 false,
-                0xFF05070D, // bgSolid
-                0xA3101827, // cardStart
-                0xB5080E1B, // cardEnd
-                0xC713294E, // cardActiveStart
-                0xD10A1833, // cardActiveEnd
-                0xCC0D1628, // navBarStart
-                0xD9070B14, // navBarEnd
-                0x22168BFF, // cardGlow
-                0x7838BDF8, // cardBorder
-                0xB87DD3FC, // cardBorderActive
-                0x587DD3FC, // cardHighlight
+                0xFF03050A, // bgSolid
+                0x9E0D1A30, // cardStart
+                0xB3070D1B, // cardEnd
+                0xC410294F, // cardActiveStart
+                0xD1081730, // cardActiveEnd
+                0xC90B1528, // navBarStart
+                0xDC050912, // navBarEnd
+                0x24168BFF, // cardGlow
+                0x7638BDF8, // cardBorder
+                0xCC7DD3FC, // cardBorderActive
+                0x60BAE6FD, // cardHighlight
                 0x3638BDF8, // divider
-                0xFF38BDF8, // accent
-                0xFF7DD3FC, // accentBright
-                0x2E38BDF8, // accentSoft
+                0xFF168BFF, // accent (Electric Blue)
+                0xFF38BDF8, // accentBright (Neon Cyan)
+                0x2E168BFF, // accentSoft
                 0xFFF8FAFC, // textPrimary
-                0xFFB6C5D8, // textSecondary
-                0xFF7689A6, // textMuted
+                0xFFB8C9DE, // textSecondary
+                0xFF7389A8, // textMuted
                 0xFFFFFFFF, // textOnAccent
-                0xFFD8BD83, // goldAccent
+                0xFFD4AF37, // goldAccent (Royal Gold)
                 0xFF38BDF8, // connectedColor
                 0xFFEF4444, // errorColor
                 0xFFF59E0B, // warningColor
-                0x33168BFF, // ambientTop
+                0x34168BFF, // ambientTop
                 0x2638BDF8, // ambientBottom
                 0xFF7DD3FC, // particle1
                 0xFF38BDF8, // particle2
-                0xFF168BFF, // particle3
-                0xFF101827, // miniCardBg
-                0xFF05070D, // miniPhoneBg
+                0xFFD4AF37, // particle3
+                0xFF0E1A30, // miniCardBg
+                0xFF03050A, // miniPhoneBg
                 0xFF0E294D, // miniOrbCore
                 0xFF38BDF8, // miniOrbRing
-                0xFF05070D, // swatch1
+                0xFF03050A, // swatch1
                 0xFF168BFF, // swatch2
                 0xFF38BDF8, // swatch3
                 0xFFF8FAFC, // connectTextDisconnected
-                0xFFF8FAFC  // connectTextActive
+                0xFFFFFFFF  // connectTextActive
         ),
         BLUE(
                 "blue",
@@ -211,43 +211,43 @@ public final class ThemeManager {
                 R.drawable.bg_theme_blue,
                 R.drawable.btn_connect_blue,
                 false,
-                0xFF07142C, // bgSolid
-                0xB8112A5C, // cardStart
-                0xC70C1F46, // cardEnd
-                0xD61A3E82, // cardActiveStart
-                0xDE112C63, // cardActiveEnd
-                0xD90E234E, // navBarStart
-                0xE6081633, // navBarEnd
-                0x292563EB, // cardGlow
-                0x803B82F6, // cardBorder
-                0xCC60A5FA, // cardBorderActive
-                0x6093C5FD, // cardHighlight
-                0x4460A5FA, // divider
-                0xFF3B82F6, // accent
-                0xFF38BDF8, // accentBright
-                0x333B82F6, // accentSoft
+                0xFF051228, // bgSolid
+                0xB00F2552, // cardStart
+                0xC409193A, // cardEnd
+                0xD0193B7A, // cardActiveStart
+                0xDC0E2654, // cardActiveEnd
+                0xD40C1F45, // navBarStart
+                0xE6061229, // navBarEnd
+                0x282563EB, // cardGlow
+                0x7D60A5FA, // cardBorder
+                0xD093C5FD, // cardBorderActive
+                0x64DBEAFE, // cardHighlight
+                0x4260A5FA, // divider
+                0xFF2563EB, // accent (Royal Sapphire)
+                0xFF60A5FA, // accentBright
+                0x332563EB, // accentSoft
                 0xFFF8FAFC, // textPrimary
                 0xFFBFDBFE, // textSecondary
-                0xFF7AA7E9, // textMuted
+                0xFF7CA4DE, // textMuted
                 0xFFFFFFFF, // textOnAccent
-                0xFF93C5FD, // goldAccent
-                0xFF38BDF8, // connectedColor
+                0xFFD4AF37, // goldAccent (Royal Gold)
+                0xFF60A5FA, // connectedColor
                 0xFFEF4444, // errorColor
                 0xFFF59E0B, // warningColor
                 0x3A2563EB, // ambientTop
-                0x2838BDF8, // ambientBottom
-                0xFF60A5FA, // particle1
-                0xFF38BDF8, // particle2
+                0x2860A5FA, // ambientBottom
+                0xFF93C5FD, // particle1
+                0xFF60A5FA, // particle2
                 0xFF2563EB, // particle3
-                0xFF112A5C, // miniCardBg
-                0xFF07142C, // miniPhoneBg
+                0xFF0F2552, // miniCardBg
+                0xFF051228, // miniPhoneBg
                 0xFF1D4ED8, // miniOrbCore
-                0xFF38BDF8, // miniOrbRing
-                0xFF07142C, // swatch1
+                0xFF60A5FA, // miniOrbRing
+                0xFF051228, // swatch1
                 0xFF2563EB, // swatch2
-                0xFF38BDF8, // swatch3
+                0xFF93C5FD, // swatch3
                 0xFFF8FAFC, // connectTextDisconnected
-                0xFFF8FAFC  // connectTextActive
+                0xFFFFFFFF  // connectTextActive
         ),
         RED(
                 "red",
@@ -256,43 +256,43 @@ public final class ThemeManager {
                 R.drawable.bg_theme_red,
                 R.drawable.btn_connect_red,
                 false,
-                0xFF0B0507, // bgSolid
-                0xB01D0B10, // cardStart
-                0xBD12060A, // cardEnd
-                0xCC3B0D18, // cardActiveStart
-                0xD624070F, // cardActiveEnd
-                0xD61A090E, // navBarStart
-                0xE60E0407, // navBarEnd
-                0x26FF2A4B, // cardGlow
-                0x80FF2A4B, // cardBorder
-                0xCCFF758F, // cardBorderActive
-                0x54FF8FA3, // cardHighlight
-                0x3EFF4D6D, // divider
-                0xFFFF2A4B, // accent
-                0xFFFF758F, // accentBright
-                0x33FF2A4B, // accentSoft
+                0xFF090306, // bgSolid
+                0xAC1D0810, // cardStart
+                0xBC100409, // cardEnd
+                0xCC3B0A1A, // cardActiveStart
+                0xD622050F, // cardActiveEnd
+                0xD418070D, // navBarStart
+                0xE6090306, // navBarEnd
+                0x26E11D48, // cardGlow
+                0x7CE11D48, // cardBorder
+                0xCCFB7185, // cardBorderActive
+                0x56FECDD3, // cardHighlight
+                0x3DFB7185, // divider
+                0xFFE11D48, // accent (Ruby Red)
+                0xFFFB7185, // accentBright
+                0x30E11D48, // accentSoft
                 0xFFF8FAFC, // textPrimary
-                0xFFE4BAC2, // textSecondary
-                0xFFA87882, // textMuted
+                0xFFE8C2CA, // textSecondary
+                0xFFA87883, // textMuted
                 0xFFFFFFFF, // textOnAccent
-                0xFFFFB3C1, // goldAccent
-                0xFFFF4D6D, // connectedColor
-                0xFFFF2A4B, // errorColor
+                0xFFD4AF37, // goldAccent (Emperor Gold)
+                0xFFFB7185, // connectedColor
+                0xFFEF4444, // errorColor
                 0xFFF59E0B, // warningColor
-                0x36FF2A4B, // ambientTop
-                0x24FF4D6D, // ambientBottom
-                0xFFFF758F, // particle1
-                0xFFFF4D6D, // particle2
-                0xFFFF2A4B, // particle3
-                0xFF230B12, // miniCardBg
-                0xFF0B0507, // miniPhoneBg
-                0xFF4A0816, // miniOrbCore
-                0xFFFF2A4B, // miniOrbRing
-                0xFF0B0507, // swatch1
-                0xFFFF2A4B, // swatch2
-                0xFFFF8FA3, // swatch3
+                0x36E11D48, // ambientTop
+                0x22FB7185, // ambientBottom
+                0xFFFDA4AF, // particle1
+                0xFFFB7185, // particle2
+                0xFFD4AF37, // particle3
+                0xFF210912, // miniCardBg
+                0xFF090306, // miniPhoneBg
+                0xFF4C0519, // miniOrbCore
+                0xFFE11D48, // miniOrbRing
+                0xFF090306, // swatch1
+                0xFFE11D48, // swatch2
+                0xFFFDA4AF, // swatch3
                 0xFFF8FAFC, // connectTextDisconnected
-                0xFFF8FAFC  // connectTextActive
+                0xFFFFFFFF  // connectTextActive
         ),
         GREEN(
                 "green",
@@ -301,43 +301,43 @@ public final class ThemeManager {
                 R.drawable.bg_theme_green,
                 R.drawable.btn_connect_green,
                 false,
-                0xFF050B08, // bgSolid
-                0xB0091E16, // cardStart
-                0xBD06130E, // cardEnd
-                0xCC0D3829, // cardActiveStart
-                0xD608241B, // cardActiveEnd
-                0xD6081A13, // navBarStart
-                0xE6040D0A, // navBarEnd
+                0xFF030A07, // bgSolid
+                0xAC081C14, // cardStart
+                0xBC04110C, // cardEnd
+                0xCC0B3626, // cardActiveStart
+                0xD6062117, // cardActiveEnd
+                0xD4071811, // navBarStart
+                0xE6030A07, // navBarEnd
                 0x2610B981, // cardGlow
-                0x8010B981, // cardBorder
+                0x7C10B981, // cardBorder
                 0xCC6EE7B7, // cardBorderActive
-                0x546EE7B7, // cardHighlight
-                0x3E34D399, // divider
-                0xFF10B981, // accent
+                0x56D1FAE5, // cardHighlight
+                0x3D34D399, // divider
+                0xFF10B981, // accent (Emerald Green)
                 0xFF34D399, // accentBright
-                0x3010B981, // accentSoft
+                0x2E10B981, // accentSoft
                 0xFFF8FAFC, // textPrimary
-                0xFFB5E0D0, // textSecondary
-                0xFF6DA692, // textMuted
+                0xFFBCE3D4, // textSecondary
+                0xFF70A390, // textMuted
                 0xFFFFFFFF, // textOnAccent
-                0xFF6EE7B7, // goldAccent
+                0xFFD4AF37, // goldAccent (Royal Gold)
                 0xFF34D399, // connectedColor
                 0xFFEF4444, // errorColor
                 0xFFF59E0B, // warningColor
                 0x3410B981, // ambientTop
-                0x2434D399, // ambientBottom
+                0x2234D399, // ambientBottom
                 0xFF6EE7B7, // particle1
                 0xFF34D399, // particle2
-                0xFF10B981, // particle3
-                0xFF0B2219, // miniCardBg
-                0xFF050B08, // miniPhoneBg
+                0xFFD4AF37, // particle3
+                0xFF0A2018, // miniCardBg
+                0xFF030A07, // miniPhoneBg
                 0xFF064E3B, // miniOrbCore
                 0xFF10B981, // miniOrbRing
-                0xFF050B08, // swatch1
+                0xFF030A07, // swatch1
                 0xFF10B981, // swatch2
-                0xFF34D399, // swatch3
+                0xFF6EE7B7, // swatch3
                 0xFFF8FAFC, // connectTextDisconnected
-                0xFFF8FAFC  // connectTextActive
+                0xFFFFFFFF  // connectTextActive
         );
 
         public final String key;
@@ -886,7 +886,7 @@ public final class ThemeManager {
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
-        view.setBackground(buildGlassCardDrawable(view.getContext(), theme, active, 22f));
+        view.setBackground(buildGlassCardDrawable(view.getContext(), theme, active, 24f));
         view.setPadding(padL, padT, padR, padB);
     }
 
@@ -921,11 +921,23 @@ public final class ThemeManager {
         float d = view.getResources().getDisplayMetrics().density;
         GradientDrawable pill = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{theme.accentSoft, adjustAlpha(theme.accent, 0.14f)}
+                new int[]{theme.accentSoft, adjustAlpha(theme.accent, 0.10f)}
         );
-        pill.setCornerRadius(14f * d);
-        pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.accentBright, 0.55f));
-        view.setBackground(pill);
+        pill.setCornerRadius(16f * d);
+        pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.accentBright, 0.62f));
+
+        GradientDrawable topGlow = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0x00FFFFFF, theme.accentBright, 0x00FFFFFF}
+        );
+        topGlow.setCornerRadius(2f * d);
+
+        LayerDrawable layer = new LayerDrawable(new Drawable[]{pill, topGlow});
+        layer.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
+        layer.setLayerHeight(1, Math.max(1, Math.round(2f * d)));
+        int side = Math.round(10f * d);
+        layer.setLayerInset(1, side, 0, side, 0);
+        view.setBackground(layer);
     }
 
     public static void applyToPillButton(View view, AppTheme theme) {
@@ -1100,7 +1112,7 @@ public final class ThemeManager {
         }
         Window window = dialog.getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(buildGlassCardDrawable(dialog.getContext(), theme, true, 22f));
+            window.setBackgroundDrawable(buildGlassCardDrawable(dialog.getContext(), theme, true, 24f));
         }
         TextView title = dialog.findViewById(androidx.appcompat.R.id.alertTitle);
         if (title != null) {

@@ -193,15 +193,18 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private void animateReactorTap() {
+        float pressDepth = 8f * getResources().getDisplayMetrics().density;
         btnConnectReactor.animate()
-                .scaleX(0.93f)
-                .scaleY(0.93f)
-                .setDuration(90)
+                .scaleX(0.92f)
+                .scaleY(0.92f)
+                .translationZ(-pressDepth)
+                .setDuration(95)
                 .withEndAction(() -> btnConnectReactor.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setInterpolator(new OvershootInterpolator(2.0f))
-                        .setDuration(220)
+                        .translationZ(0f)
+                        .setInterpolator(new OvershootInterpolator(2.2f))
+                        .setDuration(240)
                         .start())
                 .start();
     }

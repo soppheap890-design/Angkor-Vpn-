@@ -1,47 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Deep black foundation -->
+    <!-- Deep black luxury foundation -->
     <item>
-        <color android:color="@color/angkor_bg" />
+        <color android:color="#FF03050A" />
     </item>
-    <!-- Atmospheric Angkor Wat temple artwork -->
+    <!-- Cinematic 3D Angkor Wat silhouette with electric blue rim lighting -->
     <item>
         <bitmap
             android:gravity="fill"
-            android:src="@drawable/img_khmer_temple_bg_1797655550828" />
+            android:src="@drawable/img_angkor_luxury_dark_1797777178372" />
     </item>
-    <!-- Dark cinematic vignette for crisp frosted-glass contrast -->
+    <!-- Deep navy atmospheric depth vignette -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:centerColor="#4005070D"
-                android:endColor="#D905070D"
-                android:startColor="#9405070D"
+                android:centerColor="#28071426"
+                android:endColor="#C803050A"
+                android:startColor="#7203050A"
                 android:type="linear" />
         </shape>
     </item>
-    <!-- Upper electric blue temple halo reflection -->
+    <!-- Upper electric blue aura behind 3D Connect orb -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.33"
-                android:endColor="#0005070D"
-                android:gradientRadius="340dp"
-                android:startColor="#38168BFF"
+                android:centerY="0.30"
+                android:endColor="#0003050A"
+                android:gradientRadius="360dp"
+                android:startColor="#3C168BFF"
                 android:type="radial" />
         </shape>
     </item>
-    <!-- Lower subtle cyan water/glass reflection behind bottom bar -->
+    <!-- Lower cyan water-reflection glow behind floating navigation -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:centerX="0.5"
-                android:centerY="0.92"
-                android:endColor="#0005070D"
-                android:gradientRadius="260dp"
-                android:startColor="#2438BDF8"
+                android:centerY="0.90"
+                android:endColor="#0003050A"
+                android:gradientRadius="280dp"
+                android:startColor="#2A38BDF8"
                 android:type="radial" />
         </shape>
     </item>

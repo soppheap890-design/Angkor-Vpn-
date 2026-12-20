@@ -1,38 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="64dp"
     android:height="64dp"
     android:viewportWidth="64"
     android:viewportHeight="64">
-    <!-- Voxel Obsidian Cyber Shield -->
+
+    <!-- Outer royal champagne-gold shield halo -->
     <path
-        android:fillColor="#FF101522"
-        android:pathData="M32,4 L54,13 L54,31 C54,45.5 44.5,56.5 32,60 C19.5,56.5 10,45.5 10,31 L10,13 Z"
-        android:strokeWidth="2.5"
-        android:strokeColor="#FF38BDF8" />
-    <!-- Inner Neon Blue Trim -->
+        android:pathData="M32,3.5 C40,7.5 48,10.2 54.5,11.6 L54.5,29.8 C54.5,45.2 44.6,56.2 32,60.5 C19.4,56.2 9.5,45.2 9.5,29.8 L9.5,11.6 C16,10.2 24,7.5 32,3.5 Z"
+        android:strokeWidth="1.9"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="52"
+                android:endY="58"
+                android:startX="12"
+                android:startY="6"
+                android:type="linear">
+                <item android:color="#FF0E2346" android:offset="0" />
+                <item android:color="#FF061022" android:offset="0.58" />
+                <item android:color="#FF03050A" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="52"
+                android:endY="58"
+                android:startX="12"
+                android:startY="4"
+                android:type="linear">
+                <item android:color="#FFF3D999" android:offset="0" />
+                <item android:color="#FFD4AF37" android:offset="0.45" />
+                <item android:color="#FF38BDF8" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner sapphire crystal bezel -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M32,8.5 L49.5,15.8 L49.5,31 C49.5,42.8 41.8,52 32,55.2 C22.2,52 14.5,42.8 14.5,31 L14.5,15.8 Z"
-        android:strokeWidth="1"
-        android:strokeColor="#88168BFF" />
-    <!-- Voxel / Blocky Angkor Wat Silhouette -->
+        android:pathData="M32,7.6 C38.8,10.9 45.5,13.2 50.6,14.5 L50.6,29.6 C50.6,42.5 42.3,52.1 32,56.0 C21.7,52.1 13.4,42.5 13.4,29.6 L13.4,14.5 C18.5,13.2 25.2,10.9 32,7.6 Z"
+        android:strokeAlpha="0.62"
+        android:strokeColor="#FF7DD3FC"
+        android:strokeWidth="0.9" />
+
+    <!-- Subtle top-left crystal sheen facet -->
     <path
-        android:fillColor="#FF2563EB"
-        android:pathData="M16,41 L48,41 L48,45 L16,45 Z" />
-    <path
-        android:fillColor="#FF168BFF"
-        android:pathData="M19,35 L45,35 L45,41 L19,41 Z" />
-    <path
-        android:fillColor="#FF38BDF8"
-        android:pathData="M20,29 L26,29 L26,35 L20,35 Z M22,25 L24,25 L24,29 L22,29 Z" />
-    <path
+        android:fillAlpha="0.14"
         android:fillColor="#FFBAE6FD"
-        android:pathData="M28,22 L36,22 L36,35 L28,35 Z M30,17 L34,17 L34,22 L30,22 Z M31,13 L33,13 L33,17 L31,17 Z" />
+        android:pathData="M32,8.2 C25.4,11.4 18.9,13.6 14.0,14.9 L14.0,29.4 C14.0,33.0 14.6,36.4 15.8,39.5 L32,18 Z" />
+
+    <!-- Classic symmetrical Angkor Wat silhouette (refined curved lotus towers) -->
+    <!-- Horizon terrace reflection base -->
+    <path
+        android:fillAlpha="0.88"
+        android:fillColor="#FF168BFF"
+        android:pathData="M16.5,41.2 L47.5,41.2 L46.2,43.0 L17.8,43.0 Z" />
+
+    <!-- Subtle water reflection shimmer -->
+    <path
+        android:fillAlpha="0.40"
+        android:fillColor="#FF7DD3FC"
+        android:pathData="M21,44.4 L43,44.4 L42,45.5 L22,45.5 Z" />
+    <path
+        android:fillAlpha="0.24"
+        android:fillColor="#FFD4AF37"
+        android:pathData="M25.5,47.0 L38.5,47.0 L37.8,47.9 L26.2,47.9 Z" />
+
+    <!-- Outer colonnade gallery -->
+    <path
+        android:fillColor="#FF1E56A0"
+        android:pathData="M18.2,36.0 L45.8,36.0 L45.8,41.2 L18.2,41.2 Z" />
+
+    <!-- Left lotus spire -->
     <path
         android:fillColor="#FF38BDF8"
-        android:pathData="M38,29 L44,29 L44,35 L38,35 Z M40,25 L42,25 L42,29 L40,29 Z" />
+        android:pathData="M20.2,36.0 L20.2,31.2 C20.2,29.0 21.6,27.0 23.0,25.0 C24.4,27.0 25.8,29.0 25.8,31.2 L25.8,36.0 Z" />
+
+    <!-- Right lotus spire -->
     <path
-        android:fillColor="#FF05070D"
-        android:pathData="M30,36 L34,36 L34,45 L30,45 Z" />
+        android:fillColor="#FF38BDF8"
+        android:pathData="M38.2,36.0 L38.2,31.2 C38.2,29.0 39.6,27.0 41.0,25.0 C42.4,27.0 43.8,29.0 43.8,31.2 L43.8,36.0 Z" />
+
+    <!-- Center grand royal lotus tower -->
+    <path
+        android:pathData="M27.3,36.0 L27.3,27.0 C27.3,23.2 29.3,19.4 32,15.6 C34.7,19.4 36.7,23.2 36.7,27.0 L36.7,36.0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="32"
+                android:endY="36"
+                android:startX="32"
+                android:startY="15.6"
+                android:type="linear">
+                <item android:color="#FFF3D999" android:offset="0" />
+                <item android:color="#FFBAE6FD" android:offset="0.45" />
+                <item android:color="#FF38BDF8" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Delicate sanctuary archway -->
+    <path
+        android:fillColor="#FF040914"
+        android:pathData="M30.1,41.2 L30.1,36.6 C30.1,35.4 30.9,34.4 32,33.6 C33.1,34.4 33.9,35.4 33.9,36.6 L33.9,41.2 Z" />
+
+    <!-- Golden finial crown diamond -->
+    <path
+        android:fillColor="#FFF8E2A6"
+        android:pathData="M32,11.6 L33.4,13.6 L32,15.6 L30.6,13.6 Z" />
 </vector>

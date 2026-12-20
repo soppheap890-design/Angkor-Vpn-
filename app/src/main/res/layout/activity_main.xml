@@ -92,24 +92,47 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tv_app_title"
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
-                            android:letterSpacing="0.06"
-                            android:text="@string/app_name"
-                            android:textColor="@color/angkor_text_primary"
-                            android:textSize="19sp" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tv_app_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-black"
+                                android:letterSpacing="0.06"
+                                android:text="@string/app_name"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="18.5sp" />
+
+                            <TextView
+                                android:id="@+id/tv_vip_badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="18dp"
+                                android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_status_badge"
+                                android:fontFamily="sans-serif-black"
+                                android:gravity="center"
+                                android:letterSpacing="0.10"
+                                android:paddingHorizontal="6dp"
+                                android:tag="theme_badge"
+                                android:text="@string/badge_vip"
+                                android:textColor="@color/angkor_soft_gold"
+                                android:textSize="8sp" />
+                        </LinearLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
                             android:fontFamily="sans-serif-medium"
-                            android:letterSpacing="0.14"
+                            android:letterSpacing="0.15"
                             android:text="@string/brand_subtitle"
                             android:textColor="@color/angkor_soft_gold"
-                            android:textSize="9sp" />
+                            android:textSize="8.5sp" />
                     </LinearLayout>
 
                     <!-- Live Glass Status Badge -->
@@ -162,13 +185,15 @@
                     android:contentDescription="@null"
                     android:src="@drawable/bg_khmer_ornament_line" />
 
-                <!-- Centerpiece: Large Circular Frosted Glass Connect Orb with Neon Ring -->
+                <!-- Centerpiece: Large 3D Sculptural Circular Glass Connect Orb with Animated Neon Ring -->
                 <FrameLayout
                     android:id="@+id/reactor_container"
-                    android:layout_width="228dp"
-                    android:layout_height="228dp"
+                    android:layout_width="238dp"
+                    android:layout_height="238dp"
                     android:layout_marginTop="10dp"
-                    android:layout_marginBottom="8dp">
+                    android:layout_marginBottom="8dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <com.angkor.beta.NeonConnectionRingView
                         android:id="@+id/neon_ring_view"
@@ -177,13 +202,13 @@
 
                     <LinearLayout
                         android:id="@+id/btn_connect_reactor"
-                        android:layout_width="150dp"
-                        android:layout_height="150dp"
+                        android:layout_width="156dp"
+                        android:layout_height="156dp"
                         android:layout_gravity="center"
                         android:background="@drawable/btn_connect"
                         android:clickable="true"
                         android:contentDescription="@string/cd_connect_button"
-                        android:elevation="14dp"
+                        android:elevation="18dp"
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical">

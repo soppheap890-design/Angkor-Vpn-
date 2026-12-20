@@ -1,100 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#557DD3FC">
+    android:color="#667DD3FC">
     <item>
         <selector>
-            <!-- Connected: Electric Cyan glowing glass orb -->
+            <!-- Connected: 3D Illuminated Sapphire-Cyan Crystal Orb -->
             <item android:state_selected="true">
                 <layer-list>
+                    <!-- Deep outer metallic bevel ring -->
                     <item>
                         <shape android:shape="oval">
                             <gradient
-                                android:centerX="0.45"
-                                android:centerY="0.30"
-                                android:endColor="#D9082C4F"
-                                android:gradientRadius="104dp"
-                                android:startColor="#E838BDF8"
-                                android:type="radial" />
-                            <stroke
-                                android:width="2.5dp"
-                                android:color="#FF7DD3FC" />
+                                android:angle="315"
+                                android:endColor="#FF0B4F8A"
+                                android:startColor="#FF7DD3FC"
+                                android:type="linear" />
                         </shape>
                     </item>
-                    <!-- Upper glass reflection dome -->
-                    <item
-                        android:bottom="76dp"
-                        android:left="26dp"
-                        android:right="26dp"
-                        android:top="10dp">
+                    <!-- Inner 3D spherical glass body -->
+                    <item android:bottom="2.5dp" android:left="2.5dp" android:right="2.5dp" android:top="2.5dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.44"
+                                android:centerY="0.28"
+                                android:endColor="#F2072649"
+                                android:gradientRadius="108dp"
+                                android:startColor="#FF38BDF8"
+                                android:type="radial" />
+                            <stroke android:width="1dp" android:color="#88BAE6FD" />
+                        </shape>
+                    </item>
+                    <!-- Top specular crystal dome reflection -->
+                    <item android:bottom="76dp" android:left="26dp" android:right="26dp" android:top="10dp">
                         <shape android:shape="oval">
                             <gradient
                                 android:angle="270"
                                 android:endColor="#00FFFFFF"
-                                android:startColor="#48FFFFFF"
+                                android:startColor="#55FFFFFF"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                    <!-- Subtle bottom rim bounce light -->
+                    <item android:bottom="10dp" android:left="34dp" android:right="34dp" android:top="114dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="90"
+                                android:endColor="#007DD3FC"
+                                android:startColor="#487DD3FC"
                                 android:type="linear" />
                         </shape>
                     </item>
                 </layer-list>
             </item>
-            <!-- Connecting: Animated Neon Blue / Cyan glass orb -->
+            <!-- Connecting: 3D Energizing Electric Blue Orb -->
             <item android:state_activated="true">
                 <layer-list>
                     <item>
                         <shape android:shape="oval">
                             <gradient
-                                android:centerX="0.45"
-                                android:centerY="0.32"
-                                android:endColor="#D90B1C3A"
-                                android:gradientRadius="104dp"
-                                android:startColor="#E0168BFF"
-                                android:type="radial" />
-                            <stroke
-                                android:width="2.2dp"
-                                android:color="#E67DD3FC" />
+                                android:angle="315"
+                                android:endColor="#FF0D3A7A"
+                                android:startColor="#FF38BDF8"
+                                android:type="linear" />
                         </shape>
                     </item>
-                    <item
-                        android:bottom="78dp"
-                        android:left="28dp"
-                        android:right="28dp"
-                        android:top="10dp">
+                    <item android:bottom="2.5dp" android:left="2.5dp" android:right="2.5dp" android:top="2.5dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.44"
+                                android:centerY="0.28"
+                                android:endColor="#F2071836"
+                                android:gradientRadius="108dp"
+                                android:startColor="#FF168BFF"
+                                android:type="radial" />
+                            <stroke android:width="1dp" android:color="#787DD3FC" />
+                        </shape>
+                    </item>
+                    <item android:bottom="78dp" android:left="28dp" android:right="28dp" android:top="10dp">
                         <shape android:shape="oval">
                             <gradient
                                 android:angle="270"
-                                android:endColor="#007DD3FC"
-                                android:startColor="#3C7DD3FC"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#48BAE6FD"
                                 android:type="linear" />
                         </shape>
                     </item>
                 </layer-list>
             </item>
-            <!-- Disconnected: Sleek dark frosted glass orb with blue neon rim -->
+            <!-- Disconnected: 3D Obsidian Smoked-Glass Orb with Electric Blue Bevel -->
             <item>
                 <layer-list>
                     <item>
                         <shape android:shape="oval">
                             <gradient
-                                android:centerX="0.45"
-                                android:centerY="0.28"
-                                android:endColor="#E605070D"
-                                android:gradientRadius="104dp"
-                                android:startColor="#CF102242"
-                                android:type="radial" />
-                            <stroke
-                                android:width="2dp"
-                                android:color="#D9168BFF" />
+                                android:angle="315"
+                                android:endColor="#880B1C38"
+                                android:startColor="#E638BDF8"
+                                android:type="linear" />
                         </shape>
                     </item>
-                    <item
-                        android:bottom="80dp"
-                        android:left="30dp"
-                        android:right="30dp"
-                        android:top="10dp">
+                    <item android:bottom="2dp" android:left="2dp" android:right="2dp" android:top="2dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:centerX="0.42"
+                                android:centerY="0.26"
+                                android:endColor="#FA03060E"
+                                android:gradientRadius="110dp"
+                                android:startColor="#E811294E"
+                                android:type="radial" />
+                            <stroke android:width="1dp" android:color="#557DD3FC" />
+                        </shape>
+                    </item>
+                    <item android:bottom="80dp" android:left="28dp" android:right="28dp" android:top="9dp">
                         <shape android:shape="oval">
                             <gradient
                                 android:angle="270"
-                                android:endColor="#007DD3FC"
-                                android:startColor="#2C7DD3FC"
+                                android:endColor="#00FFFFFF"
+                                android:startColor="#34E0F2FE"
+                                android:type="linear" />
+                        </shape>
+                    </item>
+                    <item android:bottom="9dp" android:left="38dp" android:right="38dp" android:top="118dp">
+                        <shape android:shape="oval">
+                            <gradient
+                                android:angle="90"
+                                android:endColor="#0038BDF8"
+                                android:startColor="#30168BFF"
                                 android:type="linear" />
                         </shape>
                     </item>
