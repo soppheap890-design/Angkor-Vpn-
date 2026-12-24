@@ -34,6 +34,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
     private boolean autoReconnectPending = false;
     private int retryAttempt = 0;
     private int failoverCountInCycle = 0;
+    private Runnable pendingFailoverRunnable = null;
 
     private final Runnable reconnectRunnable = this::attemptReconnect;
 
@@ -74,12 +75,17 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         if (failedServerId != null && failedServerId.startsWith("imp_")) {
             return false;
         }
+        if (pendingFailoverRunnable != null) {
+            Log.d(TAG, "Failover switch already queued; ignoring duplicate trigger for " + failedServerId);
+            return true;
+        }
         if (failoverCountInCycle >= MAX_FAILOVERS_PER_CYCLE) {
             Log.w(TAG, "Reached max failover attempts (" + MAX_FAILOVERS_PER_CYCLE + ") in cycle");
             return false;
         }
         if (failedServerId != null) {
             triedServersInCycle.add(failedServerId);
+            freeServerManager.recordServerFailure(failedServerId);
             freeServerManager.markServerUnavailable(failedServerId);
         }
         VpnServer next = freeServerManager.selectNextAvailableServer(triedServersInCycle);
@@ -89,12 +95,25 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         failoverCountInCycle++;
         Log.i(TAG, "Auto-switching to backup relay (" + failoverCountInCycle + "): " + next.getDisplayHostname());
         openVpnManager.markReconnecting(next.getDisplayHostname());
-        mainHandler.postDelayed(() -> {
-            if (!manualStop && !openVpnManager.isManualDisconnectRequested()) {
-                openVpnManager.connect(next);
+        final Runnable task = () -> {
+            synchronized (AutoConnectManager.this) {
+                pendingFailoverRunnable = null;
+                if (manualStop || openVpnManager.isManualDisconnectRequested()) {
+                    return;
+                }
             }
-        }, 800L);
+            openVpnManager.connect(next);
+        };
+        pendingFailoverRunnable = task;
+        mainHandler.postDelayed(task, 800L);
         return true;
+    }
+
+    private synchronized void cancelPendingFailover() {
+        if (pendingFailoverRunnable != null) {
+            mainHandler.removeCallbacks(pendingFailoverRunnable);
+            pendingFailoverRunnable = null;
+        }
     }
 
     private synchronized void attemptReconnect() {
@@ -221,6 +240,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         retryAttempt = 0;
         failoverCountInCycle = 0;
         triedServersInCycle.clear();
+        cancelPendingFailover();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
@@ -230,6 +250,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         retryAttempt = 0;
         failoverCountInCycle = 0;
         triedServersInCycle.clear();
+        cancelPendingFailover();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
@@ -239,6 +260,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
         retryAttempt = 0;
         failoverCountInCycle = 0;
         triedServersInCycle.clear();
+        cancelPendingFailover();
         mainHandler.removeCallbacks(reconnectRunnable);
     }
 
@@ -267,6 +289,7 @@ public final class AutoConnectManager implements ConnectionMonitor.TelemetryList
     }
 
     public synchronized void release() {
+        cancelPendingFailover();
         mainHandler.removeCallbacks(reconnectRunnable);
         connectionMonitor.removeListener(this);
     }

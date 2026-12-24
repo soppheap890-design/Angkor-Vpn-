@@ -664,38 +664,53 @@ public class AngkorVpnRobolectricTest {
         assertTrue(StyleManager.hasPreviousStyle(context));
         assertEquals(OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
 
-        // Exercise all 2 styles x 6 themes = 12 combinations cleanly
+        // Exercise all 6 styles x 6 themes = 36 combinations cleanly
         int comboCount = 0;
+        java.util.Set<StyleManager.UiStyle.RingFace> seenFaces = new java.util.HashSet<>();
+        java.util.Set<Integer> seenPreviews = new java.util.HashSet<>();
         NeonParticleView particleView = new NeonParticleView(context);
         NeonConnectionRingView ringView = new NeonConnectionRingView(context);
         android.view.View sampleCard = new android.view.View(context);
 
         for (StyleManager.UiStyle style : StyleManager.UiStyle.values()) {
             StyleManager.saveStyle(context, style);
+            seenFaces.add(style.ringFace);
+            seenPreviews.add(style.previewImageRes);
+            assertTrue("Title must resolve for " + style,
+                    !context.getString(style.titleRes).isEmpty());
+            assertTrue("Description must resolve for " + style,
+                    !context.getString(style.descRes).isEmpty());
+
+            boolean expectAmbientOnly = !style.usesGlassEffects || style == StyleManager.UiStyle.MINIMAL_LESS;
             for (ThemeManager.AppTheme theme : ThemeManager.AppTheme.values()) {
                 ThemeManager.saveTheme(context, theme);
                 ThemeManager.applyToCard(sampleCard, theme, true, style);
                 particleView.setTheme(theme);
-                particleView.setAmbientOnly(!style.usesGlassEffects);
+                particleView.setAmbientOnly(expectAmbientOnly);
                 ringView.setTheme(theme);
-                ringView.setMaterialStyle(!style.usesGlassEffects);
+                ringView.setRingFace(style.ringFace);
 
-                assertEquals(!style.usesGlassEffects, particleView.isAmbientOnly());
-                assertEquals(!style.usesGlassEffects, ringView.isMaterialStyle());
+                assertEquals(expectAmbientOnly, particleView.isAmbientOnly());
+                assertEquals(style.ringFace, ringView.getRingFace());
                 assertNotNull(sampleCard.getBackground());
                 assertEquals("Switching style+theme must never disconnect active VPN",
                         OpenVpnManager.VpnState.CONNECTED, vpnManager.getCurrentState());
                 comboCount++;
             }
         }
-        assertEquals(12, comboCount);
+        assertEquals(6, StyleManager.UiStyle.values().length);
+        assertEquals(6, seenFaces.size());
+        assertEquals(6, seenPreviews.size());
+        assertEquals(36, comboCount);
 
-        // Restore previous switches from MATERIAL_DESIGN back to LIQUID_GLASS
-        StyleManager.saveStyle(context, StyleManager.UiStyle.LIQUID_GLASS);
-        StyleManager.saveStyle(context, StyleManager.UiStyle.MATERIAL_DESIGN);
+        // Restore previous switches from ROYAL_KHMER back to MINIMAL_LESS
+        StyleManager.saveStyle(context, StyleManager.UiStyle.MINIMAL_LESS);
+        assertTrue(StyleManager.isMinimalLess(context));
+        StyleManager.saveStyle(context, StyleManager.UiStyle.ROYAL_KHMER);
+        assertFalse(StyleManager.isMinimalLess(context));
         StyleManager.UiStyle restored = StyleManager.restorePreviousStyle(context);
-        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, restored);
-        assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertEquals(StyleManager.UiStyle.MINIMAL_LESS, restored);
+        assertEquals(StyleManager.UiStyle.MINIMAL_LESS, StyleManager.getCurrentStyle(context));
 
         // Clean up VPN state
         vpnManager.disconnect(true);
@@ -712,32 +727,76 @@ public class AngkorVpnRobolectricTest {
 
         android.view.View iosCard = activity.findViewById(R.id.card_style_ios);
         android.view.View androidCard = activity.findViewById(R.id.card_style_android);
+        android.view.View minimalCard = activity.findViewById(R.id.card_style_minimal);
+        android.view.View cyberCard = activity.findViewById(R.id.card_style_cyber);
+        android.view.View royalCard = activity.findViewById(R.id.card_style_royal);
+        android.view.View cloudCard = activity.findViewById(R.id.card_style_cloud);
         android.widget.ImageView iosPreview = activity.findViewById(R.id.iv_style_preview_ios);
         android.widget.ImageView androidPreview = activity.findViewById(R.id.iv_style_preview_android);
+        android.widget.ImageView minimalPreview = activity.findViewById(R.id.iv_style_preview_minimal);
+        android.widget.ImageView cyberPreview = activity.findViewById(R.id.iv_style_preview_cyber);
+        android.widget.ImageView royalPreview = activity.findViewById(R.id.iv_style_preview_royal);
+        android.widget.ImageView cloudPreview = activity.findViewById(R.id.iv_style_preview_cloud);
+        NeonConnectionRingView sampleRing = activity.findViewById(R.id.ring_style_sample_preview);
+
         assertNotNull(iosCard);
         assertNotNull(androidCard);
+        assertNotNull(minimalCard);
+        assertNotNull(cyberCard);
+        assertNotNull(royalCard);
+        assertNotNull(cloudCard);
         assertNotNull(iosPreview.getDrawable());
         assertNotNull(androidPreview.getDrawable());
+        assertNotNull(minimalPreview.getDrawable());
+        assertNotNull(cyberPreview.getDrawable());
+        assertNotNull(royalPreview.getDrawable());
+        assertNotNull(cloudPreview.getDrawable());
+        assertNotNull(sampleRing);
 
         assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getSavedStyle());
         assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.RingFace.NEON_GLOW, sampleRing.getRingFace());
 
         // Tapping Android Style card live-previews before saving
         androidCard.performClick();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, activity.getPreviewStyle());
         assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertEquals(StyleManager.UiStyle.RingFace.MATERIAL_CLEAN, sampleRing.getRingFace());
         assertFalse(activity.isFinishing());
 
         // Particle view switched into ambientOnly mode for Material Design live preview
         NeonParticleView npv = activity.findViewById(R.id.style_particle_view);
         assertTrue(npv.isAmbientOnly());
 
-        // Clicking Apply persists MATERIAL_DESIGN without finishing/recreating
+        // Verify all 4 new faces live-preview their ring faces
+        minimalCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.MINIMAL_LESS, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.RingFace.MINIMAL_HAIRLINE, sampleRing.getRingFace());
+        assertTrue(npv.isAmbientOnly());
+
+        cyberCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.CYBER_HUD, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.RingFace.CYBER_RADAR, sampleRing.getRingFace());
+
+        royalCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.ROYAL_KHMER, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.RingFace.ROYAL_COMPASS, sampleRing.getRingFace());
+
+        cloudCard.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(StyleManager.UiStyle.SOFT_CLOUD, activity.getPreviewStyle());
+        assertEquals(StyleManager.UiStyle.RingFace.SOFT_HALO, sampleRing.getRingFace());
+        assertFalse(npv.isAmbientOnly());
+
+        // Clicking Apply persists SOFT_CLOUD without finishing/recreating
         activity.findViewById(R.id.btn_apply_style).performClick();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, activity.getSavedStyle());
-        assertEquals(StyleManager.UiStyle.MATERIAL_DESIGN, StyleManager.getCurrentStyle(context));
+        assertEquals(StyleManager.UiStyle.SOFT_CLOUD, activity.getSavedStyle());
+        assertEquals(StyleManager.UiStyle.SOFT_CLOUD, StyleManager.getCurrentStyle(context));
         assertFalse(activity.isFinishing());
 
         // Clicking Restore Previous switches back to LIQUID_GLASS
@@ -745,6 +804,7 @@ public class AngkorVpnRobolectricTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals(StyleManager.UiStyle.LIQUID_GLASS, activity.getSavedStyle());
         assertEquals(StyleManager.UiStyle.LIQUID_GLASS, StyleManager.getCurrentStyle(context));
+        assertEquals(StyleManager.UiStyle.RingFace.NEON_GLOW, sampleRing.getRingFace());
         assertFalse(npv.isAmbientOnly());
         assertFalse(activity.isFinishing());
 
@@ -927,5 +987,94 @@ public class AngkorVpnRobolectricTest {
         assertEquals(ThemeManager.TAG_SKIP_TINT, logo.getTag());
         ctrl.pause().stop().destroy();
     }
+
+    @Test
+    public void testAuthFailedExitingNoprocessSingleFailoverAndCredentialsFallback() {
+        OpenVpnManager vpnManager = OpenVpnManager.getInstance(context);
+        AutoConnectManager autoConnect = AutoConnectManager.getInstance(context);
+        FreeServerManager serverManager = FreeServerManager.getInstance(context);
+        vpnManager.disconnect(true);
+        autoConnect.resetManualStopForUserConnect();
+        serverManager.clearCachedServerState();
+
+        String validAuthOvpn = "client\ndev tun\nproto tcp\nremote 203.0.113.91 443\n"
+                + "resolv-retry infinite\nnobind\npersist-key\npersist-tun\n"
+                + "auth-user-pass\n"
+                + "<ca>\n-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n</ca>\n";
+
+        // Public VPN Gate relay with blank username/password must fall back to vpn/vpn
+        VpnServer relay1 = new VpnServer("vg_auth_relay_1", "Japan Relay 1", "JP", "Japan");
+        relay1.setPublicRelay(true);
+        relay1.setOvpnConfig(validAuthOvpn);
+        relay1.setUsername("");
+        relay1.setPassword("");
+        relay1.setAvailable(true);
+
+        VpnServer relay2 = new VpnServer("vg_auth_relay_2", "Singapore Relay 2", "SG", "Singapore");
+        relay2.setPublicRelay(true);
+        relay2.setOvpnConfig(validAuthOvpn.replace("203.0.113.91", "203.0.113.92"));
+        relay2.setUsername("");
+        relay2.setPassword("");
+        relay2.setAvailable(true);
+
+        try {
+            java.lang.reflect.Method addMethod =
+                    FreeServerManager.class.getDeclaredMethod("addOrUpdateServer", VpnServer.class);
+            addMethod.setAccessible(true);
+            addMethod.invoke(serverManager, relay1);
+            addMethod.invoke(serverManager, relay2);
+        } catch (Exception e) {
+            throw new AssertionError("Failed to seed test relays", e);
+        }
+
+        assertTrue(vpnManager.connect(relay1));
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, vpnManager.getCurrentState());
+
+        // Replay exact logcat sequence: NONETWORK -> TCP_CONNECT -> WAIT -> AUTH -> GET_CONFIG -> AUTH_FAILED -> EXITING -> NOPROCESS
+        vpnManager.updateState("NONETWORK", "No network", 0, ConnectionStatus.LEVEL_NONETWORK, new Intent());
+        assertEquals(OpenVpnManager.VpnState.CONNECTING, vpnManager.getCurrentState());
+
+        vpnManager.updateState("TCP_CONNECT", "Connecting", 0, ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET, new Intent());
+        vpnManager.updateState("WAIT", "Waiting", 0, ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET, new Intent());
+        vpnManager.updateState("AUTH", "Authenticating", 0, ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED, new Intent());
+        vpnManager.updateState("GET_CONFIG", "Pulling config", 0, ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.AUTHENTICATING, vpnManager.getCurrentState());
+
+        vpnManager.updateState("AUTH_FAILED", "AUTH_FAILED", 0, ConnectionStatus.LEVEL_AUTH_FAILED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.RECONNECTING, vpnManager.getCurrentState());
+        assertTrue(serverManager.isInCooldown("vg_auth_relay_1"));
+
+        // Immediate EXITING + NOPROCESS from the dying process must be ignored (no duplicate failover or FAILED overwrite)
+        vpnManager.updateState("EXITING", "EXITING", 0, ConnectionStatus.LEVEL_NOTCONNECTED, new Intent());
+        vpnManager.updateState("NOPROCESS", "NOPROCESS", 0, ConnectionStatus.LEVEL_NOTCONNECTED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.RECONNECTING, vpnManager.getCurrentState());
+
+        // Duplicate failover call while already queued must not fail or double-increment
+        assertTrue(autoConnect.trySwitchToFailoverServer("vg_auth_relay_1"));
+
+        // Clean up and verify imported profile stops cleanly on AUTH_FAILED
+        vpnManager.disconnect(true);
+        autoConnect.resetManualStopForUserConnect();
+
+        VpnServer imported = new VpnServer("imp_custom_1", "My Custom", "KH", "Imported");
+        imported.setCustomImported(true);
+        imported.setPublicRelay(false);
+        imported.setOvpnConfig(validAuthOvpn);
+        imported.setUsername("user1");
+        imported.setPassword("badpass");
+        imported.setAvailable(true);
+
+        assertTrue(vpnManager.connect(imported));
+        vpnManager.updateState("AUTH_FAILED", "AUTH_FAILED", 0, ConnectionStatus.LEVEL_AUTH_FAILED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.AUTH_FAILED, vpnManager.getLastErrorCategory());
+
+        // Trailing EXITING/NOPROCESS must preserve AUTH_FAILED
+        vpnManager.updateState("EXITING", "EXITING", 0, ConnectionStatus.LEVEL_NOTCONNECTED, new Intent());
+        vpnManager.updateState("NOPROCESS", "NOPROCESS", 0, ConnectionStatus.LEVEL_NOTCONNECTED, new Intent());
+        assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
+        assertEquals(OpenVpnManager.ErrorCategory.AUTH_FAILED, vpnManager.getLastErrorCategory());
+    }
 }
+
 

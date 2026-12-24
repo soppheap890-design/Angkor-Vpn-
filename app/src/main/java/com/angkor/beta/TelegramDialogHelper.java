@@ -213,11 +213,12 @@ public final class TelegramDialogHelper {
             );
         }
 
+        int btnRadiusPx = Math.round(Math.min(24f, style.buttonCornerDp) * d);
         MaterialButton btnLater = root.findViewById(R.id.btn_telegram_later);
         if (btnLater != null) {
             ThemeManager.applyToPillOutline(btnLater, theme, style);
             btnLater.setTextColor(theme.textPrimary);
-            btnLater.setCornerRadius(Math.round((style.usesGlassEffects ? 18f : 14f) * d));
+            btnLater.setCornerRadius(btnRadiusPx);
         }
 
         MaterialButton btnJoin = root.findViewById(R.id.btn_telegram_join);
@@ -225,7 +226,7 @@ public final class TelegramDialogHelper {
             btnJoin.setBackgroundTintList(ColorStateList.valueOf(theme.accent));
             btnJoin.setTextColor(theme.textOnAccent);
             btnJoin.setIconTint(ColorStateList.valueOf(theme.textOnAccent));
-            btnJoin.setCornerRadius(Math.round((style.usesGlassEffects ? 18f : 14f) * d));
+            btnJoin.setCornerRadius(btnRadiusPx);
         }
     }
 }

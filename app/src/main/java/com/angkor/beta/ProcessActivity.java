@@ -251,14 +251,15 @@ public class ProcessActivity extends AppCompatActivity implements
         if (tvLogs != null) {
             tvLogs.setTextColor(theme.textSecondary);
         }
+        int btnRadiusPx = Math.round(Math.min(24f, style.buttonCornerDp) * d);
         if (btnReconnect != null) {
             ThemeManager.applyToPillOutline(btnReconnect, theme, style);
             btnReconnect.setTextColor(theme.textPrimary);
             btnReconnect.setIconTint(ColorStateList.valueOf(theme.accent));
-            btnReconnect.setCornerRadius(Math.round((style.usesGlassEffects ? 18f : 14f) * d));
+            btnReconnect.setCornerRadius(btnRadiusPx);
         }
         if (btnPrimaryAction != null) {
-            btnPrimaryAction.setCornerRadius(Math.round((style.usesGlassEffects ? 18f : 14f) * d));
+            btnPrimaryAction.setCornerRadius(btnRadiusPx);
         }
     }
 

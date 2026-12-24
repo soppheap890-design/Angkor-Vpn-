@@ -209,19 +209,32 @@
     <string name="theme_green_name">Green Emerald</string>
     <string name="theme_green_desc">Đen obsidian • Ngọc lục bảo sang trọng</string>
 
-    <!-- Dual UI Style System -->
+    <!-- Multi-Style UI System (6 faces x 6 themes = 36 combinations) -->
     <string name="setting_ui_style">Kiểu giao diện</string>
     <string name="title_ui_style">Kiểu giao diện</string>
-    <string name="subtitle_ui_style">Chuyển đổi bố cục trên cả 6 chủ đề mà không ngắt VPN</string>
+    <string name="subtitle_ui_style">6 kiểu cao cấp × 6 chủ đề màu mà không ngắt VPN</string>
     <string name="style_ios_name">iOS Style – Liquid Glass</string>
     <string name="style_ios_desc">Thẻ kính mờ trong suốt, làm mờ nền nhẹ, thanh điều hướng nổi, viền phát sáng và chuyển động đàn hồi.</string>
     <string name="style_ios_tag">LIQUID GLASS</string>
     <string name="style_android_name">Android Style – Material Design</string>
     <string name="style_android_desc">Bề mặt Material 3 sắc nét, thẻ bo góc 16dp, thanh điều hướng liền cạnh và tối ưu mượt mà.</string>
     <string name="style_android_tag">MATERIAL 3</string>
+    <string name="style_minimal_name">Less – Minimal Architecture</string>
+    <string name="style_minimal_desc">Tối giản siêu sạch, bề mặt lì, viền mảnh tinh tế, vòng kết nối đơn sắc yên tĩnh và không làm mờ.</string>
+    <string name="style_minimal_tag">LESS • MINIMAL</string>
+    <string name="style_cyber_name">Cyber HUD – Tactical Neon</string>
+    <string name="style_cyber_desc">Góc vát sắc nét, viền neon điện tử, thanh điều hướng chiến thuật và vòng radar xoay 24 vạch.</string>
+    <string name="style_cyber_tag">CYBER HUD</string>
+    <string name="style_royal_name">Royal Khmer – Gold Signature</string>
+    <string name="style_royal_desc">Viền vàng champagne, thẻ kính xanh sapphire, chiều sâu đền tháp và vòng la bàn hoa sen hoàng gia.</string>
+    <string name="style_royal_tag">ROYAL GOLD</string>
+    <string name="style_cloud_name">Soft Cloud – Plush Glass</string>
+    <string name="style_cloud_desc">Thẻ bo tròn mềm mại, nút viên thuốc mượt, hào quang dịu nhẹ và hiệu ứng nảy êm ái.</string>
+    <string name="style_cloud_tag">SOFT CLOUD</string>
     <string name="style_badge_active">ĐANG DÙNG</string>
     <string name="style_badge_preview">XEM TRƯỚC</string>
-    <string name="style_sample_title">Xem trước điều khiển</string>
+    <string name="style_sample_title">Xem trước giao diện &amp; nút bấm</string>
+    <string name="style_sample_ring_label">Hình dáng vòng nút kết nối thay đổi trực tiếp theo từng kiểu</string>
     <string name="style_sample_switch">Công tắc theo kiểu giao diện</string>
     <string name="style_sample_btn">Nút chính</string>
     <string name="style_sample_outline">Nút phụ</string>
@@ -234,6 +247,10 @@
     <string name="cd_style_selected">Đã chọn kiểu giao diện</string>
     <string name="cd_style_preview_ios">Xem trước giao diện iOS Style Liquid Glass</string>
     <string name="cd_style_preview_android">Xem trước giao diện Android Style Material Design</string>
+    <string name="cd_style_preview_minimal">Xem trước giao diện Less Minimal Architecture</string>
+    <string name="cd_style_preview_cyber">Xem trước giao diện Cyber HUD Tactical Neon</string>
+    <string name="cd_style_preview_royal">Xem trước giao diện Royal Khmer Gold Signature</string>
+    <string name="cd_style_preview_cloud">Xem trước giao diện Soft Cloud Plush Glass</string>
 
     <string name="section_legal">THÔNG TIN &amp; HỖ TRỢ</string>
     <string name="setting_telegram">Hỗ trợ Telegram chính thức</string>

@@ -466,8 +466,18 @@ public final class OpenVpnManager implements
         // Preserve strict TLS/cert hostname verification and supply reliable DNS fallback when not pushed
         profile.mName = server.getDisplayCountry();
         profile.mProfileCreator = appContext.getPackageName();
-        profile.mUsername = server.getUsername() != null ? server.getUsername() : "";
-        profile.mPassword = server.getPassword() != null ? server.getPassword() : "";
+        String effectiveUser = server.getUsername() != null ? server.getUsername() : "";
+        String effectivePass = server.getPassword() != null ? server.getPassword() : "";
+        if (server.isPublicRelay() && !server.isCustomImported()) {
+            if (TextUtils.isEmpty(effectiveUser)) {
+                effectiveUser = "vpn";
+            }
+            if (TextUtils.isEmpty(effectivePass)) {
+                effectivePass = "vpn";
+            }
+        }
+        profile.mUsername = effectiveUser;
+        profile.mPassword = effectivePass;
         if (!profile.mUsePull && TextUtils.isEmpty(profile.mDNS1)) {
             profile.mOverrideDNS = true;
             profile.mDNS1 = "1.1.1.1";
@@ -476,7 +486,9 @@ public final class OpenVpnManager implements
 
         if (profile.isUserPWAuth() && profile.needUserPWInput(null, null) != 0) {
             lastConfigStatus = "AUTH_REQUIRED";
-            freeServerManager.markServerUnavailable(server.getId());
+            if (!server.isCustomImported()) {
+                freeServerManager.markServerUnavailable(server.getId());
+            }
             markFailed(ErrorCategory.AUTH_FAILED, appContext.getString(R.string.err_auth_failed));
             return false;
         }
@@ -547,6 +559,9 @@ public final class OpenVpnManager implements
 
     public void markReconnecting(String detail) {
         cancelConnectTimeout();
+        pendingFailureReason = null;
+        pendingErrorCategory = ErrorCategory.NONE;
+        suppressStaleDisconnectUntilMs = Math.max(suppressStaleDisconnectUntilMs, System.currentTimeMillis() + 3_500L);
         updateInternalState(VpnState.RECONNECTING, detail != null ? detail : "");
     }
 
@@ -747,10 +762,18 @@ public final class OpenVpnManager implements
             case LEVEL_WAITING_FOR_USER_INPUT:
             case LEVEL_AUTH_FAILED:
                 cancelConnectTimeout();
-                stopOpenVpnServiceOnly();
-                if (!manualDisconnectRequested
-                        && AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(activeServerId)) {
-                    return;
+                String authFailedServerId = activeServerId;
+                pendingFailureReason = null;
+                pendingErrorCategory = ErrorCategory.NONE;
+                if (!manualDisconnectRequested && authFailedServerId != null && !authFailedServerId.startsWith("imp_")) {
+                    freeServerManager.recordServerFailure(authFailedServerId);
+                    suppressStaleDisconnectUntilMs = System.currentTimeMillis() + 3_500L;
+                    stopOpenVpnServiceOnly();
+                    if (AutoConnectManager.getInstance(appContext).trySwitchToFailoverServer(authFailedServerId)) {
+                        return;
+                    }
+                } else {
+                    stopOpenVpnServiceOnly();
                 }
                 markAuthFailed(appContext.getString(R.string.err_auth_failed));
                 break;
@@ -765,7 +788,10 @@ public final class OpenVpnManager implements
             case LEVEL_NOTCONNECTED:
             case UNKNOWN_LEVEL:
             default:
-                boolean isStaleTeardownEvent = (detail == null || detail.isEmpty() || "NOPROCESS".equalsIgnoreCase(detail));
+                boolean isStaleTeardownEvent = (detail == null
+                        || detail.isEmpty()
+                        || "NOPROCESS".equalsIgnoreCase(detail)
+                        || "EXITING".equalsIgnoreCase(detail));
                 if (!manualDisconnectRequested
                         && isStaleTeardownEvent
                         && pendingErrorCategory == ErrorCategory.NONE
@@ -774,7 +800,7 @@ public final class OpenVpnManager implements
                         && (currentState == VpnState.CONNECTING
                         || currentState == VpnState.AUTHENTICATING
                         || currentState == VpnState.RECONNECTING)) {
-                    Log.d(TAG, "Ignoring stale NOPROCESS/NOTCONNECTED from previous tunnel teardown");
+                    Log.d(TAG, "Ignoring stale teardown event (" + detail + ") during transition/failover");
                     break;
                 }
                 cancelConnectTimeout();

@@ -7,4 +7,16 @@
     <item name="tag_theme_bg_role" type="id" />
     <item name="tag_theme_tint_role" type="id" />
     <item name="tag_theme_base_alpha" type="id" />
+    <item name="card_style_ios" type="id" />
+    <item name="card_style_android" type="id" />
+    <item name="card_style_minimal" type="id" />
+    <item name="card_style_cyber" type="id" />
+    <item name="card_style_royal" type="id" />
+    <item name="card_style_cloud" type="id" />
+    <item name="iv_style_preview_ios" type="id" />
+    <item name="iv_style_preview_android" type="id" />
+    <item name="iv_style_preview_minimal" type="id" />
+    <item name="iv_style_preview_cyber" type="id" />
+    <item name="iv_style_preview_royal" type="id" />
+    <item name="iv_style_preview_cloud" type="id" />
 </resources>

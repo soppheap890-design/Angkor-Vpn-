@@ -209,19 +209,32 @@
     <string name="theme_green_name">Green Emerald</string>
     <string name="theme_green_desc">ផ្ទៃខ្មៅ • ពន្លឺត្បូងមរកតប្រណិត</string>
 
-    <!-- Dual UI Style System -->
+    <!-- Multi-Style UI System (6 faces x 6 themes = 36 combinations) -->
     <string name="setting_ui_style">ទម្រង់ចំណុចប្រទាក់</string>
     <string name="title_ui_style">ទម្រង់ចំណុចប្រទាក់</string>
-    <string name="subtitle_ui_style">ប្តូរទម្រង់រចនាជាមួយគ្រប់រចនាប័ទ្មទាំង ៦ ដោយមិនផ្តាច់ VPN</string>
+    <string name="subtitle_ui_style">ទម្រង់ប្រណិត ៦ × ពណ៌រចនាប័ទ្ម ៦ ដោយមិនផ្តាច់ VPN</string>
     <string name="style_ios_name">iOS Style – Liquid Glass</string>
     <string name="style_ios_desc">ផ្ទាំងកញ្ចក់ថ្លាព្រិលស្រាល របារខាងក្រោមអណ្តែត គែមភ្លឺស្រទន់ និងចលនារលូនបែបស្ព្រីង។</string>
     <string name="style_ios_tag">LIQUID GLASS</string>
     <string name="style_android_name">Android Style – Material Design</string>
     <string name="style_android_desc">ផ្ទៃ Material 3 ស្អាតទំនើប កាតជ្រុងមូល 16dp របារខាងក្រោមពេញទទឹង និងសន្សំសំចៃ GPU។</string>
     <string name="style_android_tag">MATERIAL 3</string>
+    <string name="style_minimal_name">Less – Minimal Architecture</string>
+    <string name="style_minimal_desc">រចនាសាមញ្ញស្អាតបំផុត ផ្ទៃម៉ាត់ គែមស្តើង រង្វង់តភ្ជាប់ស្ងប់ស្ងាត់ និងគ្មានភាពព្រិល។</string>
+    <string name="style_minimal_tag">LESS • MINIMAL</string>
+    <string name="style_cyber_name">Cyber HUD – Tactical Neon</string>
+    <string name="style_cyber_desc">ជ្រុងកាត់មុតស្រួច គែមណេអុងភ្លឺច្បាស់ របារអណ្តែតបែបយុទ្ធសាស្ត្រ និងរង្វង់រ៉ាដាបង្វិល។</string>
+    <string name="style_cyber_tag">CYBER HUD</string>
+    <string name="style_royal_name">Royal Khmer – Gold Signature</string>
+    <string name="style_royal_desc">គែមពណ៌មាសស្រទន់ ផ្ទាំងកញ្ចក់ខៀវចាស់ សម្រស់ប្រាសាទ និងរង្វង់ត្រីវិស័យផ្កាឈូកមាស។</string>
+    <string name="style_royal_tag">ROYAL GOLD</string>
+    <string name="style_cloud_name">Soft Cloud – Plush Glass</string>
+    <string name="style_cloud_desc">កាតមូលទន់ភ្លន់ ប៊ូតុងរាងថ្នាំគ្រាប់ ពន្លឺជុំវិញស្រទន់ និងចលនារលូនដូចពពក។</string>
+    <string name="style_cloud_tag">SOFT CLOUD</string>
     <string name="style_badge_active">កំពុងប្រើ</string>
     <string name="style_badge_preview">មើលជាមុន</string>
-    <string name="style_sample_title">មើលគំរូប៊ូតុងផ្ទាល់</string>
+    <string name="style_sample_title">មើលគំរូមុខ និងប៊ូតុងផ្ទាល់</string>
+    <string name="style_sample_ring_label">ទម្រង់រង្វង់ប៊ូតុងតភ្ជាប់ផ្លាស់ប្តូរផ្ទាល់តាមមុខនីមួយៗ</string>
     <string name="style_sample_switch">កុងតាក់រចនាតាមទម្រង់</string>
     <string name="style_sample_btn">ប៊ូតុងចម្បង</string>
     <string name="style_sample_outline">បន្ទាប់បន្សំ</string>
@@ -234,6 +247,10 @@
     <string name="cd_style_selected">បានជ្រើសទម្រង់ចំណុចប្រទាក់</string>
     <string name="cd_style_preview_ios">រូបគំរូទម្រង់ iOS Style Liquid Glass</string>
     <string name="cd_style_preview_android">រូបគំរូទម្រង់ Android Style Material Design</string>
+    <string name="cd_style_preview_minimal">រូបគំរូទម្រង់ Less Minimal Architecture</string>
+    <string name="cd_style_preview_cyber">រូបគំរូទម្រង់ Cyber HUD Tactical Neon</string>
+    <string name="cd_style_preview_royal">រូបគំរូទម្រង់ Royal Khmer Gold Signature</string>
+    <string name="cd_style_preview_cloud">រូបគំរូទម្រង់ Soft Cloud Plush Glass</string>
 
     <string name="section_legal">ព័ត៌មាន និងជំនួយ</string>
     <string name="setting_telegram">ជំនួយផ្លូវការតាម Telegram</string>

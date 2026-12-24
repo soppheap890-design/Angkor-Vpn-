@@ -559,7 +559,17 @@ public final class ThemeManager {
         if (templeBg instanceof ImageView) {
             root.setBackgroundColor(theme.bgSolid);
             ((ImageView) templeBg).setImageResource(theme.bgDrawableRes);
-            templeBg.setAlpha(safeStyle.usesGlassEffects ? 1.0f : (theme.isLight ? 0.16f : 0.24f));
+            float bgAlpha;
+            if (safeStyle == StyleManager.UiStyle.MINIMAL_LESS) {
+                bgAlpha = theme.isLight ? 0.06f : 0.10f;
+            } else if (safeStyle == StyleManager.UiStyle.MATERIAL_DESIGN) {
+                bgAlpha = theme.isLight ? 0.16f : 0.24f;
+            } else if (safeStyle == StyleManager.UiStyle.CYBER_HUD) {
+                bgAlpha = theme.isLight ? 0.45f : 0.70f;
+            } else {
+                bgAlpha = 1.0f;
+            }
+            templeBg.setAlpha(bgAlpha);
         } else {
             root.setBackgroundResource(theme.bgDrawableRes);
         }
@@ -613,13 +623,13 @@ public final class ThemeManager {
         if (view instanceof NeonParticleView) {
             NeonParticleView npv = (NeonParticleView) view;
             npv.setTheme(theme);
-            npv.setAmbientOnly(!safeStyle.usesGlassEffects);
+            npv.setAmbientOnly(!safeStyle.usesGlassEffects || safeStyle == StyleManager.UiStyle.MINIMAL_LESS);
             return;
         }
         if (view instanceof NeonConnectionRingView) {
             NeonConnectionRingView ring = (NeonConnectionRingView) view;
             ring.setTheme(theme);
-            ring.setMaterialStyle(!safeStyle.usesGlassEffects);
+            ring.setRingFace(safeStyle.ringFace);
             return;
         }
 
@@ -1039,6 +1049,15 @@ public final class ThemeManager {
         }
         StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
         float d = view.getResources().getDisplayMetrics().density;
+        if (safeStyle == StyleManager.UiStyle.MINIMAL_LESS) {
+            GradientDrawable pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.RECTANGLE);
+            pill.setCornerRadius(6f * d);
+            pill.setColor(adjustAlpha(theme.accent, theme.isLight ? 0.10f : 0.16f));
+            pill.setStroke(Math.max(1, Math.round(0.8f * d)), adjustAlpha(theme.accent, 0.45f));
+            view.setBackground(pill);
+            return;
+        }
         if (!safeStyle.usesGlassEffects) {
             // Material 3 solid stadium indicator pill without border or top glowing line
             GradientDrawable pill = new GradientDrawable();
@@ -1049,23 +1068,28 @@ public final class ThemeManager {
             return;
         }
 
+        int pillAccent = safeStyle.goldTrim ? theme.goldAccent : theme.accentBright;
         GradientDrawable pill = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{theme.accentSoft, adjustAlpha(theme.accent, 0.10f)}
+                new int[]{
+                        safeStyle.goldTrim ? adjustAlpha(theme.goldAccent, 0.24f) : theme.accentSoft,
+                        adjustAlpha(safeStyle.goldTrim ? theme.goldAccent : theme.accent, 0.10f)
+                }
         );
-        pill.setCornerRadius(16f * d);
-        pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.accentBright, 0.62f));
+        float pillRadius = safeStyle == StyleManager.UiStyle.CYBER_HUD ? 6f : (safeStyle == StyleManager.UiStyle.SOFT_CLOUD ? 99f : 16f);
+        pill.setCornerRadius(pillRadius * d);
+        pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(pillAccent, 0.68f));
 
         GradientDrawable topGlow = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x00FFFFFF, theme.accentBright, 0x00FFFFFF}
+                new int[]{0x00FFFFFF, pillAccent, 0x00FFFFFF}
         );
         topGlow.setCornerRadius(2f * d);
 
         LayerDrawable layer = new LayerDrawable(new Drawable[]{pill, topGlow});
         layer.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
         layer.setLayerHeight(1, Math.max(1, Math.round(2f * d)));
-        int side = Math.round(10f * d);
+        int side = Math.round((safeStyle == StyleManager.UiStyle.CYBER_HUD ? 4f : 10f) * d);
         layer.setLayerInset(1, side, 0, side, 0);
         view.setBackground(layer);
     }
@@ -1147,13 +1171,20 @@ public final class ThemeManager {
         int padB = view.getPaddingBottom();
 
         GradientDrawable fill;
-        if (safeStyle.usesGlassEffects) {
+        if (safeStyle == StyleManager.UiStyle.MINIMAL_LESS) {
+            fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.RECTANGLE);
+            fill.setCornerRadius(safeStyle.buttonCornerDp * d);
+            fill.setColor(Color.TRANSPARENT);
+            fill.setStroke(Math.max(1, Math.round(0.8f * d)), adjustAlpha(theme.textMuted, 0.42f));
+        } else if (safeStyle.usesGlassEffects) {
             fill = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{theme.cardStart, theme.cardEnd}
             );
             fill.setCornerRadius(safeStyle.buttonCornerDp * d);
-            fill.setStroke(Math.max(1, Math.round(1f * d)), theme.cardBorderActive);
+            fill.setStroke(Math.max(1, Math.round(1f * d)),
+                    safeStyle.goldTrim ? adjustAlpha(theme.goldAccent, 0.72f) : theme.cardBorderActive);
         } else {
             fill = new GradientDrawable();
             fill.setShape(GradientDrawable.RECTANGLE);
@@ -1190,13 +1221,20 @@ public final class ThemeManager {
         int padB = view.getPaddingBottom();
 
         GradientDrawable pill;
-        if (safeStyle.usesGlassEffects) {
+        if (safeStyle == StyleManager.UiStyle.MINIMAL_LESS) {
+            pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.RECTANGLE);
+            pill.setCornerRadius(4f * d);
+            pill.setColor(Color.TRANSPARENT);
+            pill.setStroke(Math.max(1, Math.round(0.8f * d)), adjustAlpha(theme.textMuted, 0.35f));
+        } else if (safeStyle.usesGlassEffects) {
             pill = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{theme.cardStart, theme.cardEnd}
             );
-            pill.setCornerRadius(99f * d);
-            pill.setStroke(Math.max(1, Math.round(1f * d)), adjustAlpha(theme.goldAccent, 0.55f));
+            pill.setCornerRadius((safeStyle == StyleManager.UiStyle.CYBER_HUD ? 4f : 99f) * d);
+            pill.setStroke(Math.max(1, Math.round(1f * d)),
+                    adjustAlpha(safeStyle.goldTrim ? theme.goldAccent : theme.accentBright, safeStyle.goldTrim ? 0.85f : 0.55f));
         } else {
             pill = new GradientDrawable();
             pill.setShape(GradientDrawable.RECTANGLE);
@@ -1215,6 +1253,22 @@ public final class ThemeManager {
             Context context, AppTheme theme, boolean active, float cornerDp, StyleManager.UiStyle style) {
         float d = context.getResources().getDisplayMetrics().density;
         StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
+
+        if (safeStyle == StyleManager.UiStyle.MINIMAL_LESS) {
+            // Ultra-minimal flat matte card with razor hairline border and zero glow
+            int surfaceColor = theme.isLight
+                    ? (active ? 0xFFFFFFFF : 0xFFF8FAFC)
+                    : blendOpaque(theme.bgSolid, theme.textPrimary, active ? 0.055f : 0.025f);
+            int strokeColor = active
+                    ? adjustAlpha(theme.accent, 0.72f)
+                    : adjustAlpha(theme.textMuted, theme.isLight ? 0.20f : 0.16f);
+            GradientDrawable body = new GradientDrawable();
+            body.setShape(GradientDrawable.RECTANGLE);
+            body.setCornerRadius(cornerDp * d);
+            body.setColor(surfaceColor);
+            body.setStroke(Math.max(1, Math.round((active ? 1.1f : 0.7f) * d)), strokeColor);
+            return body;
+        }
 
         if (!safeStyle.usesGlassEffects) {
             // Material 3 clean tonal elevated card: solid/near-opaque fill, crisp border, zero glow/sheen
@@ -1237,13 +1291,24 @@ public final class ThemeManager {
             return body;
         }
 
-        int strokePx = Math.max(1, Math.round((active ? 1.4f : 1.0f) * d));
-        int glowInset = Math.round((active ? 2.0f : 1.2f) * d);
+        boolean isCyber = safeStyle == StyleManager.UiStyle.CYBER_HUD;
+        boolean isRoyal = safeStyle.goldTrim;
+        boolean isCloud = safeStyle == StyleManager.UiStyle.SOFT_CLOUD;
+
+        int strokePx = Math.max(1, Math.round((active ? (isCyber ? 1.6f : 1.4f) : 1.0f) * d));
+        int glowInset = Math.round((active ? (isCloud ? 3.0f : 2.0f) : (isCloud ? 1.8f : 1.2f)) * d);
+
+        int glowColor = isRoyal
+                ? adjustAlpha(theme.goldAccent, active ? 0.24f : 0.10f)
+                : (active ? adjustAlpha(theme.accent, isCloud ? 0.26f : 0.22f) : theme.cardGlow);
+        int borderColor = isRoyal
+                ? adjustAlpha(theme.goldAccent, active ? 0.92f : 0.48f)
+                : (active ? theme.cardBorderActive : (isCyber ? adjustAlpha(theme.accent, 0.55f) : theme.cardBorder));
 
         GradientDrawable glow = new GradientDrawable();
         glow.setShape(GradientDrawable.RECTANGLE);
-        glow.setCornerRadius((cornerDp + 1.5f) * d);
-        glow.setColor(active ? adjustAlpha(theme.accent, 0.22f) : theme.cardGlow);
+        glow.setCornerRadius((cornerDp + (isCloud ? 2.5f : 1.5f)) * d);
+        glow.setColor(glowColor);
 
         GradientDrawable body = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -1252,18 +1317,19 @@ public final class ThemeManager {
                         : new int[]{theme.cardStart, theme.cardEnd}
         );
         body.setCornerRadius(cornerDp * d);
-        body.setStroke(strokePx, active ? theme.cardBorderActive : theme.cardBorder);
+        body.setStroke(strokePx, borderColor);
 
+        int sheenColor = isRoyal ? adjustAlpha(0xFFF3D999, 0.72f) : theme.cardHighlight;
         GradientDrawable sheen = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x00FFFFFF, theme.cardHighlight, 0x00FFFFFF}
+                new int[]{0x00FFFFFF, sheenColor, 0x00FFFFFF}
         );
         sheen.setCornerRadius(2f * d);
 
         LayerDrawable layer = new LayerDrawable(new Drawable[]{glow, body, sheen});
         layer.setLayerInset(1, glowInset, glowInset, glowInset, glowInset);
-        int sheenH = Math.max(1, Math.round(1.5f * d));
-        int sheenSide = Math.round(20f * d);
+        int sheenH = Math.max(1, Math.round((isCyber ? 2.0f : 1.5f) * d));
+        int sheenSide = Math.round((isCyber ? 8f : isCloud ? 26f : 20f) * d);
         int sheenTop = glowInset + Math.max(1, Math.round(1f * d));
         layer.setLayerGravity(2, Gravity.TOP | Gravity.FILL_HORIZONTAL);
         layer.setLayerHeight(2, sheenH);
@@ -1273,6 +1339,14 @@ public final class ThemeManager {
 
     private static Drawable buildNavBarDrawable(Context context, AppTheme theme, StyleManager.UiStyle style) {
         float d = context.getResources().getDisplayMetrics().density;
+        if (style == StyleManager.UiStyle.MINIMAL_LESS) {
+            ColorDrawable bg = new ColorDrawable(theme.isLight ? 0xFFFFFFFF : blendOpaque(theme.bgSolid, theme.textPrimary, 0.02f));
+            ColorDrawable topLine = new ColorDrawable(adjustAlpha(theme.textMuted, theme.isLight ? 0.16f : 0.14f));
+            LayerDrawable layer = new LayerDrawable(new Drawable[]{bg, topLine});
+            layer.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
+            layer.setLayerHeight(1, Math.max(1, Math.round(0.75f * d)));
+            return layer;
+        }
         if (!style.usesGlassEffects) {
             // Material 3 docked full-width tonal bar with crisp 1dp top hairline
             int surfaceColor = theme.isLight
@@ -1286,23 +1360,27 @@ public final class ThemeManager {
             return layer;
         }
 
+        boolean isRoyal = style.goldTrim;
+        boolean isCyber = style == StyleManager.UiStyle.CYBER_HUD;
+        float radiusDp = style.navCornerDp > 0f ? style.navCornerDp : 26f;
         int glowInset = Math.round(1.5f * d);
 
         GradientDrawable glow = new GradientDrawable();
         glow.setShape(GradientDrawable.RECTANGLE);
-        glow.setCornerRadius(27f * d);
-        glow.setColor(adjustAlpha(theme.accent, theme.isLight ? 0.14f : 0.20f));
+        glow.setCornerRadius((radiusDp + 1f) * d);
+        glow.setColor(adjustAlpha(isRoyal ? theme.goldAccent : theme.accent, theme.isLight ? 0.14f : 0.20f));
 
         GradientDrawable body = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{theme.navBarStart, theme.navBarEnd}
         );
-        body.setCornerRadius(26f * d);
-        body.setStroke(Math.max(1, Math.round(1f * d)), theme.cardBorder);
+        body.setCornerRadius(radiusDp * d);
+        body.setStroke(Math.max(1, Math.round(1f * d)),
+                isRoyal ? adjustAlpha(theme.goldAccent, 0.60f) : (isCyber ? adjustAlpha(theme.accent, 0.65f) : theme.cardBorder));
 
         GradientDrawable sheen = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x00FFFFFF, theme.cardHighlight, 0x00FFFFFF}
+                new int[]{0x00FFFFFF, isRoyal ? adjustAlpha(0xFFF3D999, 0.72f) : theme.cardHighlight, 0x00FFFFFF}
         );
         sheen.setCornerRadius(2f * d);
 
@@ -1310,7 +1388,7 @@ public final class ThemeManager {
         layer.setLayerInset(1, glowInset, glowInset, glowInset, glowInset);
         layer.setLayerGravity(2, Gravity.TOP | Gravity.FILL_HORIZONTAL);
         layer.setLayerHeight(2, Math.max(1, Math.round(1.5f * d)));
-        int side = Math.round(26f * d);
+        int side = Math.round((isCyber ? 10f : 26f) * d);
         layer.setLayerInset(2, side, glowInset + Math.round(1f * d), side, 0);
         return layer;
     }

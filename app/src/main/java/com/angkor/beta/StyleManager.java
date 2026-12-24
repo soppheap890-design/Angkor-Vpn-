@@ -10,11 +10,14 @@ import android.view.animation.OvershootInterpolator;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 /**
- * Reusable Dual UI Style Engine supporting two native Android interface designs:
- *  - iOS Style (Liquid Glass): translucent frosted glass, glowing rim borders, floating capsule nav,
- *    spring-like motion, atmospheric blur (auto-disabled on low-RAM/low-core devices).
- *  - Android Style (Material Design): crisp Material 3 tonal surfaces, clean rounded cards,
- *    docked full-width navigation bar, standard ripple feedback, zero particle/blur overhead.
+ * Multi-Style Interface Engine supporting 6 distinct visual "faces" that combine freely
+ * with all 6 ThemeManager color palettes (36 combinations):
+ *  - LIQUID_GLASS (iOS Style): translucent frosted glass, glowing rim, floating capsule nav.
+ *  - MATERIAL_DESIGN (Android Style): crisp Material 3 tonal surfaces, docked bar, ripple feedback.
+ *  - MINIMAL_LESS (Less Style): ultra-clean matte hairline cards, quiet single-arc ring, zero clutter.
+ *  - CYBER_HUD (Cyber HUD): sharp beveled tactical corners, neon edge trim, dual-dash radar ring.
+ *  - ROYAL_KHMER (Royal Khmer): champagne-gold rims, deep sapphire glass, golden lotus compass ring.
+ *  - SOFT_CLOUD (Soft Cloud): pillowy extra-rounded pill cards, velvety glow, silky spring motion.
  *
  * Persists selection & previous style via SharedPreferences and switches in-place without
  * recreating Activities or disconnecting active OpenVPN sessions.
@@ -38,7 +41,11 @@ public final class StyleManager {
                 26f,
                 26f,
                 24f,
-                true
+                true,
+                true,
+                false,
+                false,
+                RingFace.NEON_GLOW
         ),
         MATERIAL_DESIGN(
                 "android_material",
@@ -50,8 +57,85 @@ public final class StyleManager {
                 14f,
                 0f,
                 28f,
-                false
+                false,
+                false,
+                false,
+                false,
+                RingFace.MATERIAL_CLEAN
+        ),
+        MINIMAL_LESS(
+                "minimal_less",
+                R.string.style_minimal_name,
+                R.string.style_minimal_desc,
+                R.string.style_minimal_tag,
+                R.drawable.img_style_minimal_less_1798130604564,
+                12f,
+                10f,
+                0f,
+                18f,
+                false,
+                false,
+                true,
+                false,
+                RingFace.MINIMAL_HAIRLINE
+        ),
+        CYBER_HUD(
+                "cyber_hud",
+                R.string.style_cyber_name,
+                R.string.style_cyber_desc,
+                R.string.style_cyber_tag,
+                R.drawable.img_style_cyber_hud_1798130605198,
+                8f,
+                6f,
+                10f,
+                10f,
+                true,
+                true,
+                false,
+                false,
+                RingFace.CYBER_RADAR
+        ),
+        ROYAL_KHMER(
+                "royal_khmer",
+                R.string.style_royal_name,
+                R.string.style_royal_desc,
+                R.string.style_royal_tag,
+                R.drawable.img_style_royal_khmer_clean_1798130632605,
+                22f,
+                22f,
+                24f,
+                24f,
+                true,
+                true,
+                false,
+                true,
+                RingFace.ROYAL_COMPASS
+        ),
+        SOFT_CLOUD(
+                "soft_cloud",
+                R.string.style_cloud_name,
+                R.string.style_cloud_desc,
+                R.string.style_cloud_tag,
+                R.drawable.img_style_soft_cloud_1798130606821,
+                30f,
+                99f,
+                32f,
+                30f,
+                true,
+                true,
+                false,
+                false,
+                RingFace.SOFT_HALO
         );
+
+        public enum RingFace {
+            NEON_GLOW,
+            MATERIAL_CLEAN,
+            MINIMAL_HAIRLINE,
+            CYBER_RADAR,
+            ROYAL_COMPASS,
+            SOFT_HALO
+        }
 
         public final String key;
         public final int titleRes;
@@ -63,6 +147,10 @@ public final class StyleManager {
         public final float navCornerDp;
         public final float dialogCornerDp;
         public final boolean usesGlassEffects;
+        public final boolean floatingNav;
+        public final boolean ultraMinimal;
+        public final boolean goldTrim;
+        public final RingFace ringFace;
 
         UiStyle(
                 String key,
@@ -74,7 +162,11 @@ public final class StyleManager {
                 float buttonCornerDp,
                 float navCornerDp,
                 float dialogCornerDp,
-                boolean usesGlassEffects) {
+                boolean usesGlassEffects,
+                boolean floatingNav,
+                boolean ultraMinimal,
+                boolean goldTrim,
+                RingFace ringFace) {
             this.key = key;
             this.titleRes = titleRes;
             this.descRes = descRes;
@@ -85,6 +177,10 @@ public final class StyleManager {
             this.navCornerDp = navCornerDp;
             this.dialogCornerDp = dialogCornerDp;
             this.usesGlassEffects = usesGlassEffects;
+            this.floatingNav = floatingNav;
+            this.ultraMinimal = ultraMinimal;
+            this.goldTrim = goldTrim;
+            this.ringFace = ringFace;
         }
 
         public static UiStyle fromKey(String key) {
@@ -165,17 +261,20 @@ public final class StyleManager {
     }
 
     public static boolean isLiquidGlass(Context context) {
-        return getCurrentStyle(context) == UiStyle.LIQUID_GLASS;
+        return getCurrentStyle(context).usesGlassEffects;
     }
 
     public static boolean isMaterialDesign(Context context) {
-        return getCurrentStyle(context) == UiStyle.MATERIAL_DESIGN;
+        return !getCurrentStyle(context).usesGlassEffects;
+    }
+
+    public static boolean isMinimalLess(Context context) {
+        return getCurrentStyle(context) == UiStyle.MINIMAL_LESS;
     }
 
     /**
      * Adjusts activity-level atmospheric blur and bottom navigation geometry for the chosen style.
-     * Optimized for Redmi 10: Material Design clears RenderEffect blur completely; Liquid Glass
-     * enables subtle background-only blur only when hardware supports it.
+     * Minimal Less & Material Design clear RenderEffect blur completely for zero overhead.
      */
     public static void applyChromeForStyle(Activity activity, View root, UiStyle style) {
         if (activity == null || root == null || style == null) {
@@ -183,8 +282,9 @@ public final class StyleManager {
         }
         View templeBg = root.findViewById(R.id.iv_temple_bg);
         if (templeBg != null) {
-            if (style.usesGlassEffects) {
-                GlassBlurHelper.applySubtleBackgroundBlur(templeBg, 3.0f);
+            if (style.usesGlassEffects && style != UiStyle.CYBER_HUD) {
+                float radius = style == UiStyle.SOFT_CLOUD ? 4.5f : 3.0f;
+                GlassBlurHelper.applySubtleBackgroundBlur(templeBg, radius);
             } else {
                 GlassBlurHelper.clearBlur(templeBg);
             }
@@ -203,11 +303,10 @@ public final class StyleManager {
         }
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rawLp;
 
-        // Capture base inset-adjusted floating margins on first pass
         int[] baseMargins = (int[]) bottomNav.getTag(R.id.tag_nav_base_margins);
         if (baseMargins == null) {
             float d = bottomNav.getResources().getDisplayMetrics().density;
-            int floatSide = Math.round(12f * d);
+            int floatSide = Math.round(10f * d);
             int floatBottom = Math.round(10f * d);
             baseMargins = new int[]{
                     Math.max(floatSide, lp.leftMargin),
@@ -220,7 +319,7 @@ public final class StyleManager {
 
         float d = bottomNav.getResources().getDisplayMetrics().density;
         int extraInsetBottom = Math.max(0, lp.bottomMargin - Math.round(10f * d));
-        if (style == UiStyle.LIQUID_GLASS) {
+        if (style.floatingNav) {
             int targetL = baseMargins[0];
             int targetR = baseMargins[2];
             int targetB = Math.max(baseMargins[3], Math.round(10f * d));
@@ -230,9 +329,8 @@ public final class StyleManager {
                 lp.bottomMargin = targetB;
                 bottomNav.setLayoutParams(lp);
             }
-            bottomNav.setElevation(16f * d);
+            bottomNav.setElevation(style == UiStyle.SOFT_CLOUD ? 20f * d : 16f * d);
         } else {
-            // Docked edge-to-edge Material 3 bar, keeping bottom system inset padding inside
             int targetL = 0;
             int targetR = 0;
             int targetB = 0;
@@ -242,45 +340,62 @@ public final class StyleManager {
                 lp.bottomMargin = targetB;
                 bottomNav.setLayoutParams(lp);
             }
-            bottomNav.setElevation(6f * d);
-            int basePadTop = Math.round(8f * d);
-            int basePadBottom = Math.round(8f * d) + Math.min(extraInsetBottom, Math.round(40f * d));
+            bottomNav.setElevation(style.ultraMinimal ? 0f : 6f * d);
+            int basePadTop = Math.round((style.ultraMinimal ? 6f : 8f) * d);
+            int basePadBottom = Math.round((style.ultraMinimal ? 6f : 8f) * d)
+                    + Math.min(extraInsetBottom, Math.round(40f * d));
             bottomNav.setPadding(
-                    Math.round(8f * d),
+                    Math.round(6f * d),
                     basePadTop,
-                    Math.round(8f * d),
+                    Math.round(6f * d),
                     basePadBottom
             );
         }
     }
 
     /**
-     * Tactile press feedback tailored to the active style: springy bounce for Liquid Glass vs
-     * crisp Material motion for Material Design.
+     * Tactile press feedback tailored to each style face.
      */
     public static void animateTap(View view, Context context) {
-        if (view == null) {
+        animateTap(view, getCurrentStyle(context));
+    }
+
+    public static void animateTap(View view, UiStyle style) {
+        if (view == null || style == null) {
             return;
         }
-        UiStyle style = getCurrentStyle(context);
         view.animate().cancel();
-        if (style == UiStyle.LIQUID_GLASS) {
+        if (style == UiStyle.LIQUID_GLASS || style == UiStyle.SOFT_CLOUD || style == UiStyle.ROYAL_KHMER) {
+            float downScale = style == UiStyle.SOFT_CLOUD ? 0.92f : 0.94f;
+            float tension = style == UiStyle.SOFT_CLOUD ? 2.4f : 2.0f;
             view.animate()
-                    .scaleX(0.94f)
-                    .scaleY(0.94f)
+                    .scaleX(downScale)
+                    .scaleY(downScale)
                     .setDuration(80)
                     .withEndAction(() -> view.animate()
                             .scaleX(1f)
                             .scaleY(1f)
-                            .setInterpolator(new OvershootInterpolator(2.1f))
-                            .setDuration(220)
+                            .setInterpolator(new OvershootInterpolator(tension))
+                            .setDuration(230)
+                            .start())
+                    .start();
+        } else if (style == UiStyle.CYBER_HUD) {
+            view.animate()
+                    .scaleX(0.95f)
+                    .scaleY(0.95f)
+                    .setDuration(50)
+                    .withEndAction(() -> view.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setInterpolator(new FastOutSlowInInterpolator())
+                            .setDuration(105)
                             .start())
                     .start();
         } else {
             view.animate()
-                    .scaleX(0.97f)
-                    .scaleY(0.97f)
-                    .setDuration(70)
+                    .scaleX(0.98f)
+                    .scaleY(0.98f)
+                    .setDuration(65)
                     .withEndAction(() -> view.animate()
                             .scaleX(1f)
                             .scaleY(1f)
