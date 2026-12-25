@@ -177,6 +177,8 @@
 
     <string name="section_appearance">APPEARANCE &amp; LANGUAGE</string>
     <string name="setting_app_theme">App Theme</string>
+    <string name="setting_angkor_3d">Angkor Wat 3D Animation</string>
+    <string name="setting_angkor_3d_desc">3D temple orbit, tilt parallax, moat reflection &amp; floating petals</string>
     <string name="setting_dark_theme">Dark Royal Theme</string>
     <string name="setting_dark_theme_desc">Obsidian black &amp; electric blue royal Khmer luxury aesthetic</string>
     <string name="setting_language">Language</string>
@@ -260,6 +262,42 @@
     <string name="setting_clear_temp">Clear temporary files</string>
     <string name="setting_clear_temp_desc">Remove cached OpenVPN logs and relay cache (keeps settings &amp; imports)</string>
     <string name="msg_temp_cleared">Cleared %d temporary file(s)</string>
+
+    <!-- Google Login / Register -->
+    <string name="setting_google_account">Google Account</string>
+    <string name="auth_secure_badge">GOOGLE SECURE</string>
+    <string name="auth_tab_login">Login</string>
+    <string name="auth_tab_register">Register</string>
+    <string name="auth_login_title">Welcome Back</string>
+    <string name="auth_login_subtitle">Sign in with your Google account to sync your preferences and protected session history.</string>
+    <string name="auth_register_title">Create Your Account</string>
+    <string name="auth_register_subtitle">Register in one tap using Google. No password needed — secured by Google Identity.</string>
+    <string name="auth_benefit_sync">Sync theme, UI style &amp; session stats privately</string>
+    <string name="auth_benefit_style">Keep all 36 premium styles across reinstalls</string>
+    <string name="auth_benefit_one_tap">One-tap Google sign-in with zero passwords</string>
+    <string name="auth_btn_login_google">Login with Google</string>
+    <string name="auth_btn_register_google">Register with Google</string>
+    <string name="auth_switch_to_register">New here? Register with Google</string>
+    <string name="auth_switch_to_login">Already registered? Login with Google</string>
+    <string name="auth_continue_guest">Continue without account</string>
+    <string name="auth_card_signed_out_title">Login / Register with Google</string>
+    <string name="auth_card_signed_out_desc">Sync profile, theme, style &amp; stats securely</string>
+    <string name="auth_badge_guest">GUEST</string>
+    <string name="auth_badge_connected">SYNCED</string>
+    <string name="auth_btn_sync_now">Sync Now</string>
+    <string name="auth_btn_sign_out">Sign Out</string>
+    <string name="auth_default_user_name">Angkor Member</string>
+    <string name="auth_msg_logged_in">Welcome back, %s</string>
+    <string name="auth_msg_registered">Account registered for %s</string>
+    <string name="auth_msg_signed_out">Signed out of Google</string>
+    <string name="auth_msg_synced">Profile synced to cloud</string>
+    <string name="auth_msg_sync_failed">Cloud sync unavailable right now</string>
+    <string name="auth_error_no_activity">Unable to launch Google Sign-In on this screen.</string>
+    <string name="auth_error_config_missing">Google Sign-In configuration is missing.</string>
+    <string name="auth_error_no_account">No Google account found on this device. Add one in Android Settings and try again.</string>
+    <string name="auth_error_unexpected_credential">Unexpected credential returned by Google.</string>
+    <string name="auth_error_generic">Google Sign-In failed. Please try again.</string>
+    <string name="cd_google_sign_in">Continue with Google account</string>
 
     <!-- Profile -->
     <string name="title_profile">Operator Profile</string>

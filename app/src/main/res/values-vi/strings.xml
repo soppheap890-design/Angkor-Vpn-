@@ -177,6 +177,8 @@
 
     <string name="section_appearance">GIAO DIỆN &amp; NGÔN NGỮ</string>
     <string name="setting_app_theme">Chủ đề ứng dụng</string>
+    <string name="setting_angkor_3d">Hiệu ứng Angkor Wat 3D</string>
+    <string name="setting_angkor_3d_desc">Đền 3D xoay nhẹ, cảm biến nghiêng, bóng nước &amp; cánh hoa bay</string>
     <string name="setting_dark_theme">Chủ đề Dark Royal</string>
     <string name="setting_dark_theme_desc">Đen Obsidian &amp; xanh điện phong cách hoàng gia Angkor Wat</string>
     <string name="setting_language">Ngôn ngữ</string>
@@ -260,6 +262,42 @@
     <string name="setting_clear_temp">Xóa tệp tạm thời</string>
     <string name="setting_clear_temp_desc">Xóa bộ nhớ đệm OpenVPN và danh sách đệm (giữ nguyên cài đặt &amp; OVPN)</string>
     <string name="msg_temp_cleared">Đã xóa %d tệp tạm thời</string>
+
+    <!-- Google Login / Register -->
+    <string name="setting_google_account">Tài khoản Google</string>
+    <string name="auth_secure_badge">GOOGLE SECURE</string>
+    <string name="auth_tab_login">Đăng nhập</string>
+    <string name="auth_tab_register">Đăng ký</string>
+    <string name="auth_login_title">Chào mừng trở lại</string>
+    <string name="auth_login_subtitle">Đăng nhập bằng tài khoản Google để đồng bộ giao diện và lịch sử phiên bảo vệ VPN.</string>
+    <string name="auth_register_title">Tạo tài khoản mới</string>
+    <string name="auth_register_subtitle">Đăng ký nhanh chỉ với một chạm bằng Google. Không cần mật khẩu.</string>
+    <string name="auth_benefit_sync">Đồng bộ chủ đề, kiểu giao diện &amp; thống kê riêng tư</string>
+    <string name="auth_benefit_style">Lưu giữ cả 36 kiểu cao cấp khi cài lại ứng dụng</string>
+    <string name="auth_benefit_one_tap">Đăng nhập một chạm qua Google không cần mật khẩu</string>
+    <string name="auth_btn_login_google">Đăng nhập bằng Google</string>
+    <string name="auth_btn_register_google">Đăng ký bằng Google</string>
+    <string name="auth_switch_to_register">Chưa có tài khoản? Đăng ký bằng Google</string>
+    <string name="auth_switch_to_login">Đã có tài khoản? Đăng nhập bằng Google</string>
+    <string name="auth_continue_guest">Tiếp tục không cần tài khoản</string>
+    <string name="auth_card_signed_out_title">Đăng nhập / Đăng ký bằng Google</string>
+    <string name="auth_card_signed_out_desc">Đồng bộ hồ sơ, chủ đề, giao diện &amp; thống kê</string>
+    <string name="auth_badge_guest">KHÁCH</string>
+    <string name="auth_badge_connected">ĐÃ ĐỒNG BỘ</string>
+    <string name="auth_btn_sync_now">Đồng bộ ngay</string>
+    <string name="auth_btn_sign_out">Đăng xuất</string>
+    <string name="auth_default_user_name">Thành viên Angkor</string>
+    <string name="auth_msg_logged_in">Chào mừng trở lại, %s</string>
+    <string name="auth_msg_registered">Đã đăng ký tài khoản cho %s</string>
+    <string name="auth_msg_signed_out">Đã đăng xuất khỏi Google</string>
+    <string name="auth_msg_synced">Đã đồng bộ hồ sơ lên đám mây</string>
+    <string name="auth_msg_sync_failed">Hiện không thể đồng bộ đám mây</string>
+    <string name="auth_error_no_activity">Không thể mở Google Sign-In trên màn hình này.</string>
+    <string name="auth_error_config_missing">Thiếu cấu hình Google Sign-In.</string>
+    <string name="auth_error_no_account">Không tìm thấy tài khoản Google trên thiết bị này.</string>
+    <string name="auth_error_unexpected_credential">Thông tin đăng nhập Google không hợp lệ.</string>
+    <string name="auth_error_generic">Đăng nhập Google thất bại. Vui lòng thử lại.</string>
+    <string name="cd_google_sign_in">Tiếp tục với tài khoản Google</string>
 
     <!-- Profile -->
     <string name="title_profile">Hồ sơ người dùng</string>

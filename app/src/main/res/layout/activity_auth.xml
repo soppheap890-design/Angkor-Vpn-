@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_auth"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/angkor_bg">
+
+    <ImageView
+        android:id="@+id/iv_temple_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_minecraft_angkor" />
+
+    <com.angkor.beta.AngkorWat3DView
+        android:id="@+id/auth_angkor_3d_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.angkor.beta.NeonParticleView
+        android:id="@+id/auth_particle_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/auth_content_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="28dp">
+
+            <!-- Top Back Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btn_back_auth"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_back"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_back"
+                    android:tag="theme_icon_neutral" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_status_badge"
+                    android:letterSpacing="0.08"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:tag="theme_badge"
+                    android:text="@string/auth_secure_badge"
+                    android:textColor="@color/angkor_soft_gold"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Brand Identity -->
+            <ImageView
+                android:id="@+id/iv_logo"
+                android:layout_width="82dp"
+                android:layout_height="82dp"
+                android:layout_marginTop="20dp"
+                android:contentDescription="@string/cd_angkor_logo"
+                android:src="@drawable/ic_angkor_vpn"
+                android:tag="theme_skip_tint" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.08"
+                android:text="@string/app_name"
+                android:textColor="@color/angkor_text_primary"
+                android:textSize="24sp" />
+
+            <ImageView
+                android:layout_width="168dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="6dp"
+                android:alpha="0.80"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_khmer_ornament_line" />
+
+            <!-- Auth Glass Card -->
+            <LinearLayout
+                android:id="@+id/card_auth_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_glass_card_active"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:tag="theme_card_active">
+
+                <!-- Segmented Login / Register Switcher -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="horizontal"
+                    android:padding="4dp"
+                    android:tag="theme_card">
+
+                    <TextView
+                        android:id="@+id/tab_auth_login"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:letterSpacing="0.04"
+                        android:minHeight="40dp"
+                        android:text="@string/auth_tab_login"
+                        android:textColor="@color/angkor_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tab_auth_register"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:letterSpacing="0.04"
+                        android:minHeight="40dp"
+                        android:text="@string/auth_tab_register"
+                        android:textColor="@color/angkor_text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_auth_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:fontFamily="sans-serif-black"
+                    android:text="@string/auth_login_title"
+                    android:textColor="@color/angkor_text_primary"
+                    android:textSize="19sp" />
+
+                <TextView
+                    android:id="@+id/tv_auth_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/auth_login_subtitle"
+                    android:textColor="@color/angkor_text_secondary"
+                    android:textSize="12.5sp" />
+
+                <!-- Account Benefits -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_shield_check"
+                            android:tag="theme_icon_accent"
+                            app:tint="@color/angkor_neon_blue" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:text="@string/auth_benefit_sync"
+                            android:textColor="@color/angkor_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_palette"
+                            android:tag="theme_icon_accent"
+                            app:tint="@color/angkor_neon_blue" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:text="@string/auth_benefit_style"
+                            android:textColor="@color/angkor_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_check"
+                            android:tag="theme_icon_accent"
+                            app:tint="@color/angkor_neon_blue" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:text="@string/auth_benefit_one_tap"
+                            android:textColor="@color/angkor_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Inline Error Banner -->
+                <TextView
+                    android:id="@+id/tv_auth_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="#FFF87171"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- Primary Google Sign-In / Register Button -->
+                <FrameLayout
+                    android:id="@+id/btn_google_auth"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_google_sign_in"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
+                        android:id="@+id/layout_google_btn_content"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_google_g"
+                            android:tag="theme_skip_tint" />
+
+                        <TextView
+                            android:id="@+id/tv_google_auth_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:fontFamily="sans-serif-bold"
+                            android:text="@string/auth_btn_login_google"
+                            android:textColor="#FF1F2937"
+                            android:textSize="14.5sp" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/progress_google_auth"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_auth_mode_switch_hint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/auth_switch_to_register"
+                    android:textColor="@color/angkor_neon_blue"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Guest Option -->
+            <TextView
+                android:id="@+id/btn_continue_guest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/auth_continue_guest"
+                android:textColor="@color/angkor_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

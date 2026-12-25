@@ -128,6 +128,173 @@
                     </LinearLayout>
                 </FrameLayout>
 
+                <!-- Google Account Card (Login / Register / Sync / Sign Out) -->
+                <LinearLayout
+                    android:id="@+id/card_google_account"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_glass_card"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:tag="theme_card">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:id="@+id/avatar_account_bg"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp">
+
+                            <TextView
+                                android:id="@+id/tv_account_initial"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:fontFamily="sans-serif-black"
+                                android:textColor="@color/white"
+                                android:textSize="18sp"
+                                android:visibility="gone" />
+
+                            <ImageView
+                                android:id="@+id/iv_account_google_icon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_google_g"
+                                android:tag="theme_skip_tint" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_account_name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-black"
+                                android:text="@string/auth_card_signed_out_title"
+                                android:textColor="@color/angkor_text_primary"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/tv_account_email"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/auth_card_signed_out_desc"
+                                android:textColor="@color/angkor_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tv_account_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:letterSpacing="0.06"
+                            android:paddingHorizontal="9dp"
+                            android:paddingVertical="4dp"
+                            android:tag="theme_badge"
+                            android:text="@string/auth_badge_guest"
+                            android:textColor="@color/angkor_soft_gold"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Signed-Out Actions: Login / Register -->
+                    <LinearLayout
+                        android:id="@+id/layout_account_signed_out_actions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_profile_login_google"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:tag="theme_pill_button"
+                            android:text="@string/auth_tab_login"
+                            android:textAllCaps="false"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@null" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_profile_register_google"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:tag="theme_pill_outline"
+                            android:text="@string/auth_tab_register"
+                            android:textAllCaps="false"
+                            android:textSize="13sp"
+                            app:backgroundTint="@null"
+                            app:strokeWidth="0dp" />
+                    </LinearLayout>
+
+                    <!-- Signed-In Actions: Sync / Sign Out -->
+                    <LinearLayout
+                        android:id="@+id/layout_account_signed_in_actions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_profile_sync"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:tag="theme_pill_button"
+                            android:text="@string/auth_btn_sync_now"
+                            android:textAllCaps="false"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@null" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_profile_sign_out"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:tag="theme_pill_outline"
+                            android:text="@string/auth_btn_sign_out"
+                            android:textAllCaps="false"
+                            android:textSize="13sp"
+                            app:backgroundTint="@null"
+                            app:strokeWidth="0dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <!-- Connection Statistics Grid -->
                 <LinearLayout
                     android:layout_width="match_parent"

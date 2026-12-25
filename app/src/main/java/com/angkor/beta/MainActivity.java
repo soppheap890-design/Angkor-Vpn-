@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity implements
     private View viewStatusIndicator;
     private View viewBadgeDot;
     private TextView tvPremiumStatusBadge;
+    private AngkorWat3DView angkorWat3DView;
     private NeonConnectionRingView neonRingView;
     private TextView tvConnectionStatus;
     private TextView tvStatusDetail;
@@ -105,6 +106,9 @@ public class MainActivity extends AppCompatActivity implements
     protected void onResume() {
         super.onResume();
         ThemeManager.applyToActivityIfChanged(this);
+        if (angkorWat3DView != null) {
+            angkorWat3DView.setAnimationEnabled(prefsManager.isAngkor3DAnimationEnabled());
+        }
         onVpnStateChanged(openVpnManager.getCurrentState(), "");
         refreshServerSummary();
     }
@@ -139,6 +143,7 @@ public class MainActivity extends AppCompatActivity implements
         viewStatusIndicator = findViewById(R.id.view_status_indicator);
         viewBadgeDot = findViewById(R.id.view_badge_dot);
         tvPremiumStatusBadge = findViewById(R.id.tv_premium_status_badge);
+        angkorWat3DView = findViewById(R.id.angkor_wat_3d_view);
         neonRingView = findViewById(R.id.neon_ring_view);
         tvConnectionStatus = findViewById(R.id.tv_connection_status);
         tvStatusDetail = findViewById(R.id.tv_status_detail);
@@ -372,6 +377,11 @@ public class MainActivity extends AppCompatActivity implements
         ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
         neonRingView.setTheme(theme);
         neonRingView.setVpnState(state);
+        if (angkorWat3DView != null) {
+            angkorWat3DView.setTheme(theme);
+            angkorWat3DView.setUiStyle(StyleManager.getCurrentStyle(this));
+            angkorWat3DView.setVpnState(state);
+        }
 
         switch (state) {
             case CONNECTED:

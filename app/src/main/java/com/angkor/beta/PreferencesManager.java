@@ -18,6 +18,7 @@ public final class PreferencesManager {
     private static final String KEY_CONNECT_ON_LAUNCH = "connect_on_launch";
     private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
     private static final String KEY_DARK_THEME = "dark_theme";
+    private static final String KEY_ANGKOR_3D_ANIMATION = "angkor_3d_animation_enabled";
     private static final String KEY_LANGUAGE = "language_code";
     private static final String KEY_SELECTED_SERVER_ID = "selected_server_id";
     private static final String KEY_CONNECTION_MODE = "connection_mode";
@@ -86,6 +87,14 @@ public final class PreferencesManager {
 
     public void setDarkThemeEnabled(boolean enabled) {
         prefs.edit().putBoolean(KEY_DARK_THEME, enabled).apply();
+    }
+
+    public boolean isAngkor3DAnimationEnabled() {
+        return prefs.getBoolean(KEY_ANGKOR_3D_ANIMATION, true);
+    }
+
+    public void setAngkor3DAnimationEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_ANGKOR_3D_ANIMATION, enabled).apply();
     }
 
     public boolean hasSavedLanguage() {

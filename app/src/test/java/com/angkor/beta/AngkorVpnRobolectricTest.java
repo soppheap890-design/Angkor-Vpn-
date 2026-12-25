@@ -1075,6 +1075,150 @@ public class AngkorVpnRobolectricTest {
         assertEquals(OpenVpnManager.VpnState.FAILED, vpnManager.getCurrentState());
         assertEquals(OpenVpnManager.ErrorCategory.AUTH_FAILED, vpnManager.getLastErrorCategory());
     }
+
+    @Test
+    public void testAngkorWat3DViewRendersAllCombosAndSettingsToggle() {
+        PreferencesManager prefs = PreferencesManager.getInstance(context);
+        prefs.setAngkor3DAnimationEnabled(true);
+        assertTrue(prefs.isAngkor3DAnimationEnabled());
+
+        AngkorWat3DView view = new AngkorWat3DView(context);
+        view.layout(0, 0, 480, 960);
+
+        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
+                480, 960, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
+
+        // Render across all 6 themes x 6 styles and multiple VPN states without errors
+        OpenVpnManager.VpnState[] states = {
+                OpenVpnManager.VpnState.DISCONNECTED,
+                OpenVpnManager.VpnState.CONNECTING,
+                OpenVpnManager.VpnState.CONNECTED,
+                OpenVpnManager.VpnState.FAILED
+        };
+        int idx = 0;
+        for (StyleManager.UiStyle style : StyleManager.UiStyle.values()) {
+            view.setUiStyle(style);
+            for (ThemeManager.AppTheme theme : ThemeManager.AppTheme.values()) {
+                view.setTheme(theme);
+                view.setVpnState(states[idx % states.length]);
+                view.draw(canvas);
+                assertEquals(style, view.getCurrentStyle());
+                assertEquals(theme, view.getCurrentTheme());
+                idx++;
+            }
+        }
+        assertEquals(36, idx);
+        assertTrue(view.getAnimationTimeSeconds() > 0f);
+        bmp.recycle();
+
+        // Verify Home, Style, and Theme screens all include AngkorWat3DView
+        org.robolectric.android.controller.ActivityController<MainActivity> mainCtrl =
+                org.robolectric.Robolectric.buildActivity(MainActivity.class).setup();
+        AngkorWat3DView home3d = mainCtrl.get().findViewById(R.id.angkor_wat_3d_view);
+        assertNotNull(home3d);
+        assertEquals(android.view.View.VISIBLE, home3d.getVisibility());
+        mainCtrl.pause().stop().destroy();
+
+        org.robolectric.android.controller.ActivityController<StyleActivity> styleCtrl =
+                org.robolectric.Robolectric.buildActivity(StyleActivity.class).setup();
+        assertNotNull(styleCtrl.get().findViewById(R.id.style_angkor_3d_view));
+        styleCtrl.pause().stop().destroy();
+
+        org.robolectric.android.controller.ActivityController<ThemeActivity> themeCtrl =
+                org.robolectric.Robolectric.buildActivity(ThemeActivity.class).setup();
+        assertNotNull(themeCtrl.get().findViewById(R.id.theme_angkor_3d_view));
+        themeCtrl.pause().stop().destroy();
+
+        // Verify Settings toggle reflects persisted preference and disables visibility on Home
+        prefs.setAngkor3DAnimationEnabled(false);
+        org.robolectric.android.controller.ActivityController<SettingsActivity> settingsCtrl =
+                org.robolectric.Robolectric.buildActivity(SettingsActivity.class).setup();
+        com.google.android.material.materialswitch.MaterialSwitch toggle =
+                settingsCtrl.get().findViewById(R.id.switch_setting_angkor_3d);
+        assertNotNull(toggle);
+        assertFalse(toggle.isChecked());
+        settingsCtrl.pause().stop().destroy();
+
+        org.robolectric.android.controller.ActivityController<MainActivity> mainCtrlOff =
+                org.robolectric.Robolectric.buildActivity(MainActivity.class).setup();
+        AngkorWat3DView home3dOff = mainCtrlOff.get().findViewById(R.id.angkor_wat_3d_view);
+        assertNotNull(home3dOff);
+        assertEquals(android.view.View.GONE, home3dOff.getVisibility());
+        mainCtrlOff.pause().stop().destroy();
+
+        // Restore default enabled state
+        prefs.setAngkor3DAnimationEnabled(true);
+    }
+
+    @Test
+    public void testAuthActivityLoginRegisterProfileAndSettingsRows() {
+        // 1. AuthManager.findActivity safely unwraps nested ContextWrapper
+        org.robolectric.android.controller.ActivityController<AuthActivity> loginCtrl =
+                org.robolectric.Robolectric.buildActivity(AuthActivity.class).setup();
+        AuthActivity loginActivity = loginCtrl.get();
+        android.content.Context wrapped = new android.content.ContextWrapper(
+                new android.content.ContextWrapper(loginActivity));
+        assertEquals(loginActivity, AuthManager.findActivity(wrapped));
+        assertEquals(null, AuthManager.findActivity(context));
+
+        // 2. Default mode is Login with AngkorWat3DView present and Google button enabled
+        assertFalse(loginActivity.isRegisterMode());
+        assertNotNull(loginActivity.findViewById(R.id.auth_angkor_3d_view));
+        android.view.View btnGoogle = loginActivity.findViewById(R.id.btn_google_auth);
+        android.widget.TextView tvGoogleLabel = loginActivity.findViewById(R.id.tv_google_auth_label);
+        assertNotNull(btnGoogle);
+        assertTrue(btnGoogle.isEnabled());
+        assertEquals(loginActivity.getString(R.string.auth_btn_login_google),
+                tvGoogleLabel.getText().toString());
+
+        // Switching to Register tab updates mode and button label
+        loginActivity.findViewById(R.id.tab_auth_register).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(loginActivity.isRegisterMode());
+        assertEquals(loginActivity.getString(R.string.auth_btn_register_google),
+                tvGoogleLabel.getText().toString());
+
+        // Switching back to Login tab updates mode and button label
+        loginActivity.findViewById(R.id.tab_auth_login).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(loginActivity.isRegisterMode());
+        assertEquals(loginActivity.getString(R.string.auth_btn_login_google),
+                tvGoogleLabel.getText().toString());
+        loginCtrl.pause().stop().destroy();
+
+        // 3. Launching AuthActivity with EXTRA_INITIAL_MODE = MODE_REGISTER opens directly in Register mode
+        Intent regIntent = new Intent(context, AuthActivity.class);
+        regIntent.putExtra(AuthActivity.EXTRA_INITIAL_MODE, AuthActivity.MODE_REGISTER);
+        org.robolectric.android.controller.ActivityController<AuthActivity> regCtrl =
+                org.robolectric.Robolectric.buildActivity(AuthActivity.class, regIntent).setup();
+        AuthActivity regActivity = regCtrl.get();
+        assertTrue(regActivity.isRegisterMode());
+        assertEquals(regActivity.getString(R.string.auth_btn_register_google),
+                ((android.widget.TextView) regActivity.findViewById(R.id.tv_google_auth_label)).getText().toString());
+        regCtrl.pause().stop().destroy();
+
+        // 4. ProfileActivity displays signed-out Google account card with Login / Register actions
+        org.robolectric.android.controller.ActivityController<ProfileActivity> profileCtrl =
+                org.robolectric.Robolectric.buildActivity(ProfileActivity.class).setup();
+        ProfileActivity profileActivity = profileCtrl.get();
+        assertNotNull(profileActivity.findViewById(R.id.card_google_account));
+        assertNotNull(profileActivity.findViewById(R.id.btn_profile_login_google));
+        assertNotNull(profileActivity.findViewById(R.id.btn_profile_register_google));
+        assertEquals(android.view.View.VISIBLE,
+                profileActivity.findViewById(R.id.layout_account_signed_out_actions).getVisibility());
+        assertEquals(android.view.View.GONE,
+                profileActivity.findViewById(R.id.layout_account_signed_in_actions).getVisibility());
+        profileCtrl.pause().stop().destroy();
+
+        // 5. SettingsActivity renders Google Account row and signed-out status
+        org.robolectric.android.controller.ActivityController<SettingsActivity> settingsCtrl =
+                org.robolectric.Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity settingsActivity = settingsCtrl.get();
+        assertNotNull(settingsActivity.findViewById(R.id.row_google_account));
+        android.widget.TextView tvAccountStatus = settingsActivity.findViewById(R.id.tv_account_status);
+        assertNotNull(tvAccountStatus);
+        assertFalse(tvAccountStatus.getText().toString().isEmpty());
+        settingsCtrl.pause().stop().destroy();
+    }
 }
-
-

@@ -15,6 +15,11 @@
         android:scaleType="centerCrop"
         android:src="@drawable/bg_minecraft_angkor" />
 
+    <com.angkor.beta.AngkorWat3DView
+        android:id="@+id/style_angkor_3d_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <com.angkor.beta.NeonParticleView
         android:id="@+id/style_particle_view"
         android:layout_width="match_parent"

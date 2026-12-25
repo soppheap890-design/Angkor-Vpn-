@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated ANGKOR VPN user account and synced preferences/stats profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID and request.auth.uid (immutable)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Google account display name shown in the operator profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address (strictly owner-only read access)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional Google profile photo URL (omitted when null)."
+        },
+        "preferredTheme": {
+          "type": "string",
+          "description": "Selected ThemeManager key (dark, light, neon, blue, red, green)."
+        },
+        "preferredStyle": {
+          "type": "string",
+          "description": "Selected StyleManager key (ios_liquid_glass, android_material, minimal_less, cyber_hud, royal_khmer, soft_cloud)."
+        },
+        "totalConnectedSeconds": {
+          "type": "integer",
+          "description": "Cumulative protected VPN time in seconds."
+        },
+        "totalSessions": {
+          "type": "integer",
+          "description": "Cumulative completed VPN sessions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account registration server timestamp. Clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile sync server timestamp. Clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user private account document isolated to the authenticated Google user."
+    }
+  }
+}

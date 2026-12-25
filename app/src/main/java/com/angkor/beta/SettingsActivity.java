@@ -38,6 +38,8 @@ public class SettingsActivity extends AppCompatActivity {
     private MaterialSwitch switchAutoReconnect;
     private MaterialSwitch switchLaunchConnect;
     private MaterialSwitch switchNotifications;
+    private MaterialSwitch switchAngkor3D;
+    private TextView tvAccountStatus;
     private TextView tvCurrentStyle;
     private TextView tvCurrentTheme;
     private View viewThemeSwatch;
@@ -91,6 +93,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         ThemeManager.applyToActivityIfChanged(this);
+        refreshAccountSummary();
         refreshStyleSummary();
         refreshThemeSummary();
         refreshFolderPermissionState();
@@ -109,6 +112,8 @@ public class SettingsActivity extends AppCompatActivity {
         switchAutoReconnect = findViewById(R.id.switch_setting_auto_reconnect);
         switchLaunchConnect = findViewById(R.id.switch_setting_launch_connect);
         switchNotifications = findViewById(R.id.switch_setting_notifications);
+        switchAngkor3D = findViewById(R.id.switch_setting_angkor_3d);
+        tvAccountStatus = findViewById(R.id.tv_account_status);
         tvCurrentStyle = findViewById(R.id.tv_current_style);
         tvCurrentTheme = findViewById(R.id.tv_current_theme);
         viewThemeSwatch = findViewById(R.id.view_theme_swatch);
@@ -121,12 +126,33 @@ public class SettingsActivity extends AppCompatActivity {
         switchAutoReconnect.setChecked(prefsManager.isAutoReconnectEnabled());
         switchLaunchConnect.setChecked(prefsManager.isConnectOnLaunchEnabled());
         switchNotifications.setChecked(prefsManager.areNotificationsEnabled());
+        if (switchAngkor3D != null) {
+            switchAngkor3D.setChecked(prefsManager.isAngkor3DAnimationEnabled());
+        }
 
         String currentLang = LanguageManager.getSelectedLanguage(this);
         tvCurrentLanguage.setText(LanguageManager.getLanguageDisplayRes(currentLang));
+        refreshAccountSummary();
         refreshStyleSummary();
         refreshThemeSummary();
         refreshFolderPermissionState();
+    }
+
+    private void refreshAccountSummary() {
+        if (tvAccountStatus == null) {
+            return;
+        }
+        ThemeManager.AppTheme theme = ThemeManager.getCurrentTheme(this);
+        AuthManager.AccountSnapshot account = AuthManager.getInstance().getCurrentAccount(this);
+        if (account != null) {
+            tvAccountStatus.setText(android.text.TextUtils.isEmpty(account.email)
+                    ? account.displayName
+                    : account.email);
+            tvAccountStatus.setTextColor(theme.connectedColor);
+        } else {
+            tvAccountStatus.setText(R.string.auth_card_signed_out_title);
+            tvAccountStatus.setTextColor(theme.accent);
+        }
     }
 
     private void refreshStyleSummary() {
@@ -201,6 +227,21 @@ public class SettingsActivity extends AppCompatActivity {
                 return;
             }
             prefsManager.setNotificationsEnabled(isChecked);
+        });
+
+        if (switchAngkor3D != null) {
+            switchAngkor3D.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (buttonView.isPressed()) {
+                    prefsManager.setAngkor3DAnimationEnabled(isChecked);
+                }
+            });
+        }
+
+        findViewById(R.id.row_google_account).setOnClickListener(v -> {
+            Class<?> target = AuthManager.getInstance().isSignedIn(this)
+                    ? ProfileActivity.class
+                    : AuthActivity.class;
+            startActivity(new Intent(this, target));
         });
 
         findViewById(R.id.row_ui_style).setOnClickListener(v ->

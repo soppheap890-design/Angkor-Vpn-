@@ -177,6 +177,8 @@
 
     <string name="section_appearance">រូបរាង និងភាសា</string>
     <string name="setting_app_theme">រចនាប័ទ្មកម្មវិធី</string>
+    <string name="setting_angkor_3d">ចលនាអង្គរវត្ត 3D</string>
+    <string name="setting_angkor_3d_desc">ប្រាសាទ 3D បង្វិល ចំណាំងផ្លាតស្រះទឹក និងផ្ការំដួលហោះ</string>
     <string name="setting_dark_theme">រចនាប័ទ្ម Dark Royal</string>
     <string name="setting_dark_theme_desc">ផ្ទៃខាងក្រោយខ្មៅ និងពណ៌ខៀវអគ្គិសនីរចនាប័ទ្មរាជវាំងអង្គរវត្ត</string>
     <string name="setting_language">ភាសា</string>
@@ -260,6 +262,42 @@
     <string name="setting_clear_temp">សម្អាតឯកសារបណ្តោះអាសន្ន</string>
     <string name="setting_clear_temp_desc">លុបឃ្លាំងសម្ងាត់ និងកំណត់ហេតុបណ្តោះអាសន្ន (រក្សាទុកការកំណត់ និងឯកសារ OVPN)</string>
     <string name="msg_temp_cleared">បានសម្អាតឯកសារបណ្តោះអាសន្ន %d</string>
+
+    <!-- Google Login / Register -->
+    <string name="setting_google_account">គណនី Google</string>
+    <string name="auth_secure_badge">GOOGLE SECURE</string>
+    <string name="auth_tab_login">ចូលគណនី</string>
+    <string name="auth_tab_register">ចុះឈ្មោះ</string>
+    <string name="auth_login_title">សូមស្វាគមន៍មកវិញ</string>
+    <string name="auth_login_subtitle">ចូលដោយប្រើគណនី Google របស់អ្នកដើម្បីធ្វើសមកាលកម្មរចនាប័ទ្ម និងស្ថិតិ VPN។</string>
+    <string name="auth_register_title">បង្កើតគណនីថ្មី</string>
+    <string name="auth_register_subtitle">ចុះឈ្មោះដោយចុចតែម្តងតាម Google ដោយមិនចាំបាច់មានពាក្យសម្ងាត់។</string>
+    <string name="auth_benefit_sync">រក្សាទុករចនាប័ទ្ម និងស្ថិតិការប្រើប្រាស់ដោយសុវត្ថិភាព</string>
+    <string name="auth_benefit_style">រក្សាទម្រង់ទាំង ៣៦ ទោះបីដំឡើងកម្មវិធីឡើងវិញ</string>
+    <string name="auth_benefit_one_tap">ចូលតែម្តងតាម Google គ្មានពាក្យសម្ងាត់</string>
+    <string name="auth_btn_login_google">ចូលជាមួយ Google</string>
+    <string name="auth_btn_register_google">ចុះឈ្មោះជាមួយ Google</string>
+    <string name="auth_switch_to_register">ថ្មីមែនទេ? ចុះឈ្មោះជាមួយ Google</string>
+    <string name="auth_switch_to_login">មានគណនីហើយ? ចូលជាមួយ Google</string>
+    <string name="auth_continue_guest">បន្តដោយគ្មានគណនី</string>
+    <string name="auth_card_signed_out_title">ចូល / ចុះឈ្មោះជាមួយ Google</string>
+    <string name="auth_card_signed_out_desc">ធ្វើសមកាលកម្មប្រវត្តិរូប រចនាប័ទ្ម និងស្ថិតិ</string>
+    <string name="auth_badge_guest">ភ្ញៀវ</string>
+    <string name="auth_badge_connected">បានភ្ជាប់</string>
+    <string name="auth_btn_sync_now">សមកាលកម្ម</string>
+    <string name="auth_btn_sign_out">ចាកចេញ</string>
+    <string name="auth_default_user_name">សមាជិក Angkor</string>
+    <string name="auth_msg_logged_in">សូមស្វាគមន៍ %s</string>
+    <string name="auth_msg_registered">បានចុះឈ្មោះគណនី %s</string>
+    <string name="auth_msg_signed_out">បានចាកចេញពីគណនី Google</string>
+    <string name="auth_msg_synced">បានធ្វើសមកាលកម្មប្រវត្តិរូប</string>
+    <string name="auth_msg_sync_failed">មិនអាចសមកាលកម្មបានទេឥឡូវនេះ</string>
+    <string name="auth_error_no_activity">មិនអាចបើក Google Sign-In នៅលើអេក្រង់នេះបានទេ។</string>
+    <string name="auth_error_config_missing">បាត់ការកំណត់ Google Sign-In។</string>
+    <string name="auth_error_no_account">រកមិនឃើញគណនី Google នៅលើឧបករណ៍នេះទេ។</string>
+    <string name="auth_error_unexpected_credential">ទិន្នន័យសម្គាល់ Google មិនត្រឹមត្រូវ។</string>
+    <string name="auth_error_generic">ការចូលជាមួយ Google បានបរាជ័យ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="cd_google_sign_in">បន្តជាមួយគណនី Google</string>
 
     <!-- Profile -->
     <string name="title_profile">ប្រវត្តិរូបអ្នកប្រើ</string>

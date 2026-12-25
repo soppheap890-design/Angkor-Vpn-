@@ -83,6 +83,13 @@
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.AngkorVPN" />
 
+        <activity
+            android:name=".AuthActivity"
+            android:exported="false"
+            android:parentActivityName=".ProfileActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AngkorVPN" />
+
         <service
             android:name=".VpnConnectionService"
             android:exported="false" />

@@ -620,6 +620,16 @@ public final class ThemeManager {
             return;
         }
         StyleManager.UiStyle safeStyle = style != null ? style : StyleManager.DEFAULT_STYLE;
+        if (view instanceof AngkorWat3DView) {
+            AngkorWat3DView monument = (AngkorWat3DView) view;
+            monument.setTheme(theme);
+            monument.setUiStyle(safeStyle);
+            if (ctx != null) {
+                monument.setAnimationEnabled(
+                        PreferencesManager.getInstance(ctx).isAngkor3DAnimationEnabled());
+            }
+            return;
+        }
         if (view instanceof NeonParticleView) {
             NeonParticleView npv = (NeonParticleView) view;
             npv.setTheme(theme);

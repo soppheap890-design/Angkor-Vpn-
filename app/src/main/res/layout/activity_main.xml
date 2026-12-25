@@ -16,6 +16,12 @@
         android:scaleType="centerCrop"
         android:src="@drawable/bg_minecraft_angkor" />
 
+    <!-- Procedural 3D perspective Angkor Wat monument with moat reflection & Rumduol petals -->
+    <com.angkor.beta.AngkorWat3DView
+        android:id="@+id/angkor_wat_3d_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <!-- Subtle Khmer Rumduol flower decorations behind the interface -->
     <ImageView
         android:layout_width="96dp"
